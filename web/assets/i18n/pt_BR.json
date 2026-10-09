@@ -1,0 +1,111 @@
+{
+  "NAVBAR": {
+    "BRAND": "Linkon",
+    "BRAND_SUBTITLE": "Ingress Público & Roteamento WireGuard®",
+    "DASHBOARD": "Painel de Controle",
+    "RESOURCES": "Auditoria de Configuração",
+    "CONFIG_AUDIT": "Auditoria de Configuração",
+    "LOGOUT": "Sair",
+    "FOOTER_COPYRIGHT": "© 2026 Linkon · Ingress Público & Roteamento WireGuard®",
+    "FOOTER_TAG": "RFC 8785 & RFC 6902"
+  },
+  "DASHBOARD": {
+    "TITLE": "Painel de Controle",
+    "SUBTITLE": "Visão geral em tempo real de agentes, recursos e alterações de configuração",
+    "REFRESH": "Atualizar",
+    "LAST_UPDATE": "Última atualização: {{ time }}",
+    "CARDS": {
+      "AGENTS": "Agentes Monitorados",
+      "AGENTS_DESC": "Instâncias agentd conectadas (5 min)",
+      "PROJECTS": "Total de Projetos",
+      "PROJECTS_DESC": "Aplicações e tokens de acesso cadastrados",
+      "CONFIG_CHANGES": "Alterações Recentes",
+      "CONFIG_CHANGES_DESC": "Configurações alteradas nos últimos 5 min",
+      "RESOURCES_TOTAL": "Auditoria de Configuração",
+      "RESOURCES_TOTAL_DESC": "Serviços sob supervisão contínua"
+    },
+    "SECTIONS": {
+      "AGENTS_TABLE": "Status dos Agentes Conectados",
+      "AGENTS_TABLE_DESC": "Monitoramento de batimentos cardíacos (heartbeat) do daemon agentd",
+      "RECENT_CHANGES": "Últimas Alterações de Configuração",
+      "RECENT_CHANGES_DESC": "Deltas RFC 6902 detectados na janela recente de 5 minutos"
+    },
+    "TABLE": {
+      "PROJECT_ID": "Agente / Projeto",
+      "SERVER": "Servidor / Host",
+      "STATUS": "Estado",
+      "STATUS_ONLINE": "Online",
+      "STATUS_OFFLINE": "Offline (> 5 min)",
+      "SERVICES_COUNT": "Serviços Coletados",
+      "LAST_HEARTBEAT": "Último Heartbeat",
+      "UPTIME": "Tempo Ativo",
+      "VERSION": "Versão",
+      "NO_AGENTS": "Nenhum agente registrado até o momento.",
+      "RESOURCE": "Recurso",
+      "VERSION_NUM": "Versão",
+      "AUTHOR": "Autor / Origem",
+      "REASON": "Motivo",
+      "TIMESTAMP": "Horário",
+      "NO_CHANGES": "Nenhuma alteração de configuração registrada nos últimos 5 minutos."
+    }
+  },
+  "AUTH": {
+    "LOGIN": {
+      "TITLE": "Linkon",
+      "SUBTITLE": "Ingress Público & Roteamento WireGuard®",
+      "SECURITY_BADGE": "Plataforma de Ingress & Roteamento WireGuard®",
+      "SYSTEM_STATUS": "Sistema Operacional · Keycloak OIDC",
+      "SELECT_LANG": "Alternar Idioma",
+      "LANG_EN": "English",
+      "LANG_PT": "Português",
+      "EMAIL_LABEL": "Usuário / E-mail",
+      "EMAIL_PLACEHOLDER": "usuario ou email@exemplo.com",
+      "PASSWORD_LABEL": "Senha",
+      "PASSWORD_PLACEHOLDER": "Digite sua senha",
+      "PASSWORD_SHOW": "Mostrar senha",
+      "PASSWORD_HIDE": "Ocultar senha",
+      "BTN_LOGIN": "Entrar no Console",
+      "BTN_AUTHENTICATING": "Autenticando...",
+      "ERROR_INVALID_EMAIL": "Formato de e-mail inválido",
+      "ERROR_REQUIRED_PASSWORD": "A senha é obrigatória",
+      "FOOTER": "© {{ year }} Linkon - Ingress Público & Roteamento WireGuard®"
+    }
+  },
+  "ACTIONS": {
+    "CREATE": "Criar",
+    "EDIT": "Editar",
+    "DELETE": "Excluir",
+    "SEARCH": "Buscar",
+    "SAVE": "Salvar",
+    "CANCEL": "Cancelar",
+    "CONFIRM": "Confirmar",
+    "CLOSE": "Fechar",
+    "COLLAPSE": "Recolher",
+    "EXPAND": "Expandir",
+    "TOGGLE_SIDEBAR": "Alternar Menu Lateral"
+  },
+  "PAGINATOR": {
+    "ITEMS_PER_PAGE": "Itens por página:",
+    "NEXT_PAGE": "Próxima página",
+    "PREVIOUS_PAGE": "Página anterior",
+    "FIRST_PAGE": "Primeira página",
+    "LAST_PAGE": "Última página"
+  },
+  "DIALOGS": {
+    "CONFIRM_DELETE": {
+      "TITLE": "Confirmar Exclusão",
+      "MESSAGE": "Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita."
+    }
+  },
+  "NOTIFICATIONS": {
+    "SUCCESS_SAVE": "Salvo com sucesso",
+    "SUCCESS_DELETE": "Removido com sucesso",
+    "ERROR_GENERIC": "Ocorreu um erro ao processar a requisição"
+  },
+  "FORMAT": {
+    "DISPLAY": {
+      "DATETIME": "DD/MM/YYYY HH:mm:ss",
+      "DATE": "DD/MM/YYYY"
+    }
+  }
+}
