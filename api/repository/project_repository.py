@@ -22,6 +22,7 @@ class ProjectRepository(PostgresRepository):
             f"""
             CREATE TABLE IF NOT EXISTS {self.table_name} (
                 id SERIAL PRIMARY KEY,
+                owner_id TEXT,
                 name TEXT UNIQUE,
                 description TEXT,
                 created_at TEXT,
@@ -30,14 +31,28 @@ class ProjectRepository(PostgresRepository):
             """
         )
 
-    def from_dict(project: dict) -> dict:
-        """Convert a user dictionary to a project dictionary."""
-        owner_id = None
-        if "owner" in project:
-            owner_id = project.pop("owner")["id"]
-
-        return {
+    def from_dict(self, project: dict) -> dict:
+        """Convert a project dictionary to database columns before persisting."""
+        if not project:
+            return project
+        owner = project.get("owner") or {}
+        data = {
             "name": project.get("name"),
             "description": project.get("description"),
-            "owner_id": owner_id,
+            "owner_id": owner.get("id"),
         }
+        return data
+
+    def to_dict(self, row: Any) -> Any:
+        """Convert a database row dictionary to schema-compatible format."""
+        res = super().to_dict(row)
+        res["owner"] = {"id": res.get("owner_id")}
+        return res
+
+    def persist(self, vo: Dict[str, Any], return_row: bool = False) -> Any:
+        """Persist a project dictionary to database."""
+        now = datetime.now(timezone.utc).isoformat()
+        vo.update({"updated_at": now})
+        if "id" not in vo:
+            vo.update({"created_at": now})
+        return super().persist(vo, return_row=return_row)

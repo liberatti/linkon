@@ -17,11 +17,11 @@ import { OAuthService } from '../../services/oauth.service';
   selector: 'app-admin-layout',
   standalone: true,
   imports: [
-    CommonModule, 
-    RouterModule, 
+    CommonModule,
+    RouterModule,
     MatSidenavModule,
     MatListModule,
-    MatToolbarModule, 
+    MatToolbarModule,
     MatIconModule,
     MatButtonModule,
     MatTooltipModule,
@@ -51,15 +51,12 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       this.isCollapsed.set(savedCollapsed === 'true');
     }
 
-    // Load current user for profile display
-    try {
-      const u = this.oauthService.userInfo();
-      if (u) {
-        this.currentUser.set(u);
-      }
-    } catch {
-      // Ignored if unauthenticated or error
+    // Load current user for profile display (cached fallback + fresh fetch from /me)
+    const cached = this.oauthService.currentUser;
+    if (cached) {
+      this.currentUser.set(cached);
     }
+
 
     // Responsive breakpoint at 960px (mobile + tablets)
     this.bpSubscription = this.breakpointObserver

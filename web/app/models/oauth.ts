@@ -1,3 +1,10 @@
+export interface User {
+    id: string;
+    name: string;
+    email: string;
+    role?: string;
+}
+
 export interface OIDCToken {
     id_token: string;
     access_token: string;
@@ -5,7 +12,6 @@ export interface OIDCToken {
     token_type: string;
     expires_in: number;
     status: boolean;
-    provider: string;
     created_on: string;
 }
 

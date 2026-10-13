@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { ProjectItem } from 'app/models/resource';
+import { ProjectService } from 'app/services/project.service';
 
 @Component({
   selector: 'app-project-dialog',
@@ -17,21 +18,25 @@ import { ProjectItem } from 'app/models/resource';
     TranslatePipe,
     TranslateDirective
   ],
-  templateUrl: './confirm-dialog.component.html',
-  styleUrls: ['./confirm-dialog.component.css']
+  templateUrl: './project-dialog.component.html',
+  styleUrls: ['./project-dialog.component.css']
 })
-export class ConfirmDialogComponent implements OnInit {
+export class ProjectDialogComponent implements OnInit {
+  projects: ProjectItem[] = [];
   constructor(
-    public dialogRef: MatDialogRef<ConfirmDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: ProjectItem
+    public dialogRef: MatDialogRef<ProjectDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: ProjectItem,
+    private projectService: ProjectService
   ) { }
 
   ngOnInit(): void {
-    console.log(this.data);
+    this.projectService.get().subscribe((res) => {
+      this.projects = res.data;
+    });
   }
 
   onConfirm(): void {
-    this.dialogRef.close(true);
+
   }
 
   onCancel(): void {

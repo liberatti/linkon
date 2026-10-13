@@ -18,6 +18,7 @@ from middleware.base_controller import (
     response_error_401,
     response_error_403,
 )
+from middleware.logging_manager import logger
 
 routes = Blueprint("oauth", __name__)
 
@@ -91,8 +92,16 @@ def me():
         user_info = auth_service.get_user_info(token)
         if not user_info:
             return response_error_401("Failed to retrieve user information")
-
-        return response_data(user_info, schema=UserSchema())
+        return response_data(
+            {
+                "id": user_info.get("sub"),
+                "email": user_info.get("email"),
+                "emailVerified": user_info.get("email_verified"),
+                "name": user_info.get("name"),
+                "authorities": user_info.get("authorities"),
+            },
+            schema=UserSchema(),
+        )
 
 
 @routes.route("/signup", methods=["POST"])
@@ -103,23 +112,18 @@ def signup():
     try:
         with KeycloakAdminService() as auth_service:
             user = auth_service.signup(request.json or {})
-
             with ProjectRepository() as project_repo:
-                now = datetime.now(timezone.utc).isoformat()
                 project_data = {
                     "name": user.get("username"),
                     "description": "Default project for new user",
-                    "owner": {"id": user.get("sub")},
-                    "created_at": now,
-                    "updated_at": now,
+                    "owner": user,
                 }
                 pk = project_repo.persist(project_data)
                 project = project_repo.get_by_id(pk)
-
                 if not project:
                     return response_error("Failed to create project", code=500)
 
-            return response_data(user, schema=UserSchema()), 201
+            return response_data(user, schema=UserSchema(), status_code=201)
     except ValidationError as err:
         return response_error(str(err), code=400)
     except Exception as err:
@@ -133,7 +137,7 @@ def signup_validate():
         user_data = request.json or {}
         with KeycloakAdminService() as auth_service:
             is_valid = auth_service.update_user_validated(user_data["email"])
-            return response_data({"is_valid": is_valid}), 201
+            return response_data({"is_valid": is_valid}, status_code=201)
     except ValidationError as err:
         return response_error(str(err), code=400)
     except Exception as err:

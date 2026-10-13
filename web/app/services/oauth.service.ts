@@ -7,8 +7,7 @@ import { Router } from '@angular/router';
 import moment from 'moment';
 import { jwtDecode } from 'jwt-decode';
 import { LocalStorageService } from './localstorage.service';
-import { OIDCConfig, OIDCToken } from '../models/oauth';
-import { User } from '../models/user';
+import { OIDCConfig, OIDCToken, User } from '../models/oauth';
 
 
 
@@ -108,21 +107,12 @@ export class OAuthService extends APIService<OIDCToken, string> {
     }
 
     storeTokens(token: OIDCToken) {
-        const payload = jwtDecode(token.access_token) as any;
-        const role = payload?.profile?.role || payload?.role || 'viewer';
         const currentOidc = (this.localStorage.get('oidc_data') || {}) as any;
         const refreshToken = token.refresh_token || currentOidc.refresh_token;
         this.localStorage.set('oidc_data', Object.assign({}, currentOidc, token, {
             'refresh_token': refreshToken,
-            'created_on': moment().toISOString(),
-            'role': role
+            'created_on': moment().toISOString()
         }));
-
-        const user = payload?.profile || payload;
-        if (user) {
-            this.userInfoData = user;
-            this.localStorage.set('oidc_user', user);
-        }
     }
 
     resetTokens() {
@@ -244,40 +234,33 @@ export class OAuthService extends APIService<OIDCToken, string> {
         return this.httpClient.get<any>(`${this.END_POINT}/callback`, { params });
     }
 
+    get currentUser(): User | undefined {
+        return this.userInfoData || (this.localStorage.get('oidc_user') as User) || undefined;
+    }
+
     isRole(role: string): boolean {
-        const ui = this.userInfo();
+        const ui = this.currentUser;
         if (ui) {
             return ui.role === role;
         }
         return false;
     }
 
-    userInfo(): User | undefined {
-        if (!this.userInfoData) {
-            const cachedUser = this.localStorage.get('oidc_user') as User;
-            if (cachedUser) {
-                this.userInfoData = cachedUser;
-                return this.userInfoData;
-            }
-
-            const oidc = (this.localStorage.get('oidc_data')) as OIDCToken;
-            if (!oidc) {
-                return undefined;
-            }
-
-            try {
-                const u = jwtDecode(oidc.access_token) as any;
-                this.userInfoData = u.profile || u;
-                if (this.userInfoData) {
-                    this.localStorage.set('oidc_user', this.userInfoData);
+    userInfo(): Observable<User> {
+        return this.httpClient.get<any>(`${this.END_POINT}/me`).pipe(
+            map(res => {
+                const user: User = res?.data || res;
+                if (user) {
+                    this.userInfoData = user;
+                    this.localStorage.set('oidc_user', user);
                 }
-                return this.userInfoData;
-            } catch {
-                return undefined;
-            }
-        } else {
-            return this.userInfoData;
-        }
+                return user;
+            }),
+            catchError(err => {
+                this.redirectToKeycloakLogin();
+                throw err;
+            })
+        );
     }
 
     login(data: User): Observable<OIDCToken> {

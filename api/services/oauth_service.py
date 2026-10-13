@@ -396,17 +396,9 @@ class KeycloakAuthService:
             )
             if response.status_code == 200:
                 user_info = response.json()
-                try:
-                    payload = self.get_payload(token)
-                    if "authorities" in payload:
-                        user_info["authorities"] = payload["authorities"]
-                except Exception:
-                    pass
+                payload = self.get_payload(token)
+                if "authorities" in payload:
+                    user_info["authorities"] = payload["authorities"]
                 return user_info
         except Exception as e:
             logger.warning(f"[Keycloak] Error calling userinfo endpoint: {e}")
-
-        try:
-            return self.get_payload(token)
-        except Exception:
-            return None

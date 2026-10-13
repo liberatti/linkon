@@ -5,6 +5,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { OAuthService } from '../../services/oauth.service';
+import { LocalStorageService } from 'app/services/localstorage.service';
 
 @Component({
   selector: 'app-callback',
@@ -25,7 +26,8 @@ export class CallbackComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private oauthService: OAuthService
+    private oauthService: OAuthService,
+    private localStorageService: LocalStorageService
   ) { }
 
   ngOnInit(): void {
@@ -55,6 +57,13 @@ export class CallbackComponent implements OnInit {
       this.oauthService.authorizeCode(code, redirectUri).subscribe({
         next: (tokens: any) => {
           this.oauthService.storeTokens(tokens);
+          this.oauthService.userInfo().subscribe({
+            next: (u) => {
+              if (u) {
+                this.localStorageService.set('oidc_user', u);
+              }
+            },
+          });
           this.router.navigate(['/dashboard']);
         },
         error: (err: any) => {
