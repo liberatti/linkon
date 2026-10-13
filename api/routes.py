@@ -1,4 +1,4 @@
-from flask import render_template, current_app
+from flask import render_template, current_app, request
 
 import config
 from api.controller.oauth_controller import routes as oauth_routes
@@ -12,6 +12,11 @@ routes = [
 
 
 def register(app, bp):
+    @app.before_request
+    def handle_preflight():
+        if request.method == "OPTIONS":
+            return "", 204
+
     @bp.route("/")
     def index():
         return render_template("index.html")

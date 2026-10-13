@@ -50,7 +50,7 @@ class KeycloakAdminService:
 
     def get_user_by_email(
         self, email: str, token: Optional[str] = None
-    ) -> Optional[Dict[str, Any]]:
+    ) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
         """Retrieves a user by email from Keycloak."""
         token = token or self.get_admin_token()
         headers = {
@@ -65,34 +65,29 @@ class KeycloakAdminService:
                 return users[0]
         return None
 
-    def update_user_validated(self, user_id: str, token: Optional[str] = None) -> bool:
+    def update_user_validated(self, email: str, token: Optional[str] = None) -> bool:
         """Sets emailVerified to True for a user in Keycloak."""
         token = token or self.get_admin_token()
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {token}",
-        }
-        url = f"{self.users_endpoint}/{user_id}"
-        payload = {"emailVerified": True}
-        res = requests.put(
-            url, headers=headers, json=payload, timeout=10, verify=self.ssl_verify
-        )
-        if res.status_code in (200, 204):
-            return True
-        logger.error(
-            f"[KeycloakAdmin] Falha ao validar usuário {user_id} ({res.status_code}): {res.text}"
-        )
-        return False
-
-    def user_validated(self, email: str) -> bool:
-        """Validates a user in Keycloak (emailVerified=True) given their email address."""
-        token = self.get_admin_token()
         user = self.get_user_by_email(email, token=token)
         if user and user.get("id"):
-            return self.update_user_validated(user["id"], token=token)
-        logger.warning(
-            f"[KeycloakAdmin] Usuário com email '{email}' não encontrado para validação."
-        )
+            headers = {
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {token}",
+            }
+            url = f"{self.users_endpoint}/{user['id']}"
+            payload = {"emailVerified": True}
+            res = requests.put(
+                url, headers=headers, json=payload, timeout=10, verify=self.ssl_verify
+            )
+
+            if res.status_code in (200, 204):
+                return True
+            logger.error(
+                f"[KeycloakAdmin] Failed to validate user {email} ({res.status_code}): {res.text}"
+            )
+        else:
+            logger.error(f"[KeycloakAdmin] User {email} not found for validation.")
+
         return False
 
     def assign_realm_role(self, user_id: str, role_name: str, token: str) -> None:
@@ -163,11 +158,7 @@ class KeycloakAdminService:
 
         if response.status_code == 201:
             user_id = None
-            location = response.headers.get("Location")
-            if location:
-                user_id = location.rstrip("/").split("/")[-1]
-
-            if not user_id and user_data.get("username"):
+            if user_data.get("username"):
                 get_user_res = requests.get(
                     f"{self.users_endpoint}?username={user_data['username']}&exact=true",
                     headers=headers,
@@ -193,18 +184,6 @@ class KeycloakAdminService:
                 "enabled": True,
                 "roles": ["offline_access"],
             }
-
-        try:
-            err_data = response.json()
-            err_msg = (
-                err_data.get("errorMessage") or err_data.get("error") or response.text
-            )
-        except Exception:
-            err_msg = response.text or f"HTTP {response.status_code}"
-
-        logger.error(
-            f"[KeycloakAdmin] Falha ao criar usuário ({response.status_code}): {err_msg}"
-        )
         raise Exception(
             f"Falha ao criar usuário no Keycloak ({response.status_code}): {err_msg}"
         )

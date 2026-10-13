@@ -29,3 +29,15 @@ class ProjectRepository(PostgresRepository):
             );
             """
         )
+
+    def from_dict(project: dict) -> dict:
+        """Convert a user dictionary to a project dictionary."""
+        owner_id = None
+        if "owner" in project:
+            owner_id = project.pop("owner")["id"]
+
+        return {
+            "name": project.get("name"),
+            "description": project.get("description"),
+            "owner_id": owner_id,
+        }

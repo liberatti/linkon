@@ -34,14 +34,8 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 
 LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
 
-# Security & JWT Config
-SECURITY_ENABLED = bool(os.environ.get("SECURITY_ENABLED", "true"))
-JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", secrets.token_urlsafe(32))
-JWT_EXPIRE = int(os.environ.get("JWT_EXPIRE", "3600"))
-JWT_EXPIRE_SECONDS = int(os.environ.get("JWT_EXPIRE_SECONDS", str(JWT_EXPIRE)))
-JWT_AUD = os.environ.get("JWT_AUD", "linkon")
-
 # Keycloak / OIDC Config
+SIGNUP_ENABLED = bool(os.environ.get("SIGNUP_ENABLED", "false"))
 KC_URL = os.environ.get("KC_URL", "http://oidc:8080")
 KC_PUBLIC_URL = os.environ.get("KC_PUBLIC_URL", "http://localhost:9000")
 KC_REALM = os.environ.get("KC_REALM", "master")
