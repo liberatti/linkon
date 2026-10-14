@@ -10,10 +10,10 @@ class UserSchema(Schema):
         unknown = EXCLUDE
 
     id = fields.String(dump_only=True)
-    name = fields.String(allow_none=False)
+    username = fields.String(allow_none=False)
+    firstName = fields.String(allow_none=False)
+    lastName = fields.String(allow_none=False)
     email = fields.String(allow_none=False)
-    role = fields.String(load_default="viewer", dump_default="viewer")
-    groups = fields.List(fields.String(), dump_only=True, load_default=[])
     created_at = fields.String(dump_only=True)
 
 

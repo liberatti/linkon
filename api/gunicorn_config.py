@@ -39,6 +39,7 @@ def _scheduler():
 def post_fork(server, worker):
     """Gunicorn post-fork hook initializing instance roles, tasks, and background threads."""
     threading.Thread(target=_scheduler, daemon=True).start()
+    install()
 
 
 def on_reload(server):

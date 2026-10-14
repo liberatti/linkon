@@ -1,0 +1,172 @@
+###
+# Global Variables
+###
+@baseUrl = http://localhost:5000/linkon/api
+
+@username = gustavo
+@password = admin
+
+@projectId = 1
+
+
+###############################################################################
+# OAUTH & AUTHENTICATION (APP)
+###############################################################################
+
+@keycloakUrl = http://localhost:9000
+@realm = master
+@clientId = linkon-api
+@clientSecret = wTvNcOcDP7w1iZiaXT4LYXDyFRsU5bdv
+
+# Dynamic token capture
+@authToken = {{login.response.body.access_token}}
+@refreshToken = {{login.response.body.refresh_token}}
+@adminToken = {{adminLogin.response.body.access_token}}
+
+### 1. Get Public OIDC Configuration (Keycloak)
+GET {{baseUrl}}/oauth/config
+Accept: application/json
+
+###
+
+### 2. Keycloak Login (Direct Access Grants / Password)
+# @name login
+POST {{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id={{clientId}}&client_secret={{clientSecret}}&username={{username}}&password={{password}}&scope=openid profile email offline_access
+
+###
+
+### 3. OIDC Callback (Exchange Authorization Code for Tokens)
+GET {{baseUrl}}/oauth/callback?code=CODE_HERE&redirect_uri=http://localhost:9000/callback
+Accept: application/json
+
+###
+
+### 4. Refresh Access Token (Refresh Token)
+POST {{baseUrl}}/oauth/token
+Content-Type: application/json
+
+{
+  "refresh_token": "{{refreshToken}}"
+}
+
+###
+
+### 5. Get Authenticated User Profile (/me)
+GET {{baseUrl}}/oauth/me
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+###############################################################################
+# KEYCLOAK ADMINISTRATION (User Validation & Management)
+###############################################################################
+
+@adminUsername = admin
+@adminPassword = admin
+
+# Automatic capture of user ID via signup or email lookup
+@userId = {{getUserByEmail.response.body.$[0].id}}
+
+### 1. Keycloak Admin Login (admin-cli)
+# @name adminLogin
+POST {{keycloakUrl}}/realms/master/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=admin-cli&username={{adminUsername}}&password={{adminPassword}}
+
+###
+
+### 2. Register New User (Signup with offline_access role)
+# @name signup
+POST {{baseUrl}}/oauth/signup
+Content-Type: application/json
+
+{
+  "username": "test.user",
+  "email": "test.user@example.com",
+  "password": "SecurePassword123!",
+  "firstName": "Test",
+  "lastName": "User"
+}
+
+###
+
+### 3. Search User by Email in Keycloak
+# @name getUserByEmail
+GET {{keycloakUrl}}/admin/realms/{{realm}}/users?email=test.user@example.com&exact=true
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+###
+
+### 4. Validate User Email (emailVerified=true)
+PUT {{keycloakUrl}}/admin/realms/{{realm}}/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "emailVerified": true
+}
+
+###
+
+###############################################################################
+# PROJECTS (CRUD)
+###############################################################################
+
+### 1. List Projects (Paginated)
+GET {{baseUrl}}/projects?page=1&per_page=10
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+###
+
+### 2. Get Project by ID
+GET {{baseUrl}}/projects/{{projectId}}
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+###
+
+### 3. Create New Project
+# @name createProject
+POST {{baseUrl}}/projects
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Project Alpha",
+  "description": "Detailed description of Project Alpha"
+}
+
+###
+
+### 4. Update Project (Full - PUT)
+PUT {{baseUrl}}/projects/{{projectId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Project Alpha Updated",
+  "description": "Updated description of Project Alpha"
+}
+
+###
+
+### 5. Update Project (Partial - PATCH)
+PATCH {{baseUrl}}/projects/{{projectId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "description": "Updated description via patch"
+}
+
+###
+
+### 6. Delete Project
+DELETE {{baseUrl}}/projects/{{projectId}}
+Authorization: Bearer {{authToken}}
+Accept: application/json

@@ -15,21 +15,17 @@ class UserRepository(PostgresRepository):
 
     def __init__(self):
         super().__init__(table_name="users", schema=ProjectSchema)
-        self.create_schema()
 
     def create_schema(self):
         self.ddl(
             f"""
             CREATE TABLE IF NOT EXISTS {self.table_name} (
                 id TEXT PRIMARY KEY,
+                username TEXT,
                 email TEXT,
-                email_verified BOOLEAN,
-                family_name TEXT,
-                given_name TEXT,
-                name TEXT,
-                preferred_username TEXT,
-                created_at TEXT,
-                updated_at TEXT
+                first_name TEXT,
+                last_name TEXT,
+                created_at TIMESTAMP
             );
             """
         )

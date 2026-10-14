@@ -10,7 +10,11 @@ from api.model.oauth_model import (
     OIDCToken,
     UserSchema,
 )
-from api.repository.project_repository import ProjectRepository
+from api.repository.project_repository import (
+    ProjectRepository,
+    ProjectMembershipRepository,
+)
+from api.repository.user_repository import UserRepository
 from api.services.oauth_service import KeycloakAdminService, KeycloakAuthService
 from middleware.base_controller import (
     response_data,
@@ -112,16 +116,32 @@ def signup():
     try:
         with KeycloakAdminService() as auth_service:
             user = auth_service.signup(request.json or {})
-            with ProjectRepository() as project_repo:
-                project_data = {
-                    "name": user.get("username"),
-                    "description": "Default project for new user",
-                    "owner": user,
-                }
-                pk = project_repo.persist(project_data)
-                project = project_repo.get_by_id(pk)
-                if not project:
-                    return response_error("Failed to create project", code=500)
+            if user:
+                with UserRepository() as user_repo:
+                    upk = user_repo.persist(
+                        {
+                            "id": user.get("id"),
+                            "username": user.get("username"),
+                            "email": user.get("email"),
+                            "first_name": user.get("firstName"),
+                            "last_name": user.get("lastName"),
+                            "created_at": datetime.now(timezone.utc).isoformat(),
+                        }
+                    )
+                with ProjectRepository() as project_repo:
+                    project_data = {
+                        "name": f"@{user.get('email')}'s space",
+                        "description": "Default project for new user",
+                    }
+                    pjk = project_repo.persist(project_data)
+                    with ProjectMembershipRepository() as pjm_dao:
+                        pjm_dao.persist(
+                            {
+                                "project": {"id": pjk},
+                                "user": {"id": upk},
+                                "role": "owner",
+                            }
+                        )
 
             return response_data(user, schema=UserSchema(), status_code=201)
     except ValidationError as err:

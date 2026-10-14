@@ -167,6 +167,7 @@ class KeycloakAdminService:
                 )
                 if get_user_res.status_code == 200:
                     users_list = get_user_res.json()
+                    logger.info(f"[KeycloakAdmin] User data: {users_list}")
                     if users_list and isinstance(users_list, list):
                         user_id = users_list[0].get("id")
 
@@ -181,8 +182,6 @@ class KeycloakAdminService:
                 "email": user_data["email"],
                 "firstName": user_data["firstName"],
                 "lastName": user_data["lastName"],
-                "enabled": True,
-                "roles": ["offline_access"],
             }
         raise Exception(
             f"Falha ao criar usuário no Keycloak ({response.status_code}): {err_msg}"

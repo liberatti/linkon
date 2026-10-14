@@ -1,4 +1,4 @@
-Criar cadastro de usuario em oauth_controller.py
+project_id, user_id, role
 
 Workspace
 - Invites (admin, collaborator)
