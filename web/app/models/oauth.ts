@@ -1,7 +1,15 @@
 export interface User {
     id: string;
-    name: string;
     email: string;
+    name: string;
+    email_verified: boolean;
+    sub?: string;
+    username?: string;
+    firstName?: string;
+    lastName?: string;
+    given_name?: string;
+    family_name?: string;
+    preferred_username?: string;
     role?: string;
 }
 
@@ -16,14 +24,7 @@ export interface OIDCToken {
 }
 
 export interface OIDCConfig {
+    client_id: string;
     provider: string;
     url: string;
-    realm: string;
-    client_id: string;
-    issuer?: string;
-    auth_endpoint?: string;
-    token_endpoint?: string;
-    userinfo_endpoint?: string;
-    end_session_endpoint?: string;
-    admin_roles?: string[];
 }

@@ -35,4 +35,7 @@ VOLUME ["/data"]
 
 EXPOSE 5000
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:5000/ || exit 1
+
 CMD ["gunicorn", "-c", "api/gunicorn_config.py", "main:app"]

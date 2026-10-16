@@ -4,8 +4,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { of, switchMap, tap, catchError, EMPTY } from 'rxjs';
 import { OAuthService } from '../../services/oauth.service';
 import { LocalStorageService } from 'app/services/localstorage.service';
+import { ProjectService } from 'app/services/project.service';
+import { Project } from 'app/models/project';
+import { Page } from 'app/models/shared';
 
 @Component({
   selector: 'app-callback',
@@ -22,11 +26,13 @@ import { LocalStorageService } from 'app/services/localstorage.service';
 export class CallbackComponent implements OnInit {
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
+  statusMessage = signal('Validando credenciais com Keycloak OIDC...');
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private oauthService: OAuthService,
+    private projectService: ProjectService,
     private localStorageService: LocalStorageService
   ) { }
 
@@ -54,16 +60,37 @@ export class CallbackComponent implements OnInit {
       }
 
       const redirectUri = this.oauthService.getCallbackUrl();
-      this.oauthService.authorizeCode(code, redirectUri).subscribe({
-        next: (tokens: any) => {
+      this.statusMessage.set('Validando credenciais com Keycloak OIDC...');
+
+      this.oauthService.authorizeCode(code, redirectUri).pipe(
+        tap((tokens: any) => {
           this.oauthService.storeTokens(tokens);
-          this.oauthService.userInfo().subscribe({
-            next: (u) => {
-              if (u) {
-                this.localStorageService.set('oidc_user', u);
-              }
-            },
-          });
+          this.statusMessage.set('Inicializando espaço de trabalho...');
+        }),
+        switchMap(() => this.projectService.initialize().pipe(
+          catchError(() => {
+            this.oauthService.redirectToKeycloakLogin();
+            return EMPTY;
+          })
+        )),
+        switchMap((projectPage: Page<Project>) => {
+          if (!projectPage?.metadata?.total_elements || projectPage.metadata.total_elements <= 0) {
+            this.oauthService.redirectToKeycloakLogin();
+            return EMPTY;
+          }
+          this.localStorageService.set('projects', projectPage.data);
+          this.statusMessage.set('Carregando informações do usuário...');
+          return of(projectPage);
+        }),
+        switchMap(() => this.oauthService.userInfo().pipe(catchError(() => of(null)))),
+        tap((u: any) => {
+          if (u) {
+            this.localStorageService.set('oidc_user', u);
+          }
+          this.statusMessage.set('Preparando seu painel...');
+        })
+      ).subscribe({
+        next: () => {
           this.router.navigate(['/dashboard']);
         },
         error: (err: any) => {

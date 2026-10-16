@@ -1,9 +1,9 @@
 import { Observable } from "rxjs";
 
 export interface APIOperations<T, ID> {
-    get(pagination?: PageMeta): Observable<Page>;
+    get(pagination?: PageMeta): Observable<Page<T>>;
     getById(id: ID): Observable<T>;
-    getByName(name: string, pagination?: PageMeta): Observable<Page>;
+    getByName(name: string, pagination?: PageMeta): Observable<Page<T>>;
     removeById(id: ID): Observable<T>;
     save(data: Partial<T>): Observable<T>;
     update(id: ID, data: T): Observable<T>;
@@ -28,8 +28,8 @@ export interface PageMeta {
     page: number;
 }
 
-export interface Page {
-    data: [],
+export interface Page<T> {
+    data: T[],
     metadata: PageMeta,
 }
 

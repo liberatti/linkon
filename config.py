@@ -35,17 +35,10 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
 
 # Keycloak / OIDC Config
-SIGNUP_ENABLED = bool(os.environ.get("SIGNUP_ENABLED", "false"))
 KC_URL = os.environ.get("KC_URL", "http://oidc:8080")
 KC_PUBLIC_URL = os.environ.get("KC_PUBLIC_URL", "http://localhost:9000")
 KC_REALM = os.environ.get("KC_REALM", "master")
-KC_CLIENT_ID = os.environ.get("KC_CLIENT_ID", "linkon-api")
-KC_SECRET_KEY = os.environ.get("KC_SECRET", "")
-KC_ADMIN_USERNAME = os.environ.get("KC_ADMIN_USERNAME", "admin")
-KC_ADMIN_PASSWORD = os.environ.get(
-    "KC_ADMIN_PASSWORD",
-    os.environ.get("KC_BOOTSTRAP_ADMIN_PASSWORD", "admin"),
-)
+KC_CLIENT_ID = os.environ.get("KC_CLIENT_ID", "linkon-web")
 KC_SSL_VERIFY = os.environ.get("KC_SSL_VERIFY", "false").lower() in ("true", "1", "yes")
 
 CORS = {

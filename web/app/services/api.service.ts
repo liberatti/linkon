@@ -18,20 +18,20 @@ export abstract class APIService<T, ID> implements APIOperations<T, ID> {
         this.END_POINT = `${_REST_API_URL}/api/${ctx}`;
     }
 
-    get(pagination?: PageMeta): Observable<Page> {
+    get(pagination?: PageMeta): Observable<Page<T>> {
         let params = new HttpParams();
         if (pagination) {
             params = params.append('page', pagination.page);
             params = params.append('size', pagination.per_page);
         }
-        return this.httpClient.get<Page>(this.END_POINT, { params: params });
+        return this.httpClient.get<Page<T>>(this.END_POINT, { params: params });
     }
 
     getById(id: ID): Observable<T> {
         return this.httpClient.get<T>(this.END_POINT + "/" + id);
     }
 
-    getByName(name: string, pagination?: PageMeta): Observable<Page> {
+    getByName(name: string, pagination?: PageMeta): Observable<Page<T>> {
         let options = {
             params: new HttpParams()
         }
@@ -40,7 +40,7 @@ export abstract class APIService<T, ID> implements APIOperations<T, ID> {
             options.params = options.params.append("page", pagination.page);
             options.params = options.params.append("size", pagination.per_page);
         }
-        return this.httpClient.get<Page>(this.END_POINT, options);
+        return this.httpClient.get<Page<T>>(this.END_POINT, options);
     }
 
     removeById(id: ID): Observable<T> {

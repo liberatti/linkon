@@ -7,7 +7,7 @@
       </div>
       <mat-spinner diameter="44" strokeWidth="3"></mat-spinner>
       <h2>Autenticando no Linkon</h2>
-      <p>Validando credenciais com Keycloak OIDC...</p>
+      <p>{{ statusMessage() }}</p>
     </div>
     } @else if (errorMessage()) {
     <div class="error-wrapper">

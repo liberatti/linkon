@@ -10,10 +10,13 @@ class UserSchema(Schema):
         unknown = EXCLUDE
 
     id = fields.String(dump_only=True)
-    username = fields.String(allow_none=False)
-    firstName = fields.String(allow_none=False)
-    lastName = fields.String(allow_none=False)
+    username = fields.String(allow_none=True)
+    first_name = fields.String(allow_none=True)
+    last_name = fields.String(allow_none=True)
+    given_name = fields.String(allow_none=True)
+    family_name = fields.String(allow_none=True)
     email = fields.String(allow_none=False)
+    email_verified = fields.Boolean(allow_none=True)
     created_at = fields.String(dump_only=True)
 
 

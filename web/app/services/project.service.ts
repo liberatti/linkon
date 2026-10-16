@@ -1,11 +1,9 @@
-import { Injectable, Injector, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, Injector } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { REST_API_URL } from '../app.config';
 import { ProjectItem } from 'app/models/resource';
 import { APIService } from './api.service';
-import { LocalStorageService } from './localstorage.service';
+import { Project } from 'app/models/project';
+import { Page } from 'app/models/shared';
 
 @Injectable({
   providedIn: 'root'
@@ -13,5 +11,9 @@ import { LocalStorageService } from './localstorage.service';
 export class ProjectService extends APIService<ProjectItem, string> {
   constructor(protected override injector: Injector) {
     super(injector, 'project');
+  }
+
+  initialize(): Observable<Page<Project>> {
+    return this.httpClient.get<Page<Project>>(`${this.END_POINT}/activate`);
   }
 }

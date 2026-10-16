@@ -8,7 +8,7 @@ class ProjectSchema(Schema):
     class Meta:
         unknown = EXCLUDE
 
-    id = fields.String(dump_only=True)
+    id = fields.Integer(dump_only=True)
     name = fields.String(required=True)
     description = fields.String(allow_none=True)
     created_at = fields.String(dump_only=True)

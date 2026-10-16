@@ -1,5 +1,4 @@
-"""REST Controller for managing Project entities."""
-
+import logging
 from datetime import datetime, timezone
 from flask import Blueprint, request, Response
 from marshmallow import ValidationError
@@ -16,6 +15,12 @@ from middleware.base_controller import (
     response_error_parse,
     response_ok,
 )
+
+from api.services.oauth_service import KeycloakAuthService
+from api.repository.user_repository import UserRepository
+from api.repository.project_repository import ProjectMembershipRepository
+
+logger = logging.getLogger(__name__)
 
 routes = Blueprint("project", __name__)
 
@@ -167,3 +172,71 @@ def delete(project_id: str) -> Response:
         if result:
             return response_data_removed(project_id)
         return response_error_404()
+
+
+@routes.route("/activate", methods=["GET"])
+def activate_space():
+    try:
+        with KeycloakAuthService() as auth_service:
+            token = auth_service.get_access_token_from_request()
+            payload = auth_service.get_payload(token)
+            if not payload:
+                logger.warning("activate_space: Token inválido ou ausente")
+                return response_error("Token inválido ou ausente", code=401)
+            if payload.get("email_verified"):
+                upk = payload["sub"]
+                username = (
+                    payload.get("preferred_username")
+                    or payload.get("username")
+                    or payload.get("email")
+                    or "user"
+                )
+                with UserRepository(auto_commit=False) as user_repo:
+                    user = user_repo.get_by_id(upk)
+                    if not user:
+                        user_repo.persist(
+                            {
+                                "id": upk,
+                                "username": username,
+                                "email": payload.get("email"),
+                                "first_name": payload.get("given_name"),
+                                "last_name": payload.get("family_name"),
+                            }
+                        )
+                    with ProjectRepository(
+                        auto_commit=False, connection=user_repo.conn
+                    ) as project_repo:
+                        user_projects = project_repo.get_all_from_user({"id": upk})
+                        if not user_projects.get("data"):
+                            pjk = project_repo.persist(
+                                {
+                                    "name": f"@{username}'s space",
+                                    "description": "Default space",
+                                }
+                            )
+                            with ProjectMembershipRepository(
+                                auto_commit=False, connection=user_repo.conn
+                            ) as pjm_repo:
+                                pjm_repo.persist(
+                                    {
+                                        "project": {"id": pjk},
+                                        "user": {"id": upk},
+                                        "role": "owner",
+                                    }
+                                )
+                    user_repo.conn.commit()
+
+                with ProjectRepository() as project_repo:
+                    projects = project_repo.get_all_from_user({"id": upk})
+                    return response_data(
+                        projects, schema=project_repo.pageSchema, status_code=200
+                    )
+            else:
+                logger.warning(
+                    f"activate_space: Email not verified for sub={payload.get('sub')}"
+                )
+                return response_error("User not verified", code=403)
+        return response_error("User not active", code=403)
+    except Exception as err:
+        logger.error(f"activate_space error: {err}", exc_info=True)
+        return response_error(msg=str(err), code=500)

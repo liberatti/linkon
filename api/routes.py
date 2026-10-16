@@ -7,7 +7,7 @@ from api.controller.project_controller import routes as project_routes
 
 routes = [
     (oauth_routes, "/api/oauth"),
-    (project_routes, "/api/projects"),
+    (project_routes, "/api/project"),
 ]
 
 
@@ -37,18 +37,12 @@ def register(app, bp):
                 pass
         return render_template("index.html")
 
-    app.register_blueprint(oauth_routes, url_prefix="/api/oauth")
-    app.register_blueprint(project_routes, url_prefix="/api/projects")
-
     context_prefix = config.APP_CONTEXT.strip("/") if config.APP_CONTEXT else ""
-    if context_prefix:
-        app.register_blueprint(
-            oauth_routes,
-            url_prefix=f"/{context_prefix}/api/oauth",
-            name="oauth_context",
-        )
-        app.register_blueprint(
-            project_routes,
-            url_prefix=f"/{context_prefix}/api/projects",
-            name="project_context",
-        )
+    for blueprint, prefix in routes:
+        app.register_blueprint(blueprint, url_prefix=prefix)
+        if context_prefix:
+            app.register_blueprint(
+                blueprint,
+                url_prefix=f"/{context_prefix}{prefix}",
+                name=f"{blueprint.name}_context",
+            )

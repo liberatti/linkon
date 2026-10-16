@@ -10,14 +10,10 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
-      SIGNUP_ENABLED: "true"
-      KC_CLIENT_ID: linkon-api
-      KC_SECRET: wTvNcOcDP7w1iZiaXT4LYXDyFRsU5bdv
+      KC_CLIENT_ID: linkon-web
       KC_REALM: master
       KC_URL: http://oidc:8080
       KC_PUBLIC_URL: http://localhost:9000
-      KC_ADMIN_USERNAME: admin
-      KC_ADMIN_PASSWORD: admin
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_HOST: db
@@ -29,6 +25,9 @@ services:
       - redis
     ports:
       - "5000:5000"
+    volumes:
+      - ./api:/app/api
+      - ./middleware:/app/middleware
       
   redis:
     image: redis:7-alpine

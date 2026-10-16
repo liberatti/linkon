@@ -11,6 +11,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
+import { User } from '../../models/oauth';
 import { OAuthService } from '../../services/oauth.service';
 
 @Component({
@@ -40,7 +41,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly isMobile = signal<boolean>(false);
   readonly sidenavOpened = signal<boolean>(true);
   readonly isCollapsed = signal<boolean>(false);
-  readonly currentUser = signal<any>(null);
+  readonly currentUser = signal<User | null>(null);
 
   private bpSubscription?: Subscription;
 
@@ -51,10 +52,20 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       this.isCollapsed.set(savedCollapsed === 'true');
     }
 
-    // Load current user for profile display (cached fallback + fresh fetch from /me)
+    // Load current user for profile display (cached fallback + fresh fetch from /userinfo)
     const cached = this.oauthService.currentUser;
     if (cached) {
       this.currentUser.set(cached);
+    }
+    if (this.oauthService.isAuthenticated()) {
+      this.oauthService.userInfo().subscribe({
+        next: (user) => {
+          if (user) {
+            this.currentUser.set(user);
+          }
+        },
+        error: () => {}
+      });
     }
 
 
@@ -98,15 +109,20 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   getUserInitial(): string {
     const user = this.currentUser();
-    if (user?.name) return user.name.charAt(0).toUpperCase();
-    if (user?.preferred_username) return user.preferred_username.charAt(0).toUpperCase();
-    if (user?.email) return user.email.charAt(0).toUpperCase();
-    return 'L';
+    const initialSource = user?.given_name || user?.firstName || user?.name || user?.preferred_username || user?.username || '';
+    return initialSource ? initialSource.trim().charAt(0).toUpperCase() : '';
   }
 
   getUserDisplayName(): string {
     const user = this.currentUser();
-    return user?.name || user?.preferred_username || user?.email || 'Administrador';
+    if (!user) {
+      return '';
+    }
+    const fullName = [user.given_name || user.firstName, user.family_name || user.lastName]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+    return fullName || user.name || user.preferred_username || user.username || user.email || '';
   }
 
   logout(): void {

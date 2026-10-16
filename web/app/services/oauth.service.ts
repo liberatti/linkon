@@ -1,7 +1,7 @@
 import { Injectable, Injector } from '@angular/core';
 import { APIService } from './api.service';
 import { Observable, of, throwError } from 'rxjs';
-import { map, catchError, finalize, shareReplay } from 'rxjs/operators';
+import { map, catchError, finalize, shareReplay, switchMap } from 'rxjs/operators';
 import { HttpHeaders, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
 import moment from 'moment';
@@ -27,7 +27,7 @@ export class OAuthService extends APIService<OIDCToken, string> {
     ) {
         super(injector, 'oauth');
         const cached = this.localStorage.get('oidc_config') as OIDCConfig;
-        if (cached && cached.url && cached.realm) {
+        if (cached && cached.url) {
             this.oidcConfig = cached;
         }
     }
@@ -36,7 +36,7 @@ export class OAuthService extends APIService<OIDCToken, string> {
         return this.httpClient.get<any>(`${this.END_POINT}/config`).pipe(
             map(res => {
                 const cfg: OIDCConfig = res?.data || res;
-                if (cfg && cfg.url && cfg.realm) {
+                if (cfg && cfg.url) {
                     this.localStorage.set('oidc_config', cfg);
                     this.oidcConfig = cfg;
                 }
@@ -45,7 +45,7 @@ export class OAuthService extends APIService<OIDCToken, string> {
             catchError(err => {
                 console.error('Falha ao carregar configuração OIDC do Keycloak:', err);
                 const cached = this.localStorage.get('oidc_config') as OIDCConfig;
-                if (cached && cached.url && cached.realm) {
+                if (cached && cached.url) {
                     this.oidcConfig = cached;
                     return of(cached);
                 }
@@ -60,10 +60,10 @@ export class OAuthService extends APIService<OIDCToken, string> {
             : `${window.location.origin}/callback`;
     }
 
-    getKeycloakAuthUrl(redirectUri?: string): string {
+    redirectToKeycloakLogin(redirectUri?: string): void {
         if (!this.oidcConfig) {
             console.error('Configuração OIDC não encontrada ou ainda não carregada.');
-            return '';
+            return;
         }
         const redirect = redirectUri || this.getCallbackUrl();
         const params = new URLSearchParams({
@@ -72,20 +72,13 @@ export class OAuthService extends APIService<OIDCToken, string> {
             response_type: 'code',
             scope: 'openid profile email offline_access'
         });
-        const baseAuth = this.oidcConfig?.auth_endpoint || `${this.oidcConfig?.url}/realms/${this.oidcConfig?.realm}/protocol/openid-connect/auth`;
-        return `${baseAuth}?${params.toString()}`;
+        const baseAuth = `${this.oidcConfig.url}/protocol/openid-connect/auth`;
+        window.location.href = `${baseAuth}?${params.toString()}`;
     }
 
-    redirectToKeycloakLogin(redirectUri?: string): void {
-        const url = this.getKeycloakAuthUrl(redirectUri);
-        if (url) {
-            window.location.href = url;
-        }
-    }
-
-    getKeycloakLogoutUrl(postLogoutRedirectUri?: string): string {
+    redirectToKeycloakLogout(postLogoutRedirectUri?: string): void {
         if (!this.oidcConfig) {
-            return '';
+            return;
         }
         const defaultPostLogout = typeof document !== 'undefined' && document.baseURI
             ? document.baseURI
@@ -95,15 +88,8 @@ export class OAuthService extends APIService<OIDCToken, string> {
             client_id: this.oidcConfig?.client_id || '',
             post_logout_redirect_uri: postLogout
         });
-        const baseLogout = this.oidcConfig?.end_session_endpoint || `${this.oidcConfig?.url}/realms/${this.oidcConfig?.realm}/protocol/openid-connect/logout`;
-        return `${baseLogout}?${params.toString()}`;
-    }
-
-    redirectToKeycloakLogout(postLogoutRedirectUri?: string): void {
-        const url = this.getKeycloakLogoutUrl(postLogoutRedirectUri);
-        if (url) {
-            window.location.href = url;
-        }
+        const baseLogout = `${this.oidcConfig.url}/protocol/openid-connect/logout`;
+        window.location.href = `${baseLogout}?${params.toString()}`;
     }
 
     storeTokens(token: OIDCToken) {
@@ -181,6 +167,7 @@ export class OAuthService extends APIService<OIDCToken, string> {
         }
     }
 
+
     private refreshInProgress$: Observable<OIDCToken> | null = null;
 
     refreshToken(): Observable<OIDCToken> {
@@ -193,23 +180,49 @@ export class OAuthService extends APIService<OIDCToken, string> {
             return this.refreshInProgress$;
         }
 
-        const payload = {
-            grant_type: 'refresh_token',
-            refresh_token: rt
-        };
+        if (!this.oidcConfig) {
+            const cached = this.localStorage.get('oidc_config') as OIDCConfig;
+            if (cached && cached.url) {
+                this.oidcConfig = cached;
+            } else {
+                return this.loadConfig().pipe(
+                    switchMap(cfg => {
+                        if (!cfg) {
+                            return throwError(() => new Error('Configuração OIDC indisponível'));
+                        }
+                        return this.refreshToken();
+                    })
+                );
+            }
+        }
+
+        if (!this.oidcConfig?.url) {
+            return throwError(() => new Error('Token endpoint OIDC não configurado'));
+        }
+
+        const tokenUrl = `${this.oidcConfig.url}/protocol/openid-connect/token`;
+
+        const body = new HttpParams()
+            .set('grant_type', 'refresh_token')
+            .set('client_id', this.oidcConfig?.client_id || '')
+            .set('refresh_token', rt);
 
         const headers = new HttpHeaders({
-            'Refresh-Token': rt
+            'Content-Type': 'application/x-www-form-urlencoded'
         });
 
         this.refreshInProgress$ = this.httpClient.post<OIDCToken>(
-            `${this.END_POINT}/token`,
-            payload,
+            tokenUrl,
+            body.toString(),
             { headers }
         ).pipe(
             map((newTokens: OIDCToken) => {
-                this.storeTokens(newTokens);
-                return newTokens;
+                const mergedTokens: OIDCToken = {
+                    ...newTokens,
+                    refresh_token: newTokens.refresh_token || rt
+                };
+                this.storeTokens(mergedTokens);
+                return mergedTokens;
             }),
             shareReplay({ bufferSize: 1, refCount: true }),
             finalize(() => {
@@ -238,22 +251,57 @@ export class OAuthService extends APIService<OIDCToken, string> {
         return this.userInfoData || (this.localStorage.get('oidc_user') as User) || undefined;
     }
 
-    isRole(role: string): boolean {
-        const ui = this.currentUser;
-        if (ui) {
-            return ui.role === role;
-        }
-        return false;
-    }
-
     userInfo(): Observable<User> {
-        return this.httpClient.get<any>(`${this.END_POINT}/me`).pipe(
+        const token = this.getAccessToken();
+        if (!token) {
+            return throwError(() => new Error('Access token não disponível'));
+        }
+
+        if (!this.oidcConfig) {
+            const cached = this.localStorage.get('oidc_config') as OIDCConfig;
+            if (cached && cached.url) {
+                this.oidcConfig = cached;
+            } else {
+                return this.loadConfig().pipe(
+                    switchMap(cfg => {
+                        if (!cfg) {
+                            return throwError(() => new Error('Configuração OIDC indisponível'));
+                        }
+                        return this.userInfo();
+                    })
+                );
+            }
+        }
+
+        if (!this.oidcConfig?.url) {
+            return throwError(() => new Error('UserInfo endpoint OIDC não configurado'));
+        }
+
+        const userInfoUrl = `${this.oidcConfig.url}/protocol/openid-connect/userinfo`;
+
+        const headers = new HttpHeaders({
+            'Authorization': `Bearer ${token}`
+        });
+
+        return this.httpClient.get<any>(userInfoUrl, { headers }).pipe(
             map(res => {
-                const user: User = res?.data || res;
-                if (user) {
-                    this.userInfoData = user;
-                    this.localStorage.set('oidc_user', user);
-                }
+                const raw = res?.data || res;
+                const user: User = {
+                    id: raw.sub || raw.id,
+                    sub: raw.sub,
+                    email: raw.email,
+                    name: raw.name || `${raw.given_name || ''} ${raw.family_name || ''}`.trim() || raw.preferred_username || raw.username || '',
+                    firstName: raw.given_name || raw.firstName || raw.name?.split(' ')[0] || '',
+                    lastName: raw.family_name || raw.lastName || raw.name?.split(' ').slice(1).join(' ') || '',
+                    given_name: raw.given_name || raw.firstName || '',
+                    family_name: raw.family_name || raw.lastName || '',
+                    username: raw.preferred_username || raw.username || raw.email,
+                    preferred_username: raw.preferred_username,
+                    email_verified: !!raw.email_verified,
+                    role: raw.role
+                };
+                this.userInfoData = user;
+                this.localStorage.set('oidc_user', user);
                 return user;
             }),
             catchError(err => {
@@ -263,13 +311,17 @@ export class OAuthService extends APIService<OIDCToken, string> {
         );
     }
 
-    login(data: User): Observable<OIDCToken> {
-        return this.httpClient.post<OIDCToken>(this.END_POINT + "/login", data);
-    }
-
     logout(): void {
         this.resetTokens();
         this.localStorage.clear();
         this.redirectToKeycloakLogout();
+    }
+
+    isActive(): Observable<any> {
+        return this.httpClient.get<any>(`${this.END_POINT}/is_active`);
+    }
+
+    activate(body: any = {}): Observable<any> {
+        return this.httpClient.post<any>(`${this.END_POINT}/activate`, body);
     }
 }

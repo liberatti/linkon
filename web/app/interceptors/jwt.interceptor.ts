@@ -9,9 +9,10 @@ import { NotificationService } from '../services/notification.service';
 
 function isAuthEndpoint(url: string): boolean {
     return (
-        url.includes('oauth/token') ||
         url.includes('oauth/config') ||
-        url.includes('oauth/callback')
+        url.includes('oauth/callback') ||
+        url.includes('protocol/openid-connect/token') ||
+        url.includes('protocol/openid-connect/userinfo')
     );
 }
 

@@ -85,9 +85,10 @@ class PostgresRepository:
         self,
         table_name: str,
         schema: Optional[Type[Schema]] = None,
-        conn: Optional[Any] = None,
+        connection: Optional[Any] = None,
         auto_commit: bool = True,
         db_url: Optional[str] = None,
+        conn: Optional[Any] = None,
         **kwargs,
     ):
         """
@@ -96,17 +97,23 @@ class PostgresRepository:
         Args:
             table_name (str): Name of the table.
             schema (Type[Schema], optional): Marshmallow schema for serialization.
-            conn: Existing psycopg2 connection. Defaults to None.
+            connection: Existing psycopg2 connection. Defaults to None.
             auto_commit (bool): Whether to commit transactions automatically.
             db_url (str, optional): PostgreSQL connection URI / DSN.
+            conn: Backward-compatible alias for connection. Defaults to None.
         """
+        actual_conn = (
+            connection
+            if connection is not None
+            else (conn if conn is not None else kwargs.get("conn"))
+        )
         self.raw_table_name = table_name
         self.table_name = quote_identifier(table_name)
         self.schema = schema() if schema else None
         self.pageSchema = None
-        self._is_external_conn = conn is not None
+        self._is_external_conn = actual_conn is not None
         self._from_pool = False
-        self.conn = conn
+        self.conn = actual_conn
         self.auto_commit = auto_commit
         self.db_url = db_url or getattr(config, "DATABASE_URL", None)
 
@@ -121,8 +128,17 @@ class PostgresRepository:
             )
             self.pageSchema = page_class()
 
-        if not self.is_connected() and conn is None:
+        if not self.is_connected() and actual_conn is None:
             self.connect()
+
+    @property
+    def connection(self) -> Optional[Any]:
+        """Exposes self.conn through the standardized 'connection' attribute."""
+        return self.conn
+
+    @connection.setter
+    def connection(self, val: Optional[Any]) -> None:
+        self.conn = val
 
     def connect(self) -> None:
         """Establishes or borrows a connection from the pool."""
@@ -352,23 +368,15 @@ class PostgresRepository:
 
     def get_desc_by_id(self, _id: Any) -> Optional[Dict[str, Any]]:
         """Retrieves id and name for a specific record."""
-        sql = f"SELECT _id, name FROM {self.table_name} WHERE _id = %s"
-        try:
-            rs = self._query(sql, (_id,), fetch=True)
-        except Exception:
-            sql = f"SELECT id, name FROM {self.table_name} WHERE id = %s"
-            rs = self._query(sql, (_id,), fetch=True)
+        sql = f"SELECT id, name FROM {self.table_name} WHERE id = %s"
+        rs = self._query(sql, (_id,), fetch=True)
         row = rs[0] if rs else None
         return self.to_dict(row) if row else None
 
     def get_by_id(self, _id: Any) -> Optional[Dict[str, Any]]:
         """Retrieves a complete record by its ID."""
-        try:
-            sql = f"SELECT * FROM {self.table_name} WHERE _id = %s"
-            rs = self._query(sql, (_id,), fetch=True)
-        except Exception:
-            sql = f"SELECT * FROM {self.table_name} WHERE id = %s"
-            rs = self._query(sql, (_id,), fetch=True)
+        sql = f"SELECT * FROM {self.table_name} WHERE id = %s"
+        rs = self._query(sql, (_id,), fetch=True)
         row = rs[0] if rs else None
         return self.to_dict(row) if row else None
 
@@ -389,14 +397,9 @@ class PostgresRepository:
             return True
 
         keys = ", ".join([f"{quote_identifier(k)} = %s" for k in vo_processed.keys()])
-        try:
-            sql = f"UPDATE {self.table_name} SET {keys} WHERE _id = %s"
-            values = list(vo_processed.values()) + [_id]
-            self._query(sql, tuple(values))
-        except Exception:
-            sql = f"UPDATE {self.table_name} SET {keys} WHERE id = %s"
-            values = list(vo_processed.values()) + [_id]
-            self._query(sql, tuple(values))
+        sql = f"UPDATE {self.table_name} SET {keys} WHERE id = %s"
+        values = list(vo_processed.values()) + [_id]
+        self._query(sql, tuple(values))
 
         if self.auto_commit:
             self.commit()
@@ -498,12 +501,8 @@ class PostgresRepository:
 
     def delete_by_id(self, _id: Any) -> bool:
         """Deletes a record by its ID."""
-        try:
-            sql = f"DELETE FROM {self.table_name} WHERE _id = %s"
-            self._query(sql, (_id,))
-        except Exception:
-            sql = f"DELETE FROM {self.table_name} WHERE id = %s"
-            self._query(sql, (_id,))
+        sql = f"DELETE FROM {self.table_name} WHERE id = %s"
+        self._query(sql, (_id,))
 
         if self.auto_commit:
             self.commit()
