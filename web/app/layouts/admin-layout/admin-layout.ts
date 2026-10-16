@@ -75,10 +75,8 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
         error: () => {}
       });
 
-      // Load user projects and auto-select the first one if none selected
-      this.projectService.loadProjects().subscribe({
-        error: () => {}
-      });
+      // Load selected project directly from localStorage without making HTTP search
+      this.projectService.loadSelectedProjectFromStorage();
     }
 
 

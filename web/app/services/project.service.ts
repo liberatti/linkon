@@ -22,6 +22,14 @@ export class ProjectService extends APIService<Project, number | string> {
     }
   }
 
+  loadSelectedProjectFromStorage(): Project | null {
+    const cached = this.localStorageService.get('selected_project');
+    if (cached) {
+      this.selectedProject.set(cached);
+    }
+    return cached;
+  }
+
   setSelectedProject(project: Project): void {
     this.selectedProject.set(project);
     this.localStorageService.set('selected_project', project);

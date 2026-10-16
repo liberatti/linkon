@@ -33,24 +33,23 @@
       }
     </div>
 
-    <!-- Project Selector Button -->
+    <!-- Project Selector Combo -->
     <div class="project-selector-wrapper" [class.collapsed]="isCollapsed() && !isMobile()">
       @if (!isCollapsed() || isMobile()) {
-        <button mat-button class="project-selector-btn" (click)="openProjectDialog()"
-          [matTooltip]="'PROJECTS.SELECTOR.TOOLTIP' | translate" matTooltipPosition="right">
-          <div class="project-avatar">{{ getProjectInitial() }}</div>
-          <div class="project-info">
-            <span class="project-label" translate="PROJECTS.SELECTOR.LABEL"></span>
-            <span class="project-name">{{ selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate) }}</span>
-          </div>
-          <mat-icon class="selector-arrow">unfold_more</mat-icon>
-        </button>
+      <button type="button" class="project-combo-btn" (click)="openProjectDialog()"
+        [matTooltip]="'PROJECTS.SELECTOR.TOOLTIP' | translate" matTooltipPosition="right">
+        <div class="project-combo-icon">
+          <mat-icon>domain</mat-icon>
+        </div>
+        <span class="project-combo-text">{{ selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate)
+          }}</span>
+        <mat-icon class="project-combo-arrow">expand_more</mat-icon>
+      </button>
       } @else {
-        <button mat-icon-button class="project-selector-mini-btn" (click)="openProjectDialog()"
-          [matTooltip]="(selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate))"
-          matTooltipPosition="right">
-          <div class="project-avatar mini">{{ getProjectInitial() }}</div>
-        </button>
+      <button type="button" class="project-combo-mini-btn" (click)="openProjectDialog()"
+        [matTooltip]="selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate)" matTooltipPosition="right">
+        <mat-icon>domain</mat-icon>
+      </button>
       }
     </div>
 
@@ -127,11 +126,7 @@
         <span class="brand-name" translate="NAVBAR.BRAND"></span>
       </span>
 
-      <button mat-button class="mobile-project-btn" (click)="openProjectDialog()"
-        [matTooltip]="'PROJECTS.SELECTOR.TOOLTIP' | translate">
-        <span class="mobile-project-name">{{ selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate) }}</span>
-        <mat-icon class="selector-arrow">unfold_more</mat-icon>
-      </button>
+
 
       <span class="toolbar-spacer"></span>
 

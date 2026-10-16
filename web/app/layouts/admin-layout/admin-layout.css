@@ -103,7 +103,7 @@
 }
 
 /* ==========================================================================
-   Project Selector (Sidebar & Mobile Toolbar)
+   Project Selector Combo
    ========================================================================== */
 .project-selector-wrapper {
   margin: 0 10px 10px 10px;
@@ -116,102 +116,108 @@
   justify-content: center;
 }
 
-.project-selector-btn {
-  width: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  padding: 0 8px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  border-radius: 8px !important;
-  background: var(--background-darker, rgba(0, 0, 0, 0.05)) !important;
-  border: 1px solid var(--border-color, #e5e7eb) !important;
-  transition: all 0.15s ease !important;
-  text-align: left !important;
+.project-combo-btn {
+  width: 100%;
+  height: 42px;
+  min-height: 42px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--background-card, #ffffff);
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
 }
 
-.project-selector-btn .mdc-button__label {
-  display: flex !important;
-  align-items: center !important;
-  width: 100% !important;
-  gap: 10px !important;
+.project-combo-btn:hover {
+  background: var(--background-panel-alt, #f9fafb);
+  border-color: var(--primary-color, #2563eb);
 }
 
-.project-selector-btn:hover {
-  background: var(--white-dim, rgba(0, 0, 0, 0.08)) !important;
-  border-color: var(--primary-color, #2563eb) !important;
+.project-combo-btn:focus-visible {
+  border-color: var(--primary-color, #2563eb);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
 }
 
-.project-selector-mini-btn {
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-  max-width: 38px !important;
-  border-radius: 8px !important;
-  padding: 0 !important;
-  margin: 0 auto !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-.project-avatar {
-  background: var(--primary-color, #2563eb);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 0.8rem;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
+.project-combo-icon {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
   border-radius: 6px;
+  background: var(--accent-blue-ghost, rgba(37, 99, 235, 0.1));
+  border: 1px solid var(--accent-glow, rgba(37, 99, 235, 0.25));
+  color: var(--primary-color, #2563eb);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.project-avatar.mini {
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  border-radius: 6px;
-  font-size: 0.85rem;
+.project-combo-icon mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: inherit;
 }
 
-.project-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  line-height: 1.25;
+.project-combo-text {
   flex: 1;
   min-width: 0;
-}
-
-.project-label {
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted, #9ca3af);
-}
-
-.project-name {
-  font-size: 0.85rem;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--text-primary, #111827);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 140px;
+  text-align: left;
 }
 
-.selector-arrow {
+.project-combo-arrow {
   color: var(--text-muted, #9ca3af);
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
+  margin-left: auto;
+  transition: color 0.15s ease;
+}
+
+.project-combo-btn:hover .project-combo-arrow {
+  color: var(--text-primary, #111827);
+}
+
+.project-combo-mini-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--background-card, #ffffff);
+  color: var(--primary-color, #2563eb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+  outline: none;
+}
+
+.project-combo-mini-btn:hover {
+  background: var(--background-panel-alt, #f9fafb);
+  border-color: var(--primary-color, #2563eb);
+}
+
+.project-combo-mini-btn mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
 }
 
 .mobile-project-btn {
