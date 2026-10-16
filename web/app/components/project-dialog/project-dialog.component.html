@@ -1,45 +1,73 @@
-<div class="confirm-dialog-container">
-  <div class="confirm-dialog-header">
-    <div class="header-icon-box" [ngClass]="data.confirmColor || 'warn'">
-      <mat-icon>{{ data.icon || 'delete_outline' }}</mat-icon>
+<div class="project-dialog-container">
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <div class="header-icon-box">
+      <mat-icon>domain</mat-icon>
     </div>
-    <h2 mat-dialog-title class="confirm-title">
-      @if (data.titleKey) {
-        <span [translate]="data.titleKey"></span>
-      } @else if (data.title) {
-        <span>{{ data.title }}</span>
-      } @else {
-        <span translate="DIALOGS.CONFIRM_DELETE.TITLE"></span>
-      }
-    </h2>
+    <div class="header-titles">
+      <h2 mat-dialog-title class="dialog-title" translate="PROJECTS.DIALOG.TITLE"></h2>
+      <p class="dialog-subtitle" translate="PROJECTS.DIALOG.SUBTITLE"></p>
+    </div>
+    <button mat-icon-button (click)="onCancel()" class="close-btn" [matTooltip]="'ACTIONS.CLOSE' | translate">
+      <mat-icon>close</mat-icon>
+    </button>
   </div>
 
-  <mat-dialog-content class="confirm-content">
-    <p class="confirm-message">
-      @if (data.messageKey) {
-        <span>{{ data.messageKey | translate:data.messageParams }}</span>
-      } @else if (data.message) {
-        <span>{{ data.message }}</span>
-      } @else {
-        <span translate="DIALOGS.CONFIRM_DELETE.MESSAGE"></span>
+  <!-- Search Filter Box -->
+  @if (projects().length > 3) {
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input type="text"
+             class="search-input"
+             [placeholder]="'PROJECTS.DIALOG.SEARCH_PLACEHOLDER' | translate"
+             [ngModel]="searchTerm()"
+             (ngModelChange)="searchTerm.set($event)" />
+      @if (searchTerm()) {
+        <button mat-icon-button class="clear-search-btn" (click)="searchTerm.set('')">
+          <mat-icon>clear</mat-icon>
+        </button>
       }
-    </p>
+    </div>
+  }
+
+  <!-- Dialog Content: Projects List -->
+  <mat-dialog-content class="dialog-content">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="36"></mat-spinner>
+      </div>
+    } @else if (filteredProjects().length === 0) {
+      <div class="empty-state">
+        <mat-icon class="empty-icon">folder_off</mat-icon>
+        <p translate="PROJECTS.DIALOG.NO_PROJECTS"></p>
+      </div>
+    } @else {
+      <mat-action-list class="projects-list">
+        @for (project of filteredProjects(); track project.id) {
+          <button mat-list-item
+                  class="project-item"
+                  [class.selected]="selectedProject()?.id === project.id"
+                  (click)="select(project)">
+            <div matListItemAvatar class="project-avatar">
+              {{ getProjectInitial(project) }}
+            </div>
+            <span matListItemTitle class="project-name">{{ project.name }}</span>
+            @if (project.description) {
+              <span matListItemLine class="project-desc">{{ project.description }}</span>
+            }
+            @if (selectedProject()?.id === project.id) {
+              <div matListItemMeta class="selected-badge">
+                <mat-icon class="check-icon">check_circle</mat-icon>
+              </div>
+            }
+          </button>
+        }
+      </mat-action-list>
+    }
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end" class="confirm-actions">
-    <button mat-button (click)="onCancel()" class="btn-cancel">
-      @if (data.cancelTextKey) {
-        <span [translate]="data.cancelTextKey"></span>
-      } @else {
-        <span translate="ACTIONS.CANCEL"></span>
-      }
-    </button>
-    <button mat-flat-button [color]="data.confirmColor || 'warn'" (click)="onConfirm()" class="btn-confirm">
-      @if (data.confirmTextKey) {
-        <span [translate]="data.confirmTextKey"></span>
-      } @else {
-        <span translate="ACTIONS.DELETE"></span>
-      }
-    </button>
+  <!-- Dialog Actions -->
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button (click)="onCancel()" class="btn-cancel" translate="ACTIONS.CANCEL"></button>
   </mat-dialog-actions>
 </div>

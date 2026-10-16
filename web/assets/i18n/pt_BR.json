@@ -107,5 +107,19 @@
       "DATETIME": "DD/MM/YYYY HH:mm:ss",
       "DATE": "DD/MM/YYYY"
     }
+  },
+  "PROJECTS": {
+    "SELECTOR": {
+      "LABEL": "Projeto",
+      "SELECT": "Selecionar Projeto",
+      "TOOLTIP": "Alternar projeto ativo"
+    },
+    "DIALOG": {
+      "TITLE": "Selecionar Projeto",
+      "SUBTITLE": "Escolha o projeto ativo para o seu ambiente",
+      "SEARCH_PLACEHOLDER": "Buscar projeto...",
+      "NO_PROJECTS": "Nenhum projeto encontrado.",
+      "ACTIVE_BADGE": "Ativo"
+    }
   }
 }

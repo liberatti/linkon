@@ -33,6 +33,27 @@
       }
     </div>
 
+    <!-- Project Selector Button -->
+    <div class="project-selector-wrapper" [class.collapsed]="isCollapsed() && !isMobile()">
+      @if (!isCollapsed() || isMobile()) {
+        <button mat-button class="project-selector-btn" (click)="openProjectDialog()"
+          [matTooltip]="'PROJECTS.SELECTOR.TOOLTIP' | translate" matTooltipPosition="right">
+          <div class="project-avatar">{{ getProjectInitial() }}</div>
+          <div class="project-info">
+            <span class="project-label" translate="PROJECTS.SELECTOR.LABEL"></span>
+            <span class="project-name">{{ selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate) }}</span>
+          </div>
+          <mat-icon class="selector-arrow">unfold_more</mat-icon>
+        </button>
+      } @else {
+        <button mat-icon-button class="project-selector-mini-btn" (click)="openProjectDialog()"
+          [matTooltip]="(selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate))"
+          matTooltipPosition="right">
+          <div class="project-avatar mini">{{ getProjectInitial() }}</div>
+        </button>
+      }
+    </div>
+
     <!-- Navigation Menu Items (Angular Material mat-nav-list) -->
     <mat-nav-list class="sidebar-nav">
       <!-- 1. Dashboard -->
@@ -105,6 +126,12 @@
         <mat-icon class="brand-icon">shield</mat-icon>
         <span class="brand-name" translate="NAVBAR.BRAND"></span>
       </span>
+
+      <button mat-button class="mobile-project-btn" (click)="openProjectDialog()"
+        [matTooltip]="'PROJECTS.SELECTOR.TOOLTIP' | translate">
+        <span class="mobile-project-name">{{ selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate) }}</span>
+        <mat-icon class="selector-arrow">unfold_more</mat-icon>
+      </button>
 
       <span class="toolbar-spacer"></span>
 

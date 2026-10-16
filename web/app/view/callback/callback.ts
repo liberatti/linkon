@@ -78,7 +78,7 @@ export class CallbackComponent implements OnInit {
             this.oauthService.redirectToKeycloakLogin();
             return EMPTY;
           }
-          this.localStorageService.set('projects', projectPage.data);
+          this.localStorageService.set('selected_project', projectPage.data[0]);
           this.statusMessage.set('Carregando informações do usuário...');
           return of(projectPage);
         }),

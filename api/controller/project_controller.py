@@ -1,6 +1,6 @@
 import logging
 from datetime import datetime, timezone
-from flask import Blueprint, request, Response
+from flask import Blueprint, request, Response, g
 from marshmallow import ValidationError
 
 from api.model.project_model import ProjectSchema
@@ -26,7 +26,7 @@ routes = Blueprint("project", __name__)
 
 
 @routes.route("", methods=["GET"])
-@has_any_authority(authorities=["viewer", "admin", "superuser"])
+@has_any_authority()
 def search() -> Response:
     """
     Search and list projects with pagination.
@@ -34,8 +34,11 @@ def search() -> Response:
     Returns:
         Response: JSON response containing paginated projects
     """
+    payload = getattr(g, "user_payload", None) or {}
+    user_id = payload.get("sub")
+
     with ProjectRepository() as dao:
-        result = dao.get_all(pagination=get_pagination())
+        result = dao.get_all_from_user({"id": user_id})
         if result and result.get("metadata", {}).get("total_elements", 0) > 0:
             return response_data(result, schema=dao.pageSchema)
         return response_data(

@@ -9,10 +9,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { User } from '../../models/oauth';
+import { Project } from '../../models/project';
 import { OAuthService } from '../../services/oauth.service';
+import { ProjectService } from '../../services/project.service';
+import { ProjectDialogComponent } from '../../components/project-dialog/project-dialog.component';
 
 @Component({
   selector: 'app-admin-layout',
@@ -27,6 +31,7 @@ import { OAuthService } from '../../services/oauth.service';
     MatButtonModule,
     MatTooltipModule,
     MatDividerModule,
+    MatDialogModule,
     TranslatePipe,
     TranslateDirective
   ],
@@ -35,6 +40,8 @@ import { OAuthService } from '../../services/oauth.service';
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy {
   private oauthService = inject(OAuthService);
+  private projectService = inject(ProjectService);
+  private dialog = inject(MatDialog);
   private breakpointObserver = inject(BreakpointObserver);
   private router = inject(Router);
 
@@ -42,6 +49,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly sidenavOpened = signal<boolean>(true);
   readonly isCollapsed = signal<boolean>(false);
   readonly currentUser = signal<User | null>(null);
+  readonly selectedProject = this.projectService.selectedProject;
 
   private bpSubscription?: Subscription;
 
@@ -64,6 +72,11 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
             this.currentUser.set(user);
           }
         },
+        error: () => {}
+      });
+
+      // Load user projects and auto-select the first one if none selected
+      this.projectService.loadProjects().subscribe({
         error: () => {}
       });
     }
@@ -123,6 +136,27 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       .join(' ')
       .trim();
     return fullName || user.name || user.preferred_username || user.username || user.email || '';
+  }
+
+  openProjectDialog(): void {
+    const dialogRef = this.dialog.open(ProjectDialogComponent, {
+      width: '460px',
+      maxWidth: '92vw',
+      data: {
+        selectedProject: this.selectedProject()
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((result: Project | undefined) => {
+      if (result) {
+        this.projectService.setSelectedProject(result);
+      }
+    });
+  }
+
+  getProjectInitial(): string {
+    const project = this.selectedProject();
+    return (project?.name || 'P').trim().charAt(0).toUpperCase();
   }
 
   logout(): void {

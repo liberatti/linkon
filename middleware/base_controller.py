@@ -2,6 +2,7 @@ import os
 import traceback
 from functools import wraps
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from flask import g
 
 import jwt
 from flask import jsonify, request, Response
@@ -32,6 +33,17 @@ def get_pagination() -> Optional[Dict[str, int]]:
     return _pagination
 
 
+def jwt_subject() -> Optional[Dict[str, Any]]:
+    try:
+        with KeycloakAuthService() as ks:
+            token = ks.get_access_token_from_request()
+            if token:
+                g.user_payload = ks.get_payload(token)
+                return g.user_payload.get("sub")
+    except Exception as e:
+        return response_error_401(msg=str(e), details=traceback.format_exc())
+
+
 def has_any_authority(
     authorities: Optional[List[str]] = None, _internal: bool = False
 ) -> Callable:
@@ -50,47 +62,15 @@ def has_any_authority(
         def decorator(*args: Any, **kwargs: Any) -> Any:
             from flask import current_app, has_app_context
 
-            security_enabled = True
-            if has_app_context() and "SECURITY_ENABLED" in current_app.config:
-                security_enabled = current_app.config["SECURITY_ENABLED"]
-            else:
-                security_enabled = _get_cfg(
-                    "SECURITY_ENABLED", os.environ.get("SECURITY_ENABLED", True)
-                )
-
-            if isinstance(security_enabled, str):
-                security_enabled = security_enabled.lower() in (
-                    "true",
-                    "1",
-                    "t",
-                    "yes",
-                    "on",
-                )
-
-            if not security_enabled:
-                return fn(*args, **kwargs)
-
-            if _internal:
-                api_key = None
-                if has_app_context() and "API_KEY" in current_app.config:
-                    api_key = current_app.config["API_KEY"]
-                else:
-                    api_key = _get_cfg("API_KEY", os.environ.get("API_KEY"))
-
-                if api_key and api_key == request.headers.get("x-api-key"):
-                    return fn(*args, **kwargs)
-
             authorized = False
             try:
                 with KeycloakAuthService() as ks:
                     token = ks.get_access_token_from_request()
                     if token:
-                        payload = ks.decode(token)
-                        if any(
-                            a in payload.get("authorities", [])
-                            for a in (authorities or [])
-                        ):
-                            authorized = True
+                        payload = ks.get_payload(token)
+                        g.user_payload = payload
+                        g.upk = payload.get("sub")
+                        authorized = True
             except Exception as e:
                 return response_error_401(msg=str(e), details=traceback.format_exc())
 
