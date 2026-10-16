@@ -207,13 +207,13 @@
   color: #10b981;
 }
 
-.card-projects {
+.card-spaces {
   border-top: 3px solid #2563eb;
 }
-.card-projects:hover {
+.card-spaces:hover {
   box-shadow: 0 6px 20px rgba(37, 99, 235, 0.15);
 }
-.projects-icon-wrapper {
+.spaces-icon-wrapper {
   background: rgba(37, 99, 235, 0.12);
   color: #2563eb;
 }
@@ -405,7 +405,7 @@ mat-card-subtitle {
 }
 
 /* Cell Elements */
-.cell-project-id {
+.cell-space-id {
   display: flex;
   align-items: center;
   gap: 8px;

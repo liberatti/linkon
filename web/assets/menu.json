@@ -1,0 +1,20 @@
+[
+  {
+    "id": "dashboard",
+    "routerLink": "/dashboard",
+    "icon": "home",
+    "labelKey": "NAVBAR.DASHBOARD"
+  },
+  {
+    "id": "spaces",
+    "routerLink": "/spaces",
+    "icon": "domain",
+    "labelKey": "NAVBAR.SPACES"
+  },
+  {
+    "id": "config-audit",
+    "routerLink": "/admin/config-audit",
+    "icon": "track_changes",
+    "labelKey": "NAVBAR.RESOURCES"
+  }
+]

@@ -42,7 +42,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   readonly lastUpdated = signal<string>('');
 
   readonly agentColumns: string[] = [
-    'project_id',
+    'space_id',
     'server',
     'status',
     'services_count',

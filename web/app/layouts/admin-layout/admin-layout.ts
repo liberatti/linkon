@@ -11,12 +11,14 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { User } from '../../models/oauth';
-import { Project } from '../../models/project';
+import { Space } from '../../models/space';
+import { MenuItem } from '../../models/menu';
 import { OAuthService } from '../../services/oauth.service';
-import { ProjectService } from '../../services/project.service';
-import { ProjectDialogComponent } from '../../components/project-dialog/project-dialog.component';
+import { SpaceService } from '../../services/space.service';
+import { SpaceDialogComponent } from '../../components/space-dialog/space-dialog.component';
 
 @Component({
   selector: 'app-admin-layout',
@@ -39,8 +41,9 @@ import { ProjectDialogComponent } from '../../components/project-dialog/project-
   styleUrls: ['./admin-layout.css']
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy {
+  private http = inject(HttpClient);
   private oauthService = inject(OAuthService);
-  private projectService = inject(ProjectService);
+  private spaceService = inject(SpaceService);
   private dialog = inject(MatDialog);
   private breakpointObserver = inject(BreakpointObserver);
   private router = inject(Router);
@@ -49,11 +52,18 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly sidenavOpened = signal<boolean>(true);
   readonly isCollapsed = signal<boolean>(false);
   readonly currentUser = signal<User | null>(null);
-  readonly selectedProject = this.projectService.selectedProject;
+  readonly selectedSpace = this.spaceService.selectedSpace;
+  readonly menuItems = signal<MenuItem[]>([]);
 
   private bpSubscription?: Subscription;
 
   ngOnInit(): void {
+    // Load navigation items from assets/menu.json
+    this.http.get<MenuItem[]>('./assets/menu.json').subscribe({
+      next: (items) => this.menuItems.set(items || []),
+      error: (err) => console.error('Failed to load menu items', err)
+    });
+
     // Load persisted collapse preference on desktop
     const savedCollapsed = localStorage.getItem('linkon_sidebar_collapsed');
     if (savedCollapsed !== null) {
@@ -75,10 +85,9 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
         error: () => {}
       });
 
-      // Load selected project directly from localStorage without making HTTP search
-      this.projectService.loadSelectedProjectFromStorage();
+      // Load selected space directly from localStorage without making HTTP search
+      this.spaceService.loadSelectedSpaceFromStorage();
     }
-
 
     // Responsive breakpoint at 960px (mobile + tablets)
     this.bpSubscription = this.breakpointObserver
@@ -136,25 +145,25 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     return fullName || user.name || user.preferred_username || user.username || user.email || '';
   }
 
-  openProjectDialog(): void {
-    const dialogRef = this.dialog.open(ProjectDialogComponent, {
+  openSpaceDialog(): void {
+    const dialogRef = this.dialog.open(SpaceDialogComponent, {
       width: '460px',
       maxWidth: '92vw',
       data: {
-        selectedProject: this.selectedProject()
+        selectedSpace: this.selectedSpace()
       }
     });
 
-    dialogRef.afterClosed().subscribe((result: Project | undefined) => {
+    dialogRef.afterClosed().subscribe((result: Space | undefined) => {
       if (result) {
-        this.projectService.setSelectedProject(result);
+        this.spaceService.setSelectedSpace(result);
       }
     });
   }
 
-  getProjectInitial(): string {
-    const project = this.selectedProject();
-    return (project?.name || 'P').trim().charAt(0).toUpperCase();
+  getSpaceInitial(): string {
+    const space = this.selectedSpace();
+    return (space?.name || 'S').trim().charAt(0).toUpperCase();
   }
 
   logout(): void {

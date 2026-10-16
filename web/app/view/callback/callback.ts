@@ -7,8 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { of, switchMap, tap, catchError, EMPTY } from 'rxjs';
 import { OAuthService } from '../../services/oauth.service';
 import { LocalStorageService } from 'app/services/localstorage.service';
-import { ProjectService } from 'app/services/project.service';
-import { Project } from 'app/models/project';
+import { SpaceService } from 'app/services/space.service';
+import { Space } from 'app/models/space';
 import { Page } from 'app/models/shared';
 
 @Component({
@@ -32,7 +32,7 @@ export class CallbackComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private oauthService: OAuthService,
-    private projectService: ProjectService,
+    private spaceService: SpaceService,
     private localStorageService: LocalStorageService
   ) { }
 
@@ -67,20 +67,20 @@ export class CallbackComponent implements OnInit {
           this.oauthService.storeTokens(tokens);
           this.statusMessage.set('Inicializando espaço de trabalho...');
         }),
-        switchMap(() => this.projectService.initialize().pipe(
+        switchMap(() => this.spaceService.initialize().pipe(
           catchError(() => {
             this.oauthService.redirectToKeycloakLogin();
             return EMPTY;
           })
         )),
-        switchMap((projectPage: Page<Project>) => {
-          if (!projectPage?.metadata?.total_elements || projectPage.metadata.total_elements <= 0) {
+        switchMap((spacePage: Page<Space>) => {
+          if (!spacePage?.metadata?.total_elements || spacePage.metadata.total_elements <= 0) {
             this.oauthService.redirectToKeycloakLogin();
             return EMPTY;
           }
-          this.localStorageService.set('selected_project', projectPage.data[0]);
+          this.localStorageService.set('selected_space', spacePage.data[0]);
           this.statusMessage.set('Carregando informações do usuário...');
-          return of(projectPage);
+          return of(spacePage);
         }),
         switchMap(() => this.oauthService.userInfo().pipe(catchError(() => of(null)))),
         tap((u: any) => {

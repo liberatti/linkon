@@ -8,15 +8,15 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
-import { Project } from 'app/models/project';
-import { ProjectService } from 'app/services/project.service';
+import { Space } from 'app/models/space';
+import { SpaceService } from 'app/services/space.service';
 
-export interface ProjectDialogData {
-  selectedProject?: Project | null;
+export interface SpaceDialogData {
+  selectedSpace?: Space | null;
 }
 
 @Component({
-  selector: 'app-project-dialog',
+  selector: 'app-space-dialog',
   standalone: true,
   imports: [
     CommonModule,
@@ -30,45 +30,45 @@ export interface ProjectDialogData {
     TranslatePipe,
     TranslateDirective
   ],
-  templateUrl: './project-dialog.component.html',
-  styleUrls: ['./project-dialog.component.css']
+  templateUrl: './space-dialog.component.html',
+  styleUrls: ['./space-dialog.component.css']
 })
-export class ProjectDialogComponent implements OnInit {
-  readonly projects = signal<Project[]>([]);
+export class SpaceDialogComponent implements OnInit {
+  readonly spaces = signal<Space[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly searchTerm = signal<string>('');
-  readonly selectedProject = signal<Project | null>(null);
+  readonly selectedSpace = signal<Space | null>(null);
 
-  readonly filteredProjects = computed(() => {
+  readonly filteredSpaces = computed(() => {
     const term = this.searchTerm().toLowerCase().trim();
-    const list = this.projects();
+    const list = this.spaces();
     if (!term) {
       return list;
     }
-    return list.filter(p =>
-      p.name?.toLowerCase().includes(term) ||
-      (p.description && p.description.toLowerCase().includes(term))
+    return list.filter(s =>
+      s.name?.toLowerCase().includes(term) ||
+      (s.description && s.description.toLowerCase().includes(term))
     );
   });
 
   constructor(
-    public dialogRef: MatDialogRef<ProjectDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: ProjectDialogData,
-    private projectService: ProjectService
+    public dialogRef: MatDialogRef<SpaceDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: SpaceDialogData,
+    private spaceService: SpaceService
   ) {
-    if (data?.selectedProject) {
-      this.selectedProject.set(data.selectedProject);
+    if (data?.selectedSpace) {
+      this.selectedSpace.set(data.selectedSpace);
     }
   }
 
   ngOnInit(): void {
     this.isLoading.set(true);
-    this.projectService.get().subscribe({
+    this.spaceService.get().subscribe({
       next: (res) => {
         const list = res.data || [];
-        this.projects.set(list);
-        if (!this.selectedProject() && list.length > 0) {
-          this.selectedProject.set(list[0]);
+        this.spaces.set(list);
+        if (!this.selectedSpace() && list.length > 0) {
+          this.selectedSpace.set(list[0]);
         }
         this.isLoading.set(false);
       },
@@ -78,16 +78,16 @@ export class ProjectDialogComponent implements OnInit {
     });
   }
 
-  select(project: Project): void {
-    this.selectedProject.set(project);
-    this.dialogRef.close(project);
+  select(space: Space): void {
+    this.selectedSpace.set(space);
+    this.dialogRef.close(space);
   }
 
   onCancel(): void {
     this.dialogRef.close();
   }
 
-  getProjectInitial(project: Project): string {
-    return (project?.name || 'P').trim().charAt(0).toUpperCase();
+  getSpaceInitial(space: Space): string {
+    return (space?.name || 'S').trim().charAt(0).toUpperCase();
   }
 }

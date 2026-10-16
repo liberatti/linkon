@@ -3,6 +3,7 @@
     "BRAND": "Linkon",
     "BRAND_SUBTITLE": "Ingress Público & Roteamento WireGuard®",
     "DASHBOARD": "Painel de Controle",
+    "SPACES": "Espaços",
     "RESOURCES": "Auditoria de Configuração",
     "CONFIG_AUDIT": "Auditoria de Configuração",
     "LOGOUT": "Sair",
@@ -17,8 +18,8 @@
     "CARDS": {
       "AGENTS": "Agentes Monitorados",
       "AGENTS_DESC": "Instâncias agentd conectadas (5 min)",
-      "PROJECTS": "Total de Projetos",
-      "PROJECTS_DESC": "Aplicações e tokens de acesso cadastrados",
+      "SPACES": "Total de Espaços",
+      "SPACES_DESC": "Aplicações e tokens de acesso cadastrados",
       "CONFIG_CHANGES": "Alterações Recentes",
       "CONFIG_CHANGES_DESC": "Configurações alteradas nos últimos 5 min",
       "RESOURCES_TOTAL": "Auditoria de Configuração",
@@ -31,7 +32,7 @@
       "RECENT_CHANGES_DESC": "Deltas RFC 6902 detectados na janela recente de 5 minutos"
     },
     "TABLE": {
-      "PROJECT_ID": "Agente / Projeto",
+      "SPACE_ID": "Agente / Espaço",
       "SERVER": "Servidor / Host",
       "STATUS": "Estado",
       "STATUS_ONLINE": "Online",
@@ -108,18 +109,63 @@
       "DATE": "DD/MM/YYYY"
     }
   },
-  "PROJECTS": {
+  "SPACES": {
     "SELECTOR": {
-      "LABEL": "Projeto",
-      "SELECT": "Selecionar Projeto",
-      "TOOLTIP": "Alternar projeto ativo"
+      "LABEL": "Espaço",
+      "SELECT": "Selecionar Espaço",
+      "TOOLTIP": "Alternar espaço ativo"
     },
     "DIALOG": {
-      "TITLE": "Selecionar Projeto",
-      "SUBTITLE": "Escolha o projeto ativo para o seu ambiente",
-      "SEARCH_PLACEHOLDER": "Buscar projeto...",
-      "NO_PROJECTS": "Nenhum projeto encontrado.",
+      "TITLE": "Selecionar Espaço",
+      "SUBTITLE": "Escolha o espaço ativo para o seu ambiente",
+      "SEARCH_PLACEHOLDER": "Buscar espaço...",
+      "NO_SPACES": "Nenhum espaço encontrado.",
       "ACTIVE_BADGE": "Ativo"
+    },
+    "MANAGEMENT": {
+      "TITLE": "Gerenciamento de Espaços",
+      "SUBTITLE": "Crie, edite e gerencie os espaços e ambientes da plataforma",
+      "BTN_NEW": "Novo Espaço",
+      "SEARCH_PLACEHOLDER": "Filtrar por nome ou descrição...",
+      "TOTAL_LABEL": "Total de Espaços",
+      "ACTIVE_LABEL": "Espaço Ativo",
+      "EMPTY_TITLE": "Nenhum espaço encontrado",
+      "EMPTY_DESC": "Não há espaços cadastrados ou correspondentes ao filtro de busca.",
+      "EMPTY_BTN": "Cadastrar Primeiro Espaço",
+      "ACTIVATE_TOOLTIP": "Definir como espaço ativo",
+      "ACTIVE_BADGE": "Ativo",
+      "FORM": {
+        "TITLE_NEW": "Novo Espaço",
+        "TITLE_EDIT": "Editar Espaço",
+        "SUBTITLE_NEW": "Preencha as informações para cadastrar um novo espaço",
+        "SUBTITLE_EDIT": "Atualize as informações do espaço",
+        "NAME_LABEL": "Nome do Espaço",
+        "NAME_PLACEHOLDER": "ex.: producao-br",
+        "NAME_REQUIRED": "O nome do espaço é obrigatório",
+        "NAME_MINLENGTH": "O nome deve ter no mínimo 3 caracteres",
+        "DESCRIPTION_LABEL": "Descrição",
+        "DESCRIPTION_PLACEHOLDER": "Breve descrição sobre a finalidade deste espaço",
+        "SUBMIT_CREATE": "Criar Espaço",
+        "SUBMIT_UPDATE": "Salvar Alterações"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Excluir Espaço",
+        "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o espaço \"{{ name }}\"? Esta ação não pode ser desfeita.",
+        "SUCCESS": "Espaço removido com sucesso",
+        "ERROR": "Falha ao remover o espaço"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Espaço criado com sucesso",
+        "UPDATE_SUCCESS": "Espaço atualizado com sucesso",
+        "ACTIVATED_SUCCESS": "Espaço \"{{ name }}\" definido como ativo"
+      },
+      "TABLE": {
+        "NAME": "Nome",
+        "DESCRIPTION": "Descrição",
+        "CREATED_AT": "Criado em",
+        "UPDATED_AT": "Atualizado em",
+        "ACTIONS": "Ações"
+      }
     }
   }
 }

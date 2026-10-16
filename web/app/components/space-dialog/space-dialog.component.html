@@ -1,12 +1,12 @@
-<div class="project-dialog-container">
+<div class="space-dialog-container">
   <!-- Dialog Header -->
   <div class="dialog-header">
     <div class="header-icon-box">
       <mat-icon>domain</mat-icon>
     </div>
     <div class="header-titles">
-      <h2 mat-dialog-title class="dialog-title" translate="PROJECTS.DIALOG.TITLE"></h2>
-      <p class="dialog-subtitle" translate="PROJECTS.DIALOG.SUBTITLE"></p>
+      <h2 mat-dialog-title class="dialog-title" translate="SPACES.DIALOG.TITLE"></h2>
+      <p class="dialog-subtitle" translate="SPACES.DIALOG.SUBTITLE"></p>
     </div>
     <button mat-icon-button (click)="onCancel()" class="close-btn" [matTooltip]="'ACTIONS.CLOSE' | translate">
       <mat-icon>close</mat-icon>
@@ -14,12 +14,12 @@
   </div>
 
   <!-- Search Filter Box -->
-  @if (projects().length > 3) {
+  @if (spaces().length > 3) {
     <div class="search-box">
       <mat-icon class="search-icon">search</mat-icon>
       <input type="text"
              class="search-input"
-             [placeholder]="'PROJECTS.DIALOG.SEARCH_PLACEHOLDER' | translate"
+             [placeholder]="'SPACES.DIALOG.SEARCH_PLACEHOLDER' | translate"
              [ngModel]="searchTerm()"
              (ngModelChange)="searchTerm.set($event)" />
       @if (searchTerm()) {
@@ -30,34 +30,35 @@
     </div>
   }
 
-  <!-- Dialog Content: Projects List -->
+  <!-- Dialog Content: Spaces List -->
   <mat-dialog-content class="dialog-content">
     @if (isLoading()) {
       <div class="loading-state">
         <mat-spinner diameter="36"></mat-spinner>
       </div>
-    } @else if (filteredProjects().length === 0) {
+    } @else if (filteredSpaces().length === 0) {
       <div class="empty-state">
         <mat-icon class="empty-icon">folder_off</mat-icon>
-        <p translate="PROJECTS.DIALOG.NO_PROJECTS"></p>
+        <p translate="SPACES.DIALOG.NO_SPACES"></p>
       </div>
     } @else {
-      <mat-action-list class="projects-list">
-        @for (project of filteredProjects(); track project.id) {
+      <mat-action-list class="spaces-list">
+        @for (space of filteredSpaces(); track space.id) {
           <button mat-list-item
-                  class="project-item"
-                  [class.selected]="selectedProject()?.id === project.id"
-                  (click)="select(project)">
-            <div matListItemAvatar class="project-avatar">
-              {{ getProjectInitial(project) }}
+                  class="space-item"
+                  [class.selected]="selectedSpace()?.id === space.id"
+                  (click)="select(space)">
+            <div matListItemAvatar class="space-avatar">
+              {{ getSpaceInitial(space) }}
             </div>
-            <span matListItemTitle class="project-name">{{ project.name }}</span>
-            @if (project.description) {
-              <span matListItemLine class="project-desc">{{ project.description }}</span>
+            <span matListItemTitle class="space-name">{{ space.name }}</span>
+            @if (space.description) {
+              <span matListItemLine class="space-desc">{{ space.description }}</span>
             }
-            @if (selectedProject()?.id === project.id) {
+            @if (selectedSpace()?.id === space.id) {
               <div matListItemMeta class="selected-badge">
                 <mat-icon class="check-icon">check_circle</mat-icon>
+                <span class="badge-text" translate="SPACES.DIALOG.ACTIVE_BADGE"></span>
               </div>
             }
           </button>
@@ -68,6 +69,8 @@
 
   <!-- Dialog Actions -->
   <mat-dialog-actions align="end" class="dialog-actions">
-    <button mat-button (click)="onCancel()" class="btn-cancel" translate="ACTIONS.CANCEL"></button>
+    <button mat-button (click)="onCancel()" class="btn-cancel">
+      <span translate="ACTIONS.CANCEL"></span>
+    </button>
   </mat-dialog-actions>
 </div>

@@ -103,20 +103,20 @@
 }
 
 /* ==========================================================================
-   Project Selector Combo
+   Space Selector Combo
    ========================================================================== */
-.project-selector-wrapper {
+.space-selector-wrapper {
   margin: 0 10px 10px 10px;
 }
 
-.project-selector-wrapper.collapsed {
+.space-selector-wrapper.collapsed {
   margin: 0 auto 10px auto;
   width: 100%;
   display: flex;
   justify-content: center;
 }
 
-.project-combo-btn {
+.space-combo-btn {
   width: 100%;
   height: 42px;
   min-height: 42px;
@@ -134,17 +134,17 @@
   box-sizing: border-box;
 }
 
-.project-combo-btn:hover {
+.space-combo-btn:hover {
   background: var(--background-panel-alt, #f9fafb);
   border-color: var(--primary-color, #2563eb);
 }
 
-.project-combo-btn:focus-visible {
+.space-combo-btn:focus-visible {
   border-color: var(--primary-color, #2563eb);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
 }
 
-.project-combo-icon {
+.space-combo-icon {
   width: 26px;
   height: 26px;
   min-width: 26px;
@@ -158,14 +158,14 @@
   flex-shrink: 0;
 }
 
-.project-combo-icon mat-icon {
+.space-combo-icon mat-icon {
   font-size: 16px;
   width: 16px;
   height: 16px;
   color: inherit;
 }
 
-.project-combo-text {
+.space-combo-text {
   flex: 1;
   min-width: 0;
   font-size: 13.5px;
@@ -177,7 +177,7 @@
   text-align: left;
 }
 
-.project-combo-arrow {
+.space-combo-arrow {
   color: var(--text-muted, #9ca3af);
   font-size: 20px;
   width: 20px;
@@ -187,11 +187,11 @@
   transition: color 0.15s ease;
 }
 
-.project-combo-btn:hover .project-combo-arrow {
+.space-combo-btn:hover .space-combo-arrow {
   color: var(--text-primary, #111827);
 }
 
-.project-combo-mini-btn {
+.space-combo-mini-btn {
   width: 38px;
   height: 38px;
   min-width: 38px;
@@ -209,18 +209,18 @@
   outline: none;
 }
 
-.project-combo-mini-btn:hover {
+.space-combo-mini-btn:hover {
   background: var(--background-panel-alt, #f9fafb);
   border-color: var(--primary-color, #2563eb);
 }
 
-.project-combo-mini-btn mat-icon {
+.space-combo-mini-btn mat-icon {
   font-size: 20px;
   width: 20px;
   height: 20px;
 }
 
-.mobile-project-btn {
+.mobile-space-btn {
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
@@ -231,7 +231,7 @@
   background: var(--white-ghost, rgba(255, 255, 255, 0.05)) !important;
 }
 
-.mobile-project-name {
+.mobile-space-name {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-primary);

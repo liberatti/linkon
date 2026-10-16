@@ -2,12 +2,12 @@ from flask import render_template, current_app, request
 
 import config
 from api.controller.oauth_controller import routes as oauth_routes
-from api.controller.project_controller import routes as project_routes
+from api.controller.space_controller import routes as space_routes
 
 
 routes = [
     (oauth_routes, "/api/oauth"),
-    (project_routes, "/api/project"),
+    (space_routes, "/api/space"),
 ]
 
 

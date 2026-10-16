@@ -12,3 +12,4 @@ yarn-error.log*
 .angular
 
 README-dev.md
+dist

@@ -33,21 +33,21 @@
       }
     </div>
 
-    <!-- Project Selector Combo -->
-    <div class="project-selector-wrapper" [class.collapsed]="isCollapsed() && !isMobile()">
+    <!-- Space Selector Combo -->
+    <div class="space-selector-wrapper" [class.collapsed]="isCollapsed() && !isMobile()">
       @if (!isCollapsed() || isMobile()) {
-      <button type="button" class="project-combo-btn" (click)="openProjectDialog()"
-        [matTooltip]="'PROJECTS.SELECTOR.TOOLTIP' | translate" matTooltipPosition="right">
-        <div class="project-combo-icon">
+      <button type="button" class="space-combo-btn" (click)="openSpaceDialog()"
+        [matTooltip]="'SPACES.SELECTOR.TOOLTIP' | translate" matTooltipPosition="right">
+        <div class="space-combo-icon">
           <mat-icon>domain</mat-icon>
         </div>
-        <span class="project-combo-text">{{ selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate)
+        <span class="space-combo-text">{{ selectedSpace()?.name || ('SPACES.SELECTOR.SELECT' | translate)
           }}</span>
-        <mat-icon class="project-combo-arrow">expand_more</mat-icon>
+        <mat-icon class="space-combo-arrow">expand_more</mat-icon>
       </button>
       } @else {
-      <button type="button" class="project-combo-mini-btn" (click)="openProjectDialog()"
-        [matTooltip]="selectedProject()?.name || ('PROJECTS.SELECTOR.SELECT' | translate)" matTooltipPosition="right">
+      <button type="button" class="space-combo-mini-btn" (click)="openSpaceDialog()"
+        [matTooltip]="selectedSpace()?.name || ('SPACES.SELECTOR.SELECT' | translate)" matTooltipPosition="right">
         <mat-icon>domain</mat-icon>
       </button>
       }
@@ -55,27 +55,17 @@
 
     <!-- Navigation Menu Items (Angular Material mat-nav-list) -->
     <mat-nav-list class="sidebar-nav">
-      <!-- 1. Dashboard -->
-      <a mat-list-item routerLink="/dashboard" routerLinkActive="active-nav-item" (click)="onNavClick()"
+      @for (item of menuItems(); track item.id) {
+      <a mat-list-item [routerLink]="item.routerLink" routerLinkActive="active-nav-item" (click)="onNavClick()"
         class="nav-item" [class.icon-only]="isCollapsed() && !isMobile()"
-        [matTooltip]="(isCollapsed() && !isMobile()) ? ('NAVBAR.DASHBOARD' | translate) : ''"
+        [matTooltip]="(isCollapsed() && !isMobile()) ? (item.labelKey | translate) : ''"
         matTooltipPosition="right">
-        <mat-icon matListItemIcon class="nav-icon">home</mat-icon>
+        <mat-icon matListItemIcon class="nav-icon">{{ item.icon }}</mat-icon>
         @if (!isCollapsed() || isMobile()) {
-        <span matListItemTitle class="nav-label" translate="NAVBAR.DASHBOARD"></span>
+        <span matListItemTitle class="nav-label" [translate]="item.labelKey"></span>
         }
       </a>
-
-      <!-- 2. Auditoria de Configuração -->
-      <a mat-list-item routerLink="/admin/config-audit" routerLinkActive="active-nav-item" (click)="onNavClick()"
-        class="nav-item" [class.icon-only]="isCollapsed() && !isMobile()"
-        [matTooltip]="(isCollapsed() && !isMobile()) ? ('NAVBAR.RESOURCES' | translate) : ''"
-        matTooltipPosition="right">
-        <mat-icon matListItemIcon class="nav-icon">track_changes</mat-icon>
-        @if (!isCollapsed() || isMobile()) {
-        <span matListItemTitle class="nav-label" translate="NAVBAR.RESOURCES"></span>
-        }
-      </a>
+      }
     </mat-nav-list>
 
     <div class="sidebar-spacer"></div>

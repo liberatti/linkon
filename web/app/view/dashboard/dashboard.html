@@ -56,28 +56,28 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- 2. Projetos da API (Total / Ativos / Inativos) -->
-    <mat-card class="kpi-card card-projects">
+    <!-- 2. Espaços da API (Total / Ativos / Inativos) -->
+    <mat-card class="kpi-card card-spaces">
       <mat-card-content class="kpi-content">
         <div class="kpi-header">
-          <span class="kpi-label" translate="DASHBOARD.CARDS.PROJECTS"></span>
-          <div class="kpi-icon-wrapper projects-icon-wrapper">
+          <span class="kpi-label" translate="DASHBOARD.CARDS.SPACES"></span>
+          <div class="kpi-icon-wrapper spaces-icon-wrapper">
             <mat-icon>business</mat-icon>
           </div>
         </div>
         <div class="kpi-value-row">
-          <span class="kpi-value">{{ metrics()?.projects?.total ?? 0 }}</span>
+          <span class="kpi-value">{{ metrics()?.spaces?.total ?? 0 }}</span>
           <div class="kpi-dual-badges">
             <span class="kpi-badge badge-online">
-              {{ metrics()?.projects?.active ?? 0 }} Ativos
+              {{ metrics()?.spaces?.active ?? 0 }} Ativos
             </span>
-            <span class="kpi-badge" [class.badge-offline]="(metrics()?.projects?.inactive ?? 0) > 0"
-              [class.badge-neutral]="(metrics()?.projects?.inactive ?? 0) === 0">
-              {{ metrics()?.projects?.inactive ?? 0 }} Inativos
+            <span class="kpi-badge" [class.badge-offline]="(metrics()?.spaces?.inactive ?? 0) > 0"
+              [class.badge-neutral]="(metrics()?.spaces?.inactive ?? 0) === 0">
+              {{ metrics()?.spaces?.inactive ?? 0 }} Inativos
             </span>
           </div>
         </div>
-        <span class="kpi-hint" translate="DASHBOARD.CARDS.PROJECTS_DESC"></span>
+        <span class="kpi-hint" translate="DASHBOARD.CARDS.SPACES_DESC"></span>
       </mat-card-content>
     </mat-card>
 
@@ -145,13 +145,13 @@
         } @else {
         <div class="table-responsive">
           <table mat-table [dataSource]="metrics()?.agents?.items || []" class="linkon-table">
-            <!-- Project ID Column -->
-            <ng-container matColumnDef="project_id">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.PROJECT_ID"></th>
+            <!-- Space ID Column -->
+            <ng-container matColumnDef="space_id">
+              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.SPACE_ID"></th>
               <td mat-cell *matCellDef="let agent">
-                <div class="cell-project-id">
+                <div class="cell-space-id">
                   <mat-icon class="agent-icon">smart_toy</mat-icon>
-                  <span class="agent-name">{{ agent.project_id }}</span>
+                  <span class="agent-name">{{ agent.space_id }}</span>
                   @if (agent.version) {
                   <span class="agent-ver">v{{ agent.version }}</span>
                   }

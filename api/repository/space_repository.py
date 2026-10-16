@@ -4,19 +4,19 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import config
-from api.model.project_model import ProjectSchema, ProjectMembershipSchema
+from api.model.space_model import SpaceSchema, SpaceMembershipSchema
 from middleware.postgres_db import PostgresRepository
 
 logger = logging.getLogger(__name__)
 
 
-class ProjectRepository(PostgresRepository):
-    """Data Access Object for project management in PostgreSQL."""
+class SpaceRepository(PostgresRepository):
+    """Data Access Object for space management in PostgreSQL."""
 
     def __init__(self, auto_commit=True, connection=None):
         super().__init__(
-            table_name="projects",
-            schema=ProjectSchema,
+            table_name="spaces",
+            schema=SpaceSchema,
             auto_commit=auto_commit,
             connection=connection,
         )
@@ -34,18 +34,18 @@ class ProjectRepository(PostgresRepository):
             """
         )
 
-    def from_dict(self, project: dict) -> dict:
-        """Convert a project dictionary to database columns before persisting."""
-        if not project:
-            return project
+    def from_dict(self, space: dict) -> dict:
+        """Convert a space dictionary to database columns before persisting."""
+        if not space:
+            return space
         data = {
-            "name": project.get("name"),
-            "description": project.get("description"),
+            "name": space.get("name"),
+            "description": space.get("description"),
         }
-        if "created_at" in project:
-            data["created_at"] = project["created_at"]
-        if "updated_at" in project:
-            data["updated_at"] = project["updated_at"]
+        if "created_at" in space:
+            data["created_at"] = space["created_at"]
+        if "updated_at" in space:
+            data["updated_at"] = space["updated_at"]
         return data
 
     def to_dict(self, row: Any) -> Any:
@@ -53,7 +53,7 @@ class ProjectRepository(PostgresRepository):
         return super().to_dict(row)
 
     def persist(self, vo: Dict[str, Any], return_row: bool = False) -> Any:
-        """Persist a project dictionary to database."""
+        """Persist a space dictionary to database."""
         now = datetime.now(timezone.utc).isoformat()
         vo.update({"updated_at": now})
         if "id" not in vo:
@@ -61,13 +61,13 @@ class ProjectRepository(PostgresRepository):
         return super().persist(vo, return_row=return_row)
 
     def get_all_from_user(self, user: Dict[str, Any]) -> Dict[str, Any]:
-        """Get all projects for a specific user."""
+        """Get all spaces for a specific user."""
         user_id = user.get("id")
         query = f"""
-        SELECT p.*
-        FROM {self.table_name} p
-        JOIN project_memberships pm ON p.id::text = pm.project_id::text
-        WHERE pm.user_id = %s
+        SELECT s.*
+        FROM {self.table_name} s
+        JOIN space_memberships sm ON s.id::text = sm.space_id::text
+        WHERE sm.user_id = %s
         """
         rs = self._query(query, params=(user_id,), fetch=True)
         rows = [self.to_dict(row) for row in (rs or [])]
@@ -84,13 +84,13 @@ class ProjectRepository(PostgresRepository):
         }
 
 
-class ProjectMembershipRepository(PostgresRepository):
-    """Data Access Object for project management in PostgreSQL."""
+class SpaceMembershipRepository(PostgresRepository):
+    """Data Access Object for space membership management in PostgreSQL."""
 
     def __init__(self, auto_commit=True, connection=None):
         super().__init__(
-            table_name="project_memberships",
-            schema=ProjectMembershipSchema,
+            table_name="space_memberships",
+            schema=SpaceMembershipSchema,
             auto_commit=auto_commit,
             connection=connection,
         )
@@ -99,7 +99,7 @@ class ProjectMembershipRepository(PostgresRepository):
         self.ddl(
             f"""
             CREATE TABLE IF NOT EXISTS {self.table_name} (
-                project_id INTEGER,
+                space_id INTEGER,
                 user_id TEXT,
                 role TEXT,
                 created_at TEXT,
@@ -109,15 +109,15 @@ class ProjectMembershipRepository(PostgresRepository):
         )
 
     def from_dict(self, membership: dict) -> dict:
-        """Convert a project dictionary to database columns before persisting."""
+        """Convert a space membership dictionary to database columns before persisting."""
         if not membership:
             return membership
-        project = membership.get("project")
+        space = membership.get("space")
         user = membership.get("user")
-        project_id = (
-            project.get("id")
-            if isinstance(project, dict)
-            else (project or membership.get("project_id"))
+        space_id = (
+            space.get("id")
+            if isinstance(space, dict)
+            else (space or membership.get("space_id"))
         )
         user_id = (
             user.get("id")
@@ -125,7 +125,7 @@ class ProjectMembershipRepository(PostgresRepository):
             else (user or membership.get("user_id"))
         )
         data = {
-            "project_id": project_id,
+            "space_id": space_id,
             "user_id": user_id,
             "role": membership.get("role"),
         }
@@ -139,12 +139,12 @@ class ProjectMembershipRepository(PostgresRepository):
         """Convert a database row dictionary to schema-compatible format."""
         res = super().to_dict(row)
         if isinstance(res, dict):
-            res["project"] = {"id": res.get("project_id")}
+            res["space"] = {"id": res.get("space_id")}
             res["user"] = {"id": res.get("user_id")}
         return res
 
     def persist(self, vo: Dict[str, Any], return_row: bool = False) -> Any:
-        """Persist a project dictionary to database."""
+        """Persist a space membership dictionary to database."""
         now = datetime.now(timezone.utc).isoformat()
         vo.update({"updated_at": now})
         if "id" not in vo:

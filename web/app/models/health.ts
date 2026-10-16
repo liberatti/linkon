@@ -24,7 +24,7 @@ export interface SystemHealth {
 }
 
 export interface AgentItem {
-  project_id: string;
+  space_id?: string;
   server: string;
   version?: string;
   status?: string;
@@ -58,7 +58,7 @@ export interface RecentChangeItem {
   has_patch: boolean;
 }
 
-export interface ProjectSummary {
+export interface SpaceSummary {
   total: number;
   active: number;
   inactive: number;
@@ -73,7 +73,7 @@ export interface ConfigurationSummary {
 
 export interface DashboardMetrics {
   agents: AgentSummary;
-  projects?: ProjectSummary;
+  spaces?: SpaceSummary;
   configurations: ConfigurationSummary;
   timestamp: string;
 }
