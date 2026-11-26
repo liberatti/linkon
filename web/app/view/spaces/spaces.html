@@ -18,10 +18,12 @@
         <span class="btn-text" translate="DASHBOARD.REFRESH"></span>
       </button>
 
+      @if (canCreateSpace()) {
       <button mat-flat-button color="primary" class="new-space-btn" (click)="openCreateDialog()">
         <mat-icon>add</mat-icon>
         <span translate="SPACES.MANAGEMENT.BTN_NEW"></span>
       </button>
+      }
     </div>
   </header>
 
@@ -56,7 +58,7 @@
   <mat-card class="spaces-table-card glass-card">
     <!-- Toolbar with Search Filter -->
     <div class="table-toolbar">
-      <div class="search-field-wrapper">
+      <div class="search-box">
         <mat-icon class="search-icon">search</mat-icon>
         <input type="text"
                class="search-input"
@@ -83,10 +85,12 @@
         </div>
         <h3 class="empty-title" translate="SPACES.MANAGEMENT.EMPTY_TITLE"></h3>
         <p class="empty-desc" translate="SPACES.MANAGEMENT.EMPTY_DESC"></p>
+        @if (canCreateSpace()) {
         <button mat-flat-button color="primary" class="empty-action-btn" (click)="openCreateDialog()">
           <mat-icon>add</mat-icon>
           <span translate="SPACES.MANAGEMENT.EMPTY_BTN"></span>
         </button>
+        }
       </div>
     } @else {
       <div class="table-container">

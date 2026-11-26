@@ -3,6 +3,7 @@
 import traceback
 
 from middleware.logging_manager import logger, LoggingManager
+from middleware.jwt_manager import JWTManager
 from middleware.socket_manager import init_socketio
 
 from flask import Flask, Blueprint
@@ -22,6 +23,7 @@ app.url_map.strict_slashes = False
 CORS(app, resources={r"/*": {"origins": "*"}})
 
 LoggingManager(app)
+JWTManager(app)
 
 ma = Marshmallow()
 ma.init_app(app)

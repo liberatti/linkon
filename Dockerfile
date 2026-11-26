@@ -16,11 +16,20 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATA_PATH=/app/data
+    DATA_PATH=/app/data \
+    EASYRSA_VERSION=3.1.7
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl git gcc libpq-dev \
+    curl git gcc \
+    wireguard-tools nftables iproute2 procps openresolv \
+    && mkdir -p /etc/wireguard /etc/nftables.d \
     && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fL https://github.com/OpenVPN/easy-rsa/releases/download/v$EASYRSA_VERSION/EasyRSA-$EASYRSA_VERSION.tgz -o easy-rsa.tgz \
+    && mkdir -p easy-rsa\
+    && tar xzf easy-rsa.tgz -C easy-rsa/ --strip-components 1 \
+    && rm -f easy-rsa.tgz \
+    && chown -R root:root easy-rsa
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -34,6 +43,7 @@ COPY . .
 VOLUME ["/data"]
 
 EXPOSE 5000
+EXPOSE 51820/udp
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -f http://localhost:5000/ || exit 1

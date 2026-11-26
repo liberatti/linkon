@@ -23,23 +23,15 @@ TZ = pytz.timezone("UTC")
 BASE_PATH = "/app"
 DB_PATH = os.environ.get("DATA_PATH", os.environ.get("DB_PATH", "/app/data"))
 
-# Database Config
-POSTGRES_HOST = os.environ.get("POSTGRES_HOST", "db")
-POSTGRES_PORT = int(os.environ.get("POSTGRES_PORT", 5432))
-POSTGRES_DB = os.environ.get("POSTGRES_DB", "linkon")
-POSTGRES_USER = os.environ.get("POSTGRES_USER", "postgres")
-POSTGRES_PASSWORD = os.environ.get("POSTGRES_PASSWORD", "postgres")
-POSTGRES_SSLMODE = os.environ.get("POSTGRES_SSLMODE", "prefer")
-DATABASE_URL = os.environ.get("DATABASE_URL")
-
 LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
 
-# Keycloak / OIDC Config
-KC_URL = os.environ.get("KC_URL", "http://oidc:8080")
-KC_PUBLIC_URL = os.environ.get("KC_PUBLIC_URL", "http://localhost:9000")
-KC_REALM = os.environ.get("KC_REALM", "master")
-KC_CLIENT_ID = os.environ.get("KC_CLIENT_ID", "linkon-web")
-KC_SSL_VERIFY = os.environ.get("KC_SSL_VERIFY", "false").lower() in ("true", "1", "yes")
+# JWT Auth Config
+JWT_SECRET_KEY = os.environ.get(
+    "JWT_SECRET_KEY", "linkon-dev-secret-change-in-production"
+)
+JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
+JWT_AUD = os.environ.get("JWT_AUD", "linkon")
+JWT_EXPIRE = int(os.environ.get("JWT_EXPIRE", 3600))
 
 CORS = {
     r"/*": {

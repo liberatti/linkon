@@ -1,35 +1,31 @@
 import { inject } from '@angular/core';
-import { CanActivateFn } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
 import { of } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
-import { OAuthService } from '../services/oauth.service';
+import { catchError, map } from 'rxjs/operators';
+import { AuthService } from '../services/auth.service';
 
-export const authGuard: CanActivateFn = (route, state) => {
-  const oauthService = inject(OAuthService);
+export const authGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
 
-  // If already authenticated and token has not expired, allow access immediately
-  if (oauthService.isAuthenticated() && !oauthService.isTokenExpired(undefined, 0)) {
+  if (authService.isAuthenticated()) {
     return true;
   }
 
-  // If access token is expired or expiring, renew in-flight using refresh_token (offline_access)
-  if (oauthService.hasValidRefreshToken()) {
-    return oauthService.refreshToken().pipe(
-      map(tokens => {
-        if (tokens && tokens.access_token) {
+  if (authService.hasValidRefreshToken()) {
+    return authService.refreshToken().pipe(
+      map((tokens) => {
+        if (tokens?.access_token) {
           return true;
         }
-        oauthService.redirectToKeycloakLogin();
-        return false;
+        return router.createUrlTree(['/login']);
       }),
       catchError(() => {
-        oauthService.redirectToKeycloakLogin();
-        return of(false);
+        authService.resetTokens();
+        return of(router.createUrlTree(['/login']));
       })
     );
   }
 
-  // Redirect unauthorized user directly to Keycloak login URL
-  oauthService.redirectToKeycloakLogin();
-  return false;
+  return router.createUrlTree(['/login']);
 };

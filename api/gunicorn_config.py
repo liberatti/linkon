@@ -18,6 +18,7 @@ import config as _config
 
 from api.tasks import (
     install,
+    sync_peer_status,
 )
 
 LoggingManager(loglevel=_config.LOGLEVEL)
@@ -38,8 +39,9 @@ def _scheduler():
 
 def post_fork(server, worker):
     """Gunicorn post-fork hook initializing instance roles, tasks, and background threads."""
-    threading.Thread(target=_scheduler, daemon=True).start()
     install()
+    schedule.every(15).seconds.do(sync_peer_status)
+    threading.Thread(target=_scheduler, daemon=True).start()
 
 
 def on_reload(server):

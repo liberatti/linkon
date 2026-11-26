@@ -1,0 +1,39 @@
+"""Marshmallow schema for Linkon WireGuard server & client global configuration."""
+
+from marshmallow import EXCLUDE, Schema, fields, validate
+
+
+class ConfigSchema(Schema):
+    """Schema for Linkon global WireGuard configuration stored in DuckDB."""
+
+    class Meta:
+        unknown = EXCLUDE
+
+    id = fields.String(dump_only=True)
+    endpoint = fields.String(required=True, validate=validate.Length(min=1, max=255))
+    public_port = fields.Integer(
+        load_default=51820,
+        dump_default=51820,
+        validate=validate.Range(min=1, max=65535),
+    )
+    listen_port = fields.Integer(
+        load_default=51820,
+        dump_default=51820,
+        validate=validate.Range(min=1, max=65535),
+    )
+    server_address = fields.String(
+        load_default="10.100.0.1/16", dump_default="10.100.0.1/16"
+    )
+    dns = fields.String(allow_none=True, load_default=None)
+    persistent_keepalive = fields.Integer(
+        load_default=25,
+        dump_default=25,
+        validate=validate.Range(min=0, max=65535),
+    )
+    mtu = fields.Integer(
+        allow_none=True,
+        load_default=1420,
+        dump_default=1420,
+        validate=validate.Range(min=576, max=9000),
+    )
+    updated_at = fields.String(dump_only=True)

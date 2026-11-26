@@ -1,0 +1,117 @@
+<h2 mat-dialog-title>
+  <span [translate]="isEditMode() ? 'USERS.MANAGEMENT.FORM.TITLE_EDIT' : 'USERS.MANAGEMENT.FORM.TITLE_NEW'"></span>
+</h2>
+
+<mat-dialog-content>
+  <p class="dialog-subtitle"
+    [translate]="isEditMode() ? 'USERS.MANAGEMENT.FORM.SUBTITLE_EDIT' : 'USERS.MANAGEMENT.FORM.SUBTITLE_NEW'">
+  </p>
+
+  <form [formGroup]="form" class="user-form" id="userForm" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="outline">
+      <mat-label translate>USERS.MANAGEMENT.FORM.USERNAME_LABEL</mat-label>
+      <mat-icon matPrefix>person_outline</mat-icon>
+      <input
+        matInput
+        formControlName="username"
+        [placeholder]="'USERS.MANAGEMENT.FORM.USERNAME_PLACEHOLDER' | translate"
+      />
+      @if (form.controls.username.hasError('required') && form.controls.username.touched) {
+        <mat-error translate>AUTH.REGISTER.ERROR_REQUIRED_USERNAME</mat-error>
+      } @else if (form.controls.username.hasError('minlength') && form.controls.username.touched) {
+        <mat-error translate>AUTH.REGISTER.ERROR_MIN_USERNAME</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label translate>USERS.MANAGEMENT.FORM.EMAIL_LABEL</mat-label>
+      <mat-icon matPrefix>mail_outline</mat-icon>
+      <input
+        matInput
+        type="email"
+        formControlName="email"
+        [placeholder]="'USERS.MANAGEMENT.FORM.EMAIL_PLACEHOLDER' | translate"
+      />
+      @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+        <mat-error translate>AUTH.REGISTER.ERROR_REQUIRED_EMAIL</mat-error>
+      } @else if (form.controls.email.hasError('email') && form.controls.email.touched) {
+        <mat-error translate>AUTH.LOGIN.ERROR_INVALID_EMAIL</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="name-row">
+      <mat-form-field appearance="outline">
+        <mat-label translate>AUTH.REGISTER.FIRST_NAME_LABEL</mat-label>
+        <input
+          matInput
+          formControlName="first_name"
+          [placeholder]="'AUTH.REGISTER.FIRST_NAME_PLACEHOLDER' | translate"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label translate>AUTH.REGISTER.LAST_NAME_LABEL</mat-label>
+        <input
+          matInput
+          formControlName="last_name"
+          [placeholder]="'AUTH.REGISTER.LAST_NAME_PLACEHOLDER' | translate"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="role-row">
+      <mat-form-field appearance="outline">
+        <mat-label translate>USERS.MANAGEMENT.FORM.ROLE_LABEL</mat-label>
+        <mat-select formControlName="role">
+          @for (role of roles; track role) {
+            <mat-option [value]="role">{{ ('USERS.MANAGEMENT.ROLES.' + role.toUpperCase()) | translate }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <div class="toggle-field">
+        <mat-slide-toggle formControlName="is_active" color="primary">
+          <span translate>USERS.MANAGEMENT.FORM.ACTIVE_LABEL</span>
+        </mat-slide-toggle>
+      </div>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label translate>{{ isEditMode() ? 'USERS.MANAGEMENT.FORM.PASSWORD_OPTIONAL_LABEL' : 'AUTH.LOGIN.PASSWORD_LABEL' }}</mat-label>
+      <mat-icon matPrefix>lock_outline</mat-icon>
+      <input
+        matInput
+        [type]="hidePassword() ? 'password' : 'text'"
+        formControlName="password"
+        autocomplete="new-password"
+        [placeholder]="'AUTH.REGISTER.PASSWORD_PLACEHOLDER' | translate"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        (click)="togglePasswordVisibility()"
+        [attr.aria-label]="(hidePassword() ? 'AUTH.LOGIN.PASSWORD_SHOW' : 'AUTH.LOGIN.PASSWORD_HIDE') | translate"
+      >
+        <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+        <mat-error translate>AUTH.LOGIN.ERROR_REQUIRED_PASSWORD</mat-error>
+      } @else if (form.controls.password.hasError('minlength') && form.controls.password.touched) {
+        <mat-error translate>AUTH.REGISTER.ERROR_MIN_PASSWORD</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSubmitting()">
+    <span translate>ACTIONS.CANCEL</span>
+  </button>
+  <button mat-flat-button color="primary" type="submit" form="userForm" [disabled]="isSubmitting()">
+    @if (isSubmitting()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    }
+    <span [translate]="isEditMode() ? 'USERS.MANAGEMENT.FORM.SUBMIT_UPDATE' : 'USERS.MANAGEMENT.FORM.SUBMIT_CREATE'"></span>
+  </button>
+</mat-dialog-actions>

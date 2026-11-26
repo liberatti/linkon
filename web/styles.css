@@ -251,38 +251,318 @@ h1, h2, h3, h4, b, strong {
     gap: 8px;
 }
 
-/* Form Fields - Universal Compact Specification */
+/* ==========================================================================
+   Form Fields & Controls - Universal Specification
+   ========================================================================== */
+
+/* Angular Material Form Fields */
 .mat-mdc-form-field {
-    --mdc-outlined-text-field-container-shape: 6px;
-    --mdc-outlined-text-field-outline-color: var(--border-color);
-    --mdc-outlined-text-field-focus-outline-color: var(--accent-blue);
+    --mdc-outlined-text-field-container-shape: var(--input-radius);
+    --mdc-outlined-text-field-outline-color: var(--input-border);
+    --mdc-outlined-text-field-hover-outline-color: var(--input-border-hover);
+    --mdc-outlined-text-field-focus-outline-color: var(--input-border-focus);
     --mdc-outlined-text-field-label-text-color: var(--text-secondary);
-    --mdc-outlined-text-field-focus-label-text-color: var(--accent-blue);
-    --mdc-outlined-text-field-input-text-color: var(--text-primary);
+    --mdc-outlined-text-field-hover-label-text-color: var(--text-secondary);
+    --mdc-outlined-text-field-focus-label-text-color: var(--input-border-focus);
+    --mdc-outlined-text-field-input-text-color: var(--input-text);
+    --mdc-outlined-text-field-input-text-placeholder-color: var(--input-placeholder);
+    --mdc-outlined-text-field-caret-color: var(--input-border-focus);
+    --mdc-filled-text-field-container-shape: var(--input-radius);
+    --mdc-filled-text-field-container-color: var(--input-bg);
     --mdc-filled-text-field-label-text-color: var(--text-secondary);
-    --mdc-filled-text-field-focus-label-text-color: var(--accent-blue);
-    --mdc-filled-text-field-input-text-color: var(--text-primary);
+    --mdc-filled-text-field-focus-label-text-color: var(--input-border-focus);
+    --mdc-filled-text-field-input-text-color: var(--input-text);
     width: 100%;
-    font-size: 13px;
+    font-size: var(--input-font-size);
+}
+
+.mat-mdc-form-field .mat-mdc-floating-label,
+.mat-mdc-form-field .mdc-floating-label,
+.mat-mdc-form-field mat-label {
+    color: var(--text-secondary);
+}
+
+.mat-mdc-form-field.mat-focused .mat-mdc-floating-label,
+.mat-mdc-form-field.mat-focused .mdc-floating-label,
+.mat-mdc-form-field.mat-focused mat-label {
+    color: var(--input-border-focus);
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+    background-color: var(--input-bg);
+    transition: var(--input-transition);
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper:hover {
+    background-color: var(--input-bg-hover);
+}
+
+.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+    background-color: var(--input-bg-focus);
+}
+
+.mat-mdc-form-field .mdc-text-field__input {
+    color: var(--input-text) !important;
+    font-size: var(--input-font-size) !important;
+    font-family: var(--font-sans) !important;
+}
+
+.mat-mdc-form-field .mdc-text-field__input::placeholder {
+    color: var(--input-placeholder) !important;
+    font-size: var(--input-font-size) !important;
+}
+
+.mat-mdc-form-field-icon-prefix,
+.mat-mdc-form-field-icon-suffix,
+.mat-mdc-form-field [matPrefix],
+.mat-mdc-form-field [matSuffix] {
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mat-mdc-form-field.mat-focused [matPrefix],
+.mat-mdc-form-field.mat-focused [matSuffix],
+.mat-mdc-form-field.mat-focused .mat-mdc-form-field-icon-prefix,
+.mat-mdc-form-field.mat-focused .mat-mdc-form-field-icon-suffix {
+    color: var(--input-border-focus);
+}
+
+.mat-mdc-form-field [matPrefix] mat-icon,
+.mat-mdc-form-field [matSuffix] mat-icon,
+.mat-mdc-form-field .field-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+}
+
+.mat-mdc-form-field .mat-icon-button {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.mat-mdc-form-field .mat-icon-button .mat-icon {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+}
+
+.mat-mdc-form-field .mat-mdc-select-trigger {
+    display: flex;
+    align-items: center;
+}
+
+.mat-mdc-form-field .mat-mdc-select-value {
+    font-size: var(--input-font-size);
+    color: var(--input-text);
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper {
+    font-size: 11px;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-error {
+    color: var(--danger-color);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Universal Native Form Controls (.form-control, .form-input, .form-textarea) */
+.form-control,
+.form-input {
+    display: block;
+    width: 100%;
+    height: var(--input-height);
+    padding: 0 var(--input-padding-x);
+    font-family: var(--font-sans);
+    font-size: var(--input-font-size);
+    font-weight: 400;
+    line-height: var(--input-height);
+    color: var(--input-text);
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--input-radius);
+    transition: var(--input-transition);
+    outline: none;
+    box-sizing: border-box;
+}
+
+.form-control:hover,
+.form-input:hover {
+    border-color: var(--input-border-hover);
+    background-color: var(--input-bg-hover);
+}
+
+.form-control:focus,
+.form-input:focus {
+    border-color: var(--input-border-focus);
+    background-color: var(--input-bg-focus);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+
+.form-control::placeholder,
+.form-input::placeholder {
+    color: var(--input-placeholder);
+}
+
+.form-textarea {
+    display: block;
+    width: 100%;
+    min-height: 80px;
+    padding: 10px var(--input-padding-x);
+    font-family: var(--font-sans);
+    font-size: var(--input-font-size);
+    color: var(--input-text);
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--input-radius);
+    transition: var(--input-transition);
+    outline: none;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.form-textarea:hover {
+    border-color: var(--input-border-hover);
+    background-color: var(--input-bg-hover);
+}
+
+.form-textarea:focus {
+    border-color: var(--input-border-focus);
+    background-color: var(--input-bg-focus);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+
+.form-textarea::placeholder {
+    color: var(--input-placeholder);
+}
+
+/* Universal Search Box (.search-box) */
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: var(--input-radius);
+    padding: 0 var(--input-padding-x);
+    height: var(--input-height);
+    transition: var(--input-transition);
+    box-sizing: border-box;
+}
+
+.search-box:hover {
+    border-color: var(--input-border-hover);
+    background: var(--input-bg-hover);
+}
+
+.search-box:focus-within {
+    border-color: var(--input-border-focus);
+    background: var(--input-bg-focus);
+    box-shadow: 0 0 0 3px var(--input-focus-ring);
+}
+
+.search-box .search-icon {
+    color: var(--text-muted);
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.search-box .search-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--input-text);
+    font-family: var(--font-sans);
+    font-size: var(--input-font-size);
+    padding: 0;
+    margin: 0;
+}
+
+.search-box .search-input::placeholder {
+    color: var(--input-placeholder);
+}
+
+.search-box .clear-btn,
+.search-box .clear-search-btn {
+    color: var(--text-muted);
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: var(--transition-standard);
+}
+
+.search-box .clear-btn:hover,
+.search-box .clear-search-btn:hover {
+    color: var(--text-primary);
+    background: var(--white-dim);
+}
+
+.search-box .clear-btn mat-icon,
+.search-box .clear-search-btn mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+/* Compact Search Box Modifier */
+.search-box.search-sm {
+    height: var(--input-height-sm);
+    font-size: var(--input-font-size-sm);
+    padding: 0 8px;
+    gap: 6px;
+}
+
+.search-box.search-sm .search-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.search-box.search-sm .search-input {
+    font-size: var(--input-font-size-sm);
 }
 
 /* Universal Form Group & Label Specification */
 .form-group {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
     width: 100%;
 }
 
 .form-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.4px;
     display: flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
     line-height: 1.2;
 }
 
@@ -298,178 +578,10 @@ h1, h2, h3, h4, b, strong {
     margin-top: 2px;
 }
 
-.mat-mdc-form-field .mat-mdc-floating-label,
-.mat-mdc-form-field .mdc-floating-label,
-.mat-mdc-form-field mat-label {
-    color: var(--text-secondary) !important;
+.full-width {
+    width: 100%;
 }
 
-.mat-mdc-form-field.mat-focused .mat-mdc-floating-label,
-.mat-mdc-form-field.mat-focused .mdc-floating-label,
-.mat-mdc-form-field.mat-focused mat-label {
-    color: var(--accent-blue) !important;
-}
-
-/* Base height for all single-line inputs & selects */
-.mat-mdc-form-field:not(.has-textarea) .mat-mdc-text-field-wrapper,
-.mat-mdc-form-field:not(:has(textarea)) .mat-mdc-text-field-wrapper {
-    height: 34px !important;
-    max-height: 34px !important;
-    padding: 0 10px !important;
-    background-color: var(--white-ghost);
-    transition: var(--transition-standard);
-    border-radius: 6px;
-}
-
-.mat-mdc-form-field:has(textarea) .mat-mdc-text-field-wrapper,
-.mat-mdc-form-field.has-textarea .mat-mdc-text-field-wrapper {
-    background-color: var(--white-ghost);
-    transition: var(--transition-standard);
-    border-radius: 6px;
-    padding: 6px 10px !important;
-}
-
-.mat-mdc-form-field .mat-mdc-text-field-wrapper:hover {
-    background-color: var(--white-dim);
-}
-
-.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
-    background-color: var(--white-med);
-    box-shadow: none;
-}
-
-.mat-mdc-form-field:not(.has-textarea) .mat-mdc-form-field-flex,
-.mat-mdc-form-field:not(:has(textarea)) .mat-mdc-form-field-flex {
-    height: 34px !important;
-    min-height: 34px !important;
-    align-items: center !important;
-}
-
-.mat-mdc-form-field:not(.has-textarea) .mat-mdc-form-field-infix,
-.mat-mdc-form-field:not(:has(textarea)) .mat-mdc-form-field-infix {
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-    min-height: 34px !important;
-    height: 34px !important;
-    display: flex !important;
-    align-items: center !important;
-}
-
-.mat-mdc-form-field .mat-mdc-form-field-icon-prefix,
-.mat-mdc-form-field .mat-mdc-form-field-icon-suffix {
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    align-self: center !important;
-}
-
-.mat-mdc-form-field .mat-mdc-form-field-icon-prefix .mat-icon,
-.mat-mdc-form-field .mat-mdc-form-field-icon-suffix .mat-icon {
-    font-size: 18px !important;
-    width: 18px !important;
-    height: 18px !important;
-    margin-right: 4px;
-}
-
-.mat-mdc-form-field .mat-icon-button {
-    width: 24px !important;
-    height: 24px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-.mat-mdc-form-field .mat-icon-button .mat-icon {
-    font-size: 16px !important;
-    width: 16px !important;
-    height: 16px !important;
-    margin: 0 !important;
-}
-
-.mat-mdc-form-field .mdc-text-field__input {
-    color: var(--text-primary) !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    height: 20px !important;
-    line-height: 20px !important;
-}
-
-.mat-mdc-form-field .mdc-text-field__input::placeholder {
-    color: var(--text-muted) !important;
-    font-size: 13px !important;
-}
-
-.mat-mdc-form-field .mat-mdc-select-trigger {
-    height: 20px !important;
-    display: flex !important;
-    align-items: center !important;
-}
-
-.mat-mdc-form-field .mat-mdc-select-value {
-    font-size: 13px !important;
-    line-height: 20px !important;
-}
-
-.mat-mdc-form-field [matPrefix],
-.mat-mdc-form-field [matSuffix] {
-    color: var(--text-secondary) !important;
-}
-
-.mat-mdc-form-field.mat-focused [matPrefix],
-.mat-mdc-form-field.mat-focused [matSuffix] {
-    color: var(--accent-blue) !important;
-}
-
-/* Compact Search Form Field (Flat & Slim) */
-.search-field.mat-mdc-form-field {
-    width: 250px;
-    max-width: 100%;
-    margin: 0;
-}
-
-.search-field .mat-mdc-text-field-wrapper {
-    height: 32px !important;
-    max-height: 32px !important;
-    padding: 0 8px !important;
-}
-
-.search-field .mat-mdc-form-field-flex {
-    height: 32px !important;
-    min-height: 32px !important;
-}
-
-.search-field .mat-mdc-form-field-infix {
-    min-height: 32px !important;
-    height: 32px !important;
-}
-
-.search-field .search-icon {
-    font-size: 16px !important;
-    width: 16px !important;
-    height: 16px !important;
-    color: var(--text-muted) !important;
-    margin-right: 4px !important;
-}
-
-.search-field input.mat-mdc-input-element {
-    font-size: 12px !important;
-}
-
-.search-field .clear-btn {
-    width: 20px !important;
-    height: 20px !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-.search-field .clear-btn mat-icon {
-    font-size: 14px !important;
-    width: 14px !important;
-    height: 14px !important;
-}
 
 /* Select Dropdowns, Panels & Options */
 .mat-mdc-select-panel {

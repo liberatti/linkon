@@ -1,0 +1,404 @@
+{
+  "NAVBAR": {
+    "BRAND": "Linkon",
+    "BRAND_SUBTITLE": "Public Ingress & WireGuard® Routing",
+    "DASHBOARD": "Dashboard",
+    "SPACES": "Spaces",
+    "PEERS": "Peers",
+    "RULES": "Access Rules",
+    "USERS": "Users",
+    "CONFIG": "Settings",
+    "RESOURCES": "Configuration Audit",
+    "CONFIG_AUDIT": "Configuration Audit",
+    "LOGOUT": "Sign Out",
+    "FOOTER_COPYRIGHT": "© 2026 Linkon · Public Ingress & WireGuard® Routing",
+    "FOOTER_TAG": "RFC 8785 & RFC 6902"
+  },
+  "DASHBOARD": {
+    "TITLE": "Dashboard",
+    "SUBTITLE": "Real-time overview of agents, resources, and configuration changes",
+    "REFRESH": "Refresh",
+    "LAST_UPDATE": "Last updated: {{ time }}",
+    "CARDS": {
+      "AGENTS": "Monitored Agents",
+      "AGENTS_DESC": "Connected agentd instances (5 min)",
+      "SPACES": "Total Spaces",
+      "SPACES_DESC": "Registered applications and access tokens",
+      "CONFIG_CHANGES": "Recent Changes",
+      "CONFIG_CHANGES_DESC": "Configurations changed in the last 5 min",
+      "RESOURCES_TOTAL": "Configuration Audit",
+      "RESOURCES_TOTAL_DESC": "Services under continuous supervision"
+    },
+    "SECTIONS": {
+      "AGENTS_TABLE": "Connected Agents Status",
+      "AGENTS_TABLE_DESC": "Heartbeat monitoring from the agentd daemon",
+      "RECENT_CHANGES": "Latest Configuration Changes",
+      "RECENT_CHANGES_DESC": "RFC 6902 deltas detected in the recent 5-minute window"
+    },
+    "TABLE": {
+      "SPACE_ID": "Agent / Space",
+      "SERVER": "Server / Host",
+      "STATUS": "Status",
+      "STATUS_ONLINE": "Online",
+      "STATUS_OFFLINE": "Offline (> 5 min)",
+      "SERVICES_COUNT": "Collected Services",
+      "LAST_HEARTBEAT": "Last Heartbeat",
+      "UPTIME": "Uptime",
+      "VERSION": "Version",
+      "NO_AGENTS": "No agents registered yet.",
+      "RESOURCE": "Resource",
+      "VERSION_NUM": "Version",
+      "AUTHOR": "Author / Source",
+      "REASON": "Reason",
+      "TIMESTAMP": "Timestamp",
+      "NO_CHANGES": "No configuration changes recorded in the last 5 minutes."
+    }
+  },
+  "AUTH": {
+    "LOGIN": {
+      "TITLE": "Linkon",
+      "SUBTITLE": "Public Ingress & WireGuard® Routing",
+      "SECURITY_BADGE": "Public Ingress & WireGuard® Routing Platform",
+      "SYSTEM_STATUS": "System Operational · JWT Auth",
+      "SELECT_LANG": "Switch Language",
+      "LANG_EN": "English",
+      "LANG_PT": "Português",
+      "EMAIL_LABEL": "Username / Email",
+      "EMAIL_PLACEHOLDER": "username or email@example.com",
+      "PASSWORD_LABEL": "Password",
+      "PASSWORD_PLACEHOLDER": "Enter your password",
+      "PASSWORD_SHOW": "Show password",
+      "PASSWORD_HIDE": "Hide password",
+      "BTN_LOGIN": "Sign In",
+      "BTN_AUTHENTICATING": "Signing in...",
+      "ERROR_REQUIRED_USERNAME": "Username or email is required",
+      "ERROR_INVALID_EMAIL": "Invalid email format",
+      "ERROR_REQUIRED_PASSWORD": "Password is required",
+      "FOOTER": "© {{ year }} Linkon - Public Ingress & WireGuard® Routing"
+    },
+    "REGISTER": {
+      "TITLE": "Create Account",
+      "SUBTITLE": "Sign up to manage WireGuard® tunnels and spaces in Linkon",
+      "USERNAME_LABEL": "Username",
+      "USERNAME_PLACEHOLDER": "e.g. john.doe",
+      "EMAIL_LABEL": "Email",
+      "EMAIL_PLACEHOLDER": "email@example.com",
+      "FIRST_NAME_LABEL": "First Name",
+      "FIRST_NAME_PLACEHOLDER": "John",
+      "LAST_NAME_LABEL": "Last Name",
+      "LAST_NAME_PLACEHOLDER": "Doe",
+      "PASSWORD_PLACEHOLDER": "At least 6 characters",
+      "BTN_SUBMIT": "Create Account",
+      "BTN_REGISTERING": "Creating account...",
+      "ERROR_REQUIRED_USERNAME": "Username is required",
+      "ERROR_MIN_USERNAME": "Username must be at least 3 characters",
+      "ERROR_REQUIRED_EMAIL": "Email is required",
+      "ERROR_MIN_PASSWORD": "Password must be at least 6 characters",
+      "HAS_ACCOUNT": "Already have an account?",
+      "LOGIN_LINK": "Sign In"
+    },
+    "ERRORS": {
+      "INVALID_CREDENTIALS": "Invalid username/email or password.",
+      "INACTIVE_ACCOUNT": "This account is inactive.",
+      "CONFLICT": "Username or email is already registered.",
+      "GENERIC": "Authentication failed. Please try again."
+    }
+  },
+  "ACTIONS": {
+    "CREATE": "Create",
+    "EDIT": "Edit",
+    "DELETE": "Delete",
+    "SEARCH": "Search",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "CONFIRM": "Confirm",
+    "CLOSE": "Close",
+    "COLLAPSE": "Collapse",
+    "EXPAND": "Expand",
+    "TOGGLE_SIDEBAR": "Toggle Sidebar"
+  },
+  "PAGINATOR": {
+    "ITEMS_PER_PAGE": "Items per page:",
+    "NEXT_PAGE": "Next page",
+    "PREVIOUS_PAGE": "Previous page",
+    "FIRST_PAGE": "First page",
+    "LAST_PAGE": "Last page"
+  },
+  "DIALOGS": {
+    "CONFIRM_DELETE": {
+      "TITLE": "Confirm Deletion",
+      "MESSAGE": "Are you sure you want to delete this item? This action cannot be undone."
+    }
+  },
+  "NOTIFICATIONS": {
+    "SUCCESS_SAVE": "Saved successfully",
+    "SUCCESS_DELETE": "Removed successfully",
+    "ERROR_GENERIC": "An error occurred while processing the request"
+  },
+  "FORMAT": {
+    "DISPLAY": {
+      "DATETIME": "YYYY-MM-DD HH:mm:ss",
+      "DATE": "YYYY-MM-DD"
+    }
+  },
+  "SPACES": {
+    "SELECTOR": {
+      "LABEL": "Space",
+      "SELECT": "Select Space",
+      "TOOLTIP": "Switch active space"
+    },
+    "DIALOG": {
+      "TITLE": "Select Space",
+      "SUBTITLE": "Choose the active space for your environment",
+      "SEARCH_PLACEHOLDER": "Search space...",
+      "NO_SPACES": "No spaces found.",
+      "ACTIVE_BADGE": "Active"
+    },
+    "MANAGEMENT": {
+      "TITLE": "Space Management",
+      "SUBTITLE": "Create, edit, and manage platform spaces and environments",
+      "BTN_NEW": "New Space",
+      "SEARCH_PLACEHOLDER": "Filter by name or description...",
+      "TOTAL_LABEL": "Total Spaces",
+      "ACTIVE_LABEL": "Active Space",
+      "EMPTY_TITLE": "No spaces found",
+      "EMPTY_DESC": "There are no registered spaces or none match your search filter.",
+      "EMPTY_BTN": "Create First Space",
+      "ACTIVATE_TOOLTIP": "Set as active space",
+      "ACTIVE_BADGE": "Active",
+      "FORM": {
+        "TITLE_NEW": "New Space",
+        "TITLE_EDIT": "Edit Space",
+        "SUBTITLE_NEW": "Fill in the details to create a new space",
+        "SUBTITLE_EDIT": "Update the space details",
+        "NAME_LABEL": "Space Name",
+        "NAME_PLACEHOLDER": "e.g. prod-us",
+        "NAME_REQUIRED": "Space name is required",
+        "NAME_MINLENGTH": "Name must be at least 3 characters",
+        "DESCRIPTION_LABEL": "Description",
+        "DESCRIPTION_PLACEHOLDER": "Brief description of this space's purpose",
+        "SUBMIT_CREATE": "Create Space",
+        "SUBMIT_UPDATE": "Save Changes"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Delete Space",
+        "CONFIRM_MESSAGE": "Are you sure you want to delete space \"{{ name }}\"? This action cannot be undone.",
+        "SUCCESS": "Space removed successfully",
+        "ERROR": "Failed to remove space"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Space created successfully",
+        "UPDATE_SUCCESS": "Space updated successfully",
+        "ACTIVATED_SUCCESS": "Space \"{{ name }}\" set as active"
+      },
+      "TABLE": {
+        "NAME": "Name",
+        "DESCRIPTION": "Description",
+        "CREATED_AT": "Created At",
+        "UPDATED_AT": "Updated At",
+        "ACTIONS": "Actions"
+      }
+    }
+  },
+  "USERS": {
+    "MANAGEMENT": {
+      "TITLE": "User Management",
+      "SUBTITLE": "Create, edit, and manage local users and access roles",
+      "BTN_NEW": "New User",
+      "SEARCH_PLACEHOLDER": "Filter by username, email, or name...",
+      "TOTAL_LABEL": "Total Users",
+      "ACTIVE_LABEL": "Active Users",
+      "EMPTY_TITLE": "No users found",
+      "EMPTY_DESC": "There are no registered users or none match your search filter.",
+      "STATUS_ACTIVE": "Active",
+      "STATUS_INACTIVE": "Inactive",
+      "ROLES": {
+        "SUPERUSER": "Superuser",
+        "ADMIN": "Admin",
+        "VIEWER": "Viewer"
+      },
+      "FORM": {
+        "TITLE_NEW": "New User",
+        "TITLE_EDIT": "Edit User",
+        "SUBTITLE_NEW": "Fill in the details to create a local user",
+        "SUBTITLE_EDIT": "Update user details and role permissions",
+        "USERNAME_LABEL": "Username",
+        "USERNAME_PLACEHOLDER": "e.g. john.doe",
+        "EMAIL_LABEL": "Email",
+        "EMAIL_PLACEHOLDER": "email@example.com",
+        "ROLE_LABEL": "Role",
+        "ACTIVE_LABEL": "Active Account",
+        "PASSWORD_OPTIONAL_LABEL": "New Password (optional)",
+        "SUBMIT_CREATE": "Create User",
+        "SUBMIT_UPDATE": "Save Changes"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Delete User",
+        "CONFIRM_MESSAGE": "Are you sure you want to delete user \"{{ username }}\"? This action cannot be undone.",
+        "SUCCESS": "User removed successfully",
+        "ERROR": "Failed to remove user"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "User created successfully",
+        "UPDATE_SUCCESS": "User updated successfully"
+      },
+      "TABLE": {
+        "USERNAME": "Username",
+        "EMAIL": "Email",
+        "NAME": "Name",
+        "ROLE": "Role",
+        "STATUS": "Status",
+        "CREATED_AT": "Created At",
+        "ACTIONS": "Actions"
+      }
+    }
+  },
+  "PEERS": {
+    "MANAGEMENT": {
+      "TITLE": "Peer Management",
+      "SUBTITLE": "WireGuard devices, tunnel keys, and SSL certificates for the active space",
+      "BTN_NEW": "New Peer",
+      "SEARCH_PLACEHOLDER": "Filter by name, IP, or public key...",
+      "EMPTY_TITLE": "No peers found",
+      "EMPTY_DESC": "Create the first WireGuard peer for this space.",
+      "SSL_ISSUED": "Issued",
+      "SSL_NONE": "Pending",
+      "STATUS_CONNECTED": "Connected",
+      "STATUS_DISCONNECTED": "Disconnected",
+      "DOWNLOAD_CONFIG": "Download configuration (.conf)",
+      "FORM": {
+        "TITLE_NEW": "New Peer",
+        "TITLE_EDIT": "Edit Peer",
+        "SUBTITLE_NEW": "Register a peer and generate its WireGuard keys and SSL certificate",
+        "SUBTITLE_EDIT": "Update peer settings",
+        "NAME_LABEL": "Peer Name",
+        "NAME_PLACEHOLDER": "e.g. user1-notebook",
+        "NAME_REQUIRED": "Peer name is required",
+        "IP_LABEL": "Overlay IP",
+        "IP_PLACEHOLDER": "e.g. 10.100.1.10",
+        "IP_REQUIRED": "Overlay IP is required",
+        "PUBLIC_KEY_LABEL": "WireGuard Public Key",
+        "REGENERATE_KEYS": "Regenerate WireGuard keypair",
+        "REGENERATE_KEYS_CONFIRM": "Regenerating the keypair will invalidate this peer's current .conf file. Do you want to continue?",
+        "USER_LABEL": "Owner User",
+        "STATUS_LABEL": "Status",
+        "REMOTE_IP_LABEL": "Source IP",
+        "CONNECTION_TIME_LABEL": "Connection Time",
+        "SUBMIT_CREATE": "Create Peer",
+        "SUBMIT_UPDATE": "Save Changes"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Delete Peer",
+        "CONFIRM_MESSAGE": "Are you sure you want to delete peer \"{{ name }}\"? Its SSL certificate will be revoked.",
+        "SUCCESS": "Peer removed successfully",
+        "ERROR": "Failed to remove peer"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Peer created successfully",
+        "UPDATE_SUCCESS": "Peer updated successfully",
+        "KEYS_REGENERATED": "WireGuard keypair regenerated successfully",
+        "DOWNLOAD_ERROR": "Failed to download configuration file"
+      },
+      "TABLE": {
+        "NAME": "Name",
+        "IP": "Overlay IP",
+        "LAST_CONNECTED_AT": "Last Connection",
+        "SSL": "SSL Certificate",
+        "STATUS": "Status",
+        "ACTIONS": "Actions"
+      }
+    },
+    "SESSIONS": {
+      "TITLE": "Sessions & History",
+      "BTN_TOOLTIP": "Active session and connection history",
+      "ACTIVE_TITLE": "Active Session",
+      "NO_ACTIVE": "No active session at the moment.",
+      "HISTORY_TITLE": "Connection History",
+      "EMPTY_HISTORY": "No sessions recorded for this peer.",
+      "BYTES_SENT": "Bytes Sent",
+      "BYTES_RECEIVED": "Bytes Received",
+      "TABLE": {
+        "CONNECTED_AT": "Connected At",
+        "REMOTE_IP": "Source IP",
+        "DURATION": "Duration",
+        "BYTES_SENT": "Sent",
+        "BYTES_RECEIVED": "Received",
+        "STATE": "Status"
+      }
+    }
+  },
+  "RULES": {
+    "MANAGEMENT": {
+      "TITLE": "Access Rules",
+      "SUBTITLE": "Granular intra-Space port allowlist between peers (managed by the Space owner)",
+      "BTN_NEW": "New Rule",
+      "EMPTY_TITLE": "No rules registered",
+      "EMPTY_DESC": "By default, all traffic between peers in this space is dropped.",
+      "FORM": {
+        "TITLE_NEW": "New Access Rule",
+        "SUBTITLE_NEW": "Select source and destination peers within this space",
+        "SRC_PEER_LABEL": "Source Peer",
+        "DST_PEER_LABEL": "Destination Peer",
+        "PROTO_LABEL": "Protocol",
+        "PORT_LABEL": "Port",
+        "SUBMIT_CREATE": "Create Rule"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Delete Rule",
+        "CONFIRM_MESSAGE": "Are you sure you want to remove access to port {{ port }} ({{ proto }})?",
+        "SUCCESS": "Rule removed successfully",
+        "ERROR": "Failed to remove rule"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Rule created successfully"
+      },
+      "ERRORS": {
+        "SAME_PEER": "Source and destination peers must be different."
+      },
+      "TABLE": {
+        "SRC_PEER": "Source",
+        "DST_PEER": "Destination",
+        "PROTO": "Protocol",
+        "PORT": "Port",
+        "ACTIONS": "Actions"
+      }
+    }
+  },
+  "CONFIG": {
+    "TITLE": "WireGuard Settings",
+    "SUBTITLE": "Global Hub server parameters and peer .conf file generation",
+    "BTN_APPLY": "Apply Configuration",
+    "BTN_EXPORT": "Export",
+    "BTN_IMPORT": "Import",
+    "IMPORT_CONFIRM": "Importing will delete all current database records (users, spaces, peers, sessions, rules, and settings) and re-seed from the selected file. Do you want to continue?",
+    "APPLY_DIALOG": {
+      "TITLE": "Apply Configuration",
+      "READY_DESC": "Click \"Apply Now\" to generate and sync WireGuard and nftables configurations without dropping active connections.",
+      "BTN_APPLY_NOW": "Apply Now",
+      "APPLYING": "Applying WireGuard and nftables configuration...",
+      "SUCCESS": "Configuration applied successfully",
+      "ERROR": "Failed to apply configuration"
+    },
+    "FORM": {
+      "ENDPOINT_LABEL": "Public Endpoint (DNS or IP)",
+      "ENDPOINT_PLACEHOLDER": "e.g. vpn.yourdomain.com or 192.168.63.2",
+      "ENDPOINT_HINT": "Public DNS name or IP used by clients in [Peer] Endpoint",
+      "ENDPOINT_REQUIRED": "Public endpoint is required",
+      "PUBLIC_PORT_LABEL": "Public UDP Port (Client)",
+      "PUBLIC_PORT_HINT": "External UDP port used by clients (default: 51820)",
+      "LISTEN_PORT_LABEL": "UDP Port (ListenPort)",
+      "SERVER_ADDRESS_LABEL": "Server Overlay Address",
+      "DNS_LABEL": "DNS (optional)",
+      "DNS_PLACEHOLDER": "e.g. 1.1.1.1",
+      "KEEPALIVE_LABEL": "PersistentKeepalive (seconds)",
+      "MTU_LABEL": "MTU"
+    },
+    "NOTIFICATIONS": {
+      "SAVE_SUCCESS": "Settings saved successfully",
+      "EXPORT_SUCCESS": "config.json exported successfully",
+      "IMPORT_SUCCESS": "Database cleared and seeded successfully",
+      "IMPORT_ERROR": "Failed to import config.json",
+      "IMPORT_INVALID_FILE": "Invalid config.json file"
+    }
+  }
+}

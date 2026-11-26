@@ -1,9 +1,9 @@
 from marshmallow import EXCLUDE, Schema, fields
-from api.model.oauth_model import UserSchema
+from api.model.auth_model import UserSchema
 
 
 class SpaceSchema(Schema):
-    """Schema for space profile stored locally in PostgreSQL and synchronized with Keycloak OIDC."""
+    """Schema for space profile stored in DuckDB."""
 
     class Meta:
         unknown = EXCLUDE
@@ -11,12 +11,14 @@ class SpaceSchema(Schema):
     id = fields.Integer(dump_only=True)
     name = fields.String(required=True)
     description = fields.String(allow_none=True)
+    subnet = fields.String(allow_none=True)
+    owner_id = fields.String(allow_none=True)
     created_at = fields.String(dump_only=True)
     updated_at = fields.String(dump_only=True)
 
 
 class SpaceMembershipSchema(Schema):
-    """Schema for space membership stored locally in PostgreSQL and synchronized with Keycloak OIDC."""
+    """Schema for space membership stored in DuckDB."""
 
     class Meta:
         unknown = EXCLUDE
@@ -28,7 +30,7 @@ class SpaceMembershipSchema(Schema):
 
 
 class SpaceInviteSchema(Schema):
-    """Schema for space invite stored locally in PostgreSQL."""
+    """Schema for space invite stored locally in DuckDB."""
 
     class Meta:
         unknown = EXCLUDE

@@ -8,7 +8,7 @@ import jwt
 from flask import jsonify, request, Response
 
 import config as base_config
-from api.services.oauth_service import KeycloakAuthService
+from api.services.auth_service import AuthException, AuthService
 
 
 def _get_cfg(key: str, default: Any = None) -> Any:
@@ -35,10 +35,10 @@ def get_pagination() -> Optional[Dict[str, int]]:
 
 def jwt_subject() -> Optional[Dict[str, Any]]:
     try:
-        with KeycloakAuthService() as ks:
-            token = ks.get_access_token_from_request()
+        with AuthService() as auth_service:
+            token = auth_service.get_access_token_from_request()
             if token:
-                g.user_payload = ks.get_payload(token)
+                g.user_payload = auth_service.get_payload(token)
                 return g.user_payload.get("sub")
     except Exception as e:
         return response_error_401(msg=str(e), details=traceback.format_exc())
@@ -60,22 +60,27 @@ def has_any_authority(
     def wrapper(fn: Callable) -> Callable:
         @wraps(fn)
         def decorator(*args: Any, **kwargs: Any) -> Any:
-            from flask import current_app, has_app_context
-
-            authorized = False
             try:
-                with KeycloakAuthService() as ks:
-                    token = ks.get_access_token_from_request()
-                    if token:
-                        payload = ks.get_payload(token)
-                        g.user_payload = payload
-                        g.upk = payload.get("sub")
-                        authorized = True
+                with AuthService() as auth_service:
+                    token = auth_service.get_access_token_from_request()
+                    if not token:
+                        return response_error_401(msg="Missing authorization token")
+                    payload = auth_service.get_payload(token)
+                    g.user_payload = payload
+                    g.upk = payload.get("sub")
+            except AuthException as e:
+                return response_error_401(msg=str(e))
             except Exception as e:
                 return response_error_401(msg=str(e), details=traceback.format_exc())
 
-            if not authorized:
-                return response_error_403(message="Invalid authorization")
+            if authorities:
+                user_authorities = set(payload.get("authorities") or [])
+                if payload.get("role"):
+                    user_authorities.add(payload["role"])
+                if "superuser" not in user_authorities and not (
+                    set(authorities) & user_authorities
+                ):
+                    return response_error_403(message="Insufficient authorities")
 
             try:
                 return fn(*args, **kwargs)
@@ -279,7 +284,7 @@ def response_data_list(
         tuple: (JSON response, status code, headers)
     """
     if schema:
-        return jsonify(schema.dump(o)), status_code, (headers or {})
+        return jsonify(schema.dump(o, many=True)), status_code, (headers or {})
     else:
         return jsonify(o), status_code, (headers or {})
 

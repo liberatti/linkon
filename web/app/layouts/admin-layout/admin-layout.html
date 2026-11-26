@@ -75,20 +75,33 @@
     <!-- Footer: Angular Material Action List for Actions & Profile -->
     <div class="sidebar-footer" [class.collapsed]="isCollapsed() && !isMobile()">
       @if (!isCollapsed() || isMobile()) {
-      <mat-action-list class="footer-actions">
-        <!-- User Profile (Using Angular Material 2-line avatar layout) -->
-        <mat-list-item class="profile-item">
-          <div matListItemAvatar class="user-avatar">{{ getUserInitial() }}</div>
-          <span matListItemTitle class="user-name">{{ getUserDisplayName() }}</span>
-          <span matListItemLine class="user-org">LinkOn</span>
-          <button mat-icon-button matListItemMeta class="logout-btn" (click)="logout()"
+      <div class="profile-card">
+        <div class="user-avatar">{{ getUserInitial() }}</div>
+        <div class="user-details">
+          <span class="user-name" [matTooltip]="getUserDisplayName()">{{ getUserDisplayName() }}</span>
+          <span class="user-org">LinkOn</span>
+        </div>
+        <div class="footer-meta-actions">
+          @if (canApplyConfig()) {
+          <button mat-icon-button class="apply-btn" (click)="openApplyDialog()"
+            [matTooltip]="'CONFIG.BTN_APPLY' | translate" matTooltipPosition="above">
+            <mat-icon>notifications</mat-icon>
+          </button>
+          }
+          <button mat-icon-button class="logout-btn" (click)="logout()"
             [matTooltip]="'NAVBAR.LOGOUT' | translate" matTooltipPosition="above">
             <mat-icon>logout</mat-icon>
           </button>
-        </mat-list-item>
-      </mat-action-list>
+        </div>
+      </div>
       } @else {
       <mat-action-list class="footer-actions collapsed">
+        @if (canApplyConfig()) {
+        <button mat-list-item class="nav-item icon-only" (click)="openApplyDialog()"
+          [matTooltip]="'CONFIG.BTN_APPLY' | translate" matTooltipPosition="right">
+          <mat-icon matListItemIcon class="nav-icon">notifications</mat-icon>
+        </button>
+        }
         <button mat-list-item class="nav-item icon-only" (click)="logout()"
           [matTooltip]="('NAVBAR.LOGOUT' | translate) + ' (' + getUserDisplayName() + ')'" matTooltipPosition="right">
           <div matListItemAvatar class="user-avatar mini">{{ getUserInitial() }}</div>
@@ -119,6 +132,12 @@
 
 
       <span class="toolbar-spacer"></span>
+
+      @if (canApplyConfig()) {
+      <button mat-icon-button (click)="openApplyDialog()" [matTooltip]="'CONFIG.BTN_APPLY' | translate">
+        <mat-icon>notifications</mat-icon>
+      </button>
+      }
 
       <button mat-icon-button (click)="logout()" [matTooltip]="'NAVBAR.LOGOUT' | translate">
         <mat-icon>logout</mat-icon>

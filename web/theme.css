@@ -83,6 +83,24 @@
     --font-brand: 'Poppins', var(--font-sans);
     --font-mono: 'JetBrains Mono', monospace;
 
+    /* Form & Input Tokens */
+    --input-height: 40px;
+    --input-height-sm: 34px;
+    --input-radius: 8px;
+    --input-bg: var(--background-darker);
+    --input-bg-hover: var(--white-ghost);
+    --input-bg-focus: var(--background-card);
+    --input-border: var(--border-color);
+    --input-border-hover: var(--border-hover);
+    --input-border-focus: var(--accent-color);
+    --input-focus-ring: rgba(2, 132, 199, 0.16);
+    --input-text: var(--text-primary);
+    --input-placeholder: var(--text-muted);
+    --input-font-size: 0.88rem;
+    --input-font-size-sm: 0.82rem;
+    --input-padding-x: 12px;
+    --input-transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
     /* Flat Transitions */
     --transition-standard: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     --transition-smooth: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;

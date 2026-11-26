@@ -12,9 +12,27 @@
     "labelKey": "NAVBAR.SPACES"
   },
   {
-    "id": "config-audit",
-    "routerLink": "/admin/config-audit",
-    "icon": "track_changes",
-    "labelKey": "NAVBAR.RESOURCES"
+    "id": "peers",
+    "routerLink": "/peers",
+    "icon": "devices",
+    "labelKey": "NAVBAR.PEERS"
+  },
+  {
+    "id": "rules",
+    "routerLink": "/rules",
+    "icon": "security",
+    "labelKey": "NAVBAR.RULES"
+  },
+  {
+    "id": "users",
+    "routerLink": "/users",
+    "icon": "group",
+    "labelKey": "NAVBAR.USERS"
+  },
+  {
+    "id": "config",
+    "routerLink": "/config",
+    "icon": "settings",
+    "labelKey": "NAVBAR.CONFIG"
   }
 ]

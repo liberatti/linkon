@@ -4,6 +4,10 @@
     "BRAND_SUBTITLE": "Ingress Público & Roteamento WireGuard®",
     "DASHBOARD": "Painel de Controle",
     "SPACES": "Espaços",
+    "PEERS": "Peers",
+    "RULES": "Regras de Acesso",
+    "USERS": "Usuários",
+    "CONFIG": "Configurações",
     "RESOURCES": "Auditoria de Configuração",
     "CONFIG_AUDIT": "Auditoria de Configuração",
     "LOGOUT": "Sair",
@@ -55,7 +59,7 @@
       "TITLE": "Linkon",
       "SUBTITLE": "Ingress Público & Roteamento WireGuard®",
       "SECURITY_BADGE": "Plataforma de Ingress & Roteamento WireGuard®",
-      "SYSTEM_STATUS": "Sistema Operacional · Keycloak OIDC",
+      "SYSTEM_STATUS": "Sistema Operacional · JWT Auth",
       "SELECT_LANG": "Alternar Idioma",
       "LANG_EN": "English",
       "LANG_PT": "Português",
@@ -67,9 +71,37 @@
       "PASSWORD_HIDE": "Ocultar senha",
       "BTN_LOGIN": "Entrar no Console",
       "BTN_AUTHENTICATING": "Autenticando...",
+      "ERROR_REQUIRED_USERNAME": "O usuário ou e-mail é obrigatório",
       "ERROR_INVALID_EMAIL": "Formato de e-mail inválido",
       "ERROR_REQUIRED_PASSWORD": "A senha é obrigatória",
       "FOOTER": "© {{ year }} Linkon - Ingress Público & Roteamento WireGuard®"
+    },
+    "REGISTER": {
+      "TITLE": "Criar Conta",
+      "SUBTITLE": "Cadastre-se para gerenciar túneis e espaços no Linkon",
+      "USERNAME_LABEL": "Usuário",
+      "USERNAME_PLACEHOLDER": "ex.: joao.silva",
+      "EMAIL_LABEL": "E-mail",
+      "EMAIL_PLACEHOLDER": "email@exemplo.com",
+      "FIRST_NAME_LABEL": "Nome",
+      "FIRST_NAME_PLACEHOLDER": "João",
+      "LAST_NAME_LABEL": "Sobrenome",
+      "LAST_NAME_PLACEHOLDER": "Silva",
+      "PASSWORD_PLACEHOLDER": "Mínimo de 6 caracteres",
+      "BTN_SUBMIT": "Criar Conta",
+      "BTN_REGISTERING": "Criando conta...",
+      "ERROR_REQUIRED_USERNAME": "O nome de usuário é obrigatório",
+      "ERROR_MIN_USERNAME": "O usuário deve ter no mínimo 3 caracteres",
+      "ERROR_REQUIRED_EMAIL": "O e-mail é obrigatório",
+      "ERROR_MIN_PASSWORD": "A senha deve ter no mínimo 6 caracteres",
+      "HAS_ACCOUNT": "Já possui uma conta?",
+      "LOGIN_LINK": "Entrar"
+    },
+    "ERRORS": {
+      "INVALID_CREDENTIALS": "Usuário/e-mail ou senha inválidos.",
+      "INACTIVE_ACCOUNT": "Esta conta está desativada.",
+      "CONFLICT": "Nome de usuário ou e-mail já cadastrado.",
+      "GENERIC": "Não foi possível autenticar. Tente novamente."
     }
   },
   "ACTIONS": {
@@ -166,6 +198,207 @@
         "UPDATED_AT": "Atualizado em",
         "ACTIONS": "Ações"
       }
+    }
+  },
+  "USERS": {
+    "MANAGEMENT": {
+      "TITLE": "Gerenciamento de Usuários",
+      "SUBTITLE": "Crie, edite e gerencie usuários locais e permissões de acesso",
+      "BTN_NEW": "Novo Usuário",
+      "SEARCH_PLACEHOLDER": "Filtrar por usuário, e-mail ou nome...",
+      "TOTAL_LABEL": "Total de Usuários",
+      "ACTIVE_LABEL": "Usuários Ativos",
+      "EMPTY_TITLE": "Nenhum usuário encontrado",
+      "EMPTY_DESC": "Não há usuários cadastrados ou correspondentes ao filtro de busca.",
+      "STATUS_ACTIVE": "Ativo",
+      "STATUS_INACTIVE": "Inativo",
+      "ROLES": {
+        "SUPERUSER": "Superusuário",
+        "ADMIN": "Administrador",
+        "VIEWER": "Visualizador"
+      },
+      "FORM": {
+        "TITLE_NEW": "Novo Usuário",
+        "TITLE_EDIT": "Editar Usuário",
+        "SUBTITLE_NEW": "Preencha as informações para cadastrar um usuário local",
+        "SUBTITLE_EDIT": "Atualize as informações e permissões do usuário",
+        "USERNAME_LABEL": "Usuário",
+        "USERNAME_PLACEHOLDER": "ex.: joao.silva",
+        "EMAIL_LABEL": "E-mail",
+        "EMAIL_PLACEHOLDER": "email@exemplo.com",
+        "ROLE_LABEL": "Perfil",
+        "ACTIVE_LABEL": "Conta Ativa",
+        "PASSWORD_OPTIONAL_LABEL": "Nova Senha (opcional)",
+        "SUBMIT_CREATE": "Criar Usuário",
+        "SUBMIT_UPDATE": "Salvar Alterações"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Excluir Usuário",
+        "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o usuário \"{{ username }}\"? Esta ação não pode ser desfeita.",
+        "SUCCESS": "Usuário removido com sucesso",
+        "ERROR": "Falha ao remover o usuário"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Usuário criado com sucesso",
+        "UPDATE_SUCCESS": "Usuário atualizado com sucesso"
+      },
+      "TABLE": {
+        "USERNAME": "Usuário",
+        "EMAIL": "E-mail",
+        "NAME": "Nome",
+        "ROLE": "Perfil",
+        "STATUS": "Status",
+        "CREATED_AT": "Criado em",
+        "ACTIONS": "Ações"
+      }
+    }
+  },
+  "PEERS": {
+    "MANAGEMENT": {
+      "TITLE": "Gerenciamento de Peers",
+      "SUBTITLE": "Dispositivos WireGuard, chaves de túnel e certificados SSL vinculados ao espaço ativo",
+      "BTN_NEW": "Novo Peer",
+      "SEARCH_PLACEHOLDER": "Filtrar por nome, IP ou chave pública...",
+      "EMPTY_TITLE": "Nenhum peer encontrado",
+      "EMPTY_DESC": "Cadastre o primeiro peer WireGuard para este espaço.",
+      "SSL_ISSUED": "Emitido",
+      "SSL_NONE": "Pendente",
+      "STATUS_CONNECTED": "Connected",
+      "STATUS_DISCONNECTED": "Disconnected",
+      "DOWNLOAD_CONFIG": "Baixar configuração (.conf)",
+      "FORM": {
+        "TITLE_NEW": "Novo Peer",
+        "TITLE_EDIT": "Editar Peer",
+        "SUBTITLE_NEW": "Cadastre um peer e gere suas chaves WireGuard e certificado SSL",
+        "SUBTITLE_EDIT": "Atualize as configurações do peer",
+        "NAME_LABEL": "Nome do Peer",
+        "NAME_PLACEHOLDER": "ex.: user1-notebook",
+        "NAME_REQUIRED": "O nome do peer é obrigatório",
+        "IP_LABEL": "IP Overlay",
+        "IP_PLACEHOLDER": "ex.: 10.100.1.10",
+        "IP_REQUIRED": "O IP overlay é obrigatório",
+        "PUBLIC_KEY_LABEL": "Chave Pública WireGuard",
+        "REGENERATE_KEYS": "Regerar par de chaves WireGuard",
+        "REGENERATE_KEYS_CONFIRM": "Regerar o par de chaves invalidará o arquivo .conf atual deste peer. Deseja continuar?",
+        "USER_LABEL": "Usuário Proprietário",
+        "STATUS_LABEL": "Status",
+        "REMOTE_IP_LABEL": "IP de Origem",
+        "CONNECTION_TIME_LABEL": "Tempo de Conexão",
+        "SUBMIT_CREATE": "Criar Peer",
+        "SUBMIT_UPDATE": "Salvar Alterações"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Excluir Peer",
+        "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o peer \"{{ name }}\"? O certificado SSL associado será revogado.",
+        "SUCCESS": "Peer removido com sucesso",
+        "ERROR": "Falha ao remover o peer"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Peer criado com sucesso",
+        "UPDATE_SUCCESS": "Peer atualizado com sucesso",
+        "KEYS_REGENERATED": "Par de chaves WireGuard regerado com sucesso",
+        "DOWNLOAD_ERROR": "Falha ao baixar o arquivo de configuração"
+      },
+      "TABLE": {
+        "NAME": "Nome",
+        "IP": "IP Overlay",
+        "LAST_CONNECTED_AT": "Última Conexão",
+        "SSL": "Certificado SSL",
+        "STATUS": "Status",
+        "ACTIONS": "Ações"
+      }
+    },
+    "SESSIONS": {
+      "TITLE": "Sessões e Histórico",
+      "BTN_TOOLTIP": "Sessão ativa e histórico de conexões",
+      "ACTIVE_TITLE": "Sessão Ativa",
+      "NO_ACTIVE": "Nenhuma sessão ativa no momento.",
+      "HISTORY_TITLE": "Histórico de Conexões",
+      "EMPTY_HISTORY": "Nenhuma sessão registrada para este peer.",
+      "BYTES_SENT": "Bytes Enviados",
+      "BYTES_RECEIVED": "Bytes Recebidos",
+      "TABLE": {
+        "CONNECTED_AT": "Data de Conexão",
+        "REMOTE_IP": "IP da Conexão",
+        "DURATION": "Tempo de Conexão",
+        "BYTES_SENT": "Enviados",
+        "BYTES_RECEIVED": "Recebidos",
+        "STATE": "Status"
+      }
+    }
+  },
+  "RULES": {
+    "MANAGEMENT": {
+      "TITLE": "Regras de Acesso",
+      "SUBTITLE": "Liberação granular de portas intra-Space entre peers (gerenciada pelo owner do espaço)",
+      "BTN_NEW": "Nova Regra",
+      "EMPTY_TITLE": "Nenhuma regra cadastrada",
+      "EMPTY_DESC": "Por padrão, todo tráfego entre peers deste espaço é bloqueado (DROP).",
+      "FORM": {
+        "TITLE_NEW": "Nova Regra de Acesso",
+        "SUBTITLE_NEW": "Selecione os peers de origem e destino dentro deste espaço",
+        "SRC_PEER_LABEL": "Peer de Origem",
+        "DST_PEER_LABEL": "Peer de Destino",
+        "PROTO_LABEL": "Protocolo",
+        "PORT_LABEL": "Porta",
+        "SUBMIT_CREATE": "Criar Regra"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Excluir Regra",
+        "CONFIRM_MESSAGE": "Deseja remover a liberação da porta {{ port }} ({{ proto }})?",
+        "SUCCESS": "Regra removida com sucesso",
+        "ERROR": "Falha ao remover a regra"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Regra criada com sucesso"
+      },
+      "ERRORS": {
+        "SAME_PEER": "Os peers de origem e destino devem ser diferentes."
+      },
+      "TABLE": {
+        "SRC_PEER": "Origem",
+        "DST_PEER": "Destino",
+        "PROTO": "Protocolo",
+        "PORT": "Porta",
+        "ACTIONS": "Ações"
+      }
+    }
+  },
+  "CONFIG": {
+    "TITLE": "Configurações WireGuard",
+    "SUBTITLE": "Parâmetros globais do servidor Hub e geração de arquivos .conf dos peers",
+    "BTN_APPLY": "Aplicar Configuração",
+    "BTN_EXPORT": "Exportar",
+    "BTN_IMPORT": "Importar",
+    "IMPORT_CONFIRM": "A importação removerá todos os dados atuais da base (usuários, espaços, peers, sessões, regras e configurações) e executará o seed do arquivo selecionado. Deseja continuar?",
+    "APPLY_DIALOG": {
+      "TITLE": "Aplicar Configuração",
+      "READY_DESC": "Clique em \"Aplicar Agora\" para gerar e sincronizar as configurações WireGuard e nftables sem derrubar conexões ativas.",
+      "BTN_APPLY_NOW": "Aplicar Agora",
+      "APPLYING": "Aplicando configurações WireGuard e nftables...",
+      "SUCCESS": "Configuração aplicada com sucesso",
+      "ERROR": "Falha ao aplicar configuração"
+    },
+    "FORM": {
+      "ENDPOINT_LABEL": "Endpoint Público (DNS ou IP)",
+      "ENDPOINT_PLACEHOLDER": "ex.: vpn.seudominio.com ou 192.168.63.2",
+      "ENDPOINT_HINT": "Nome DNS ou IP público utilizado pelos clientes no [Peer] Endpoint",
+      "ENDPOINT_REQUIRED": "O endpoint público é obrigatório",
+      "PUBLIC_PORT_LABEL": "Porta Pública UDP (Client)",
+      "PUBLIC_PORT_HINT": "Porta UDP externa usada pelos clientes (padrão: 51820)",
+      "LISTEN_PORT_LABEL": "Porta UDP (ListenPort)",
+      "SERVER_ADDRESS_LABEL": "Endereço Overlay do Servidor",
+      "DNS_LABEL": "DNS (opcional)",
+      "DNS_PLACEHOLDER": "ex.: 1.1.1.1",
+      "KEEPALIVE_LABEL": "PersistentKeepalive (segundos)",
+      "MTU_LABEL": "MTU"
+    },
+    "NOTIFICATIONS": {
+      "SAVE_SUCCESS": "Configurações salvas com sucesso",
+      "EXPORT_SUCCESS": "config.json exportado com sucesso",
+      "IMPORT_SUCCESS": "Base restaurada e seed executado com sucesso",
+      "IMPORT_ERROR": "Falha ao importar config.json",
+      "IMPORT_INVALID_FILE": "Arquivo config.json inválido"
     }
   }
 }

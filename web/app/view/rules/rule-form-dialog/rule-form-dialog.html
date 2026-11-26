@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>
+  <span translate="RULES.MANAGEMENT.FORM.TITLE_NEW"></span>
+</h2>
+
+<mat-dialog-content>
+  <p class="dialog-subtitle" translate="RULES.MANAGEMENT.FORM.SUBTITLE_NEW"></p>
+
+  <form [formGroup]="form" class="rule-form" id="ruleForm" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="outline">
+      <mat-label translate>RULES.MANAGEMENT.FORM.SRC_PEER_LABEL</mat-label>
+      <mat-select formControlName="src_peer_id">
+        @for (peer of data.peers; track peer.id) {
+          <mat-option [value]="peer.id">{{ peer.name }} ({{ peer.local_ip }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label translate>RULES.MANAGEMENT.FORM.DST_PEER_LABEL</mat-label>
+      <mat-select formControlName="dst_peer_id">
+        @for (peer of data.peers; track peer.id) {
+          <mat-option [value]="peer.id">{{ peer.name }} ({{ peer.local_ip }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="proto-port-row">
+      <mat-form-field appearance="outline">
+        <mat-label translate>RULES.MANAGEMENT.FORM.PROTO_LABEL</mat-label>
+        <mat-select formControlName="proto">
+          <mat-option value="tcp">TCP</mat-option>
+          <mat-option value="udp">UDP</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label translate>RULES.MANAGEMENT.FORM.PORT_LABEL</mat-label>
+        <input matInput type="number" min="1" max="65535" formControlName="port" />
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSubmitting()">
+    <span translate>ACTIONS.CANCEL</span>
+  </button>
+  <button mat-flat-button color="primary" type="submit" form="ruleForm" [disabled]="isSubmitting()">
+    @if (isSubmitting()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    }
+    <span translate="RULES.MANAGEMENT.FORM.SUBMIT_CREATE"></span>
+  </button>
+</mat-dialog-actions>

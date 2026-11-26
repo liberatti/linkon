@@ -13,6 +13,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
 import { Space } from '../../models/space';
+import { AuthService } from '../../services/auth.service';
 import { SpaceService } from '../../services/space.service';
 import { NotificationService } from '../../services/notification.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
@@ -40,6 +41,7 @@ import { SpaceFormDialogComponent } from './space-form-dialog/space-form-dialog'
   styleUrls: ['./spaces.css']
 })
 export class SpacesComponent implements OnInit {
+  private authService = inject(AuthService);
   private spaceService = inject(SpaceService);
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
@@ -49,6 +51,9 @@ export class SpacesComponent implements OnInit {
   readonly isLoading = signal<boolean>(true);
   readonly searchQuery = signal<string>('');
   readonly selectedSpace = this.spaceService.selectedSpace;
+  readonly canCreateSpace = computed(() =>
+    this.authService.hasAnyAuthority(['superuser'])
+  );
 
   readonly displayedColumns: string[] = [
     'name',

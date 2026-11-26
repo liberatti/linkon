@@ -23,7 +23,7 @@
              [ngModel]="searchTerm()"
              (ngModelChange)="searchTerm.set($event)" />
       @if (searchTerm()) {
-        <button mat-icon-button class="clear-search-btn" (click)="searchTerm.set('')">
+        <button mat-icon-button class="clear-btn" (click)="searchTerm.set('')" [matTooltip]="'ACTIONS.CLOSE' | translate">
           <mat-icon>clear</mat-icon>
         </button>
       }

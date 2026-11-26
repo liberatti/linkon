@@ -74,14 +74,6 @@
   padding-top: 4px;
 }
 
-.form-field.full-width {
-  width: 100%;
-}
-
-.field-icon {
-  color: var(--text-muted);
-  margin-right: 8px;
-}
 
 .dialog-actions {
   padding: 12px 4px 4px 4px !important;

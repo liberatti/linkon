@@ -26,7 +26,7 @@ Whether you need to expose local development servers, private home-lab resources
 
 - 🔒 **WireGuard® Tunnels & Public Ingress**: Provision secure peer-to-peer tunnels and publish private endpoints to custom, public HTTPS domains.
 - 📜 **Automated SSL/TLS (ACME / Let's Encrypt)**: Automatic zero-touch certificate issuance, verification, and renewals.
-- ⚡ **Lightweight & High-Performance Core**: Python/Flask REST backend backed by high-speed embedded **DuckDB** persistence.
+- ⚡ **Lightweight & High-Performance Core**: Python/Flask REST backend backed by embedded **DuckDB** persistence.
 - 🎨 **Modern Futuristic UI**: Angular Material (M3) dark-themed dashboard for real-time monitoring and tunnel orchestration.
 - 🧭 **DNS & Traffic Orchestration**: Dynamic DNS record creation and routing for published endpoints.
 - 📊 **Audit & Observability**: Integrated log rotation, connection metrics, and compatibility with OpenSearch / ElasticSearch.
@@ -108,151 +108,24 @@ api/
 
 ---
 
-## 🔐 Keycloak OIDC Client Setup
+## 🔐 JWT Authentication & RBAC
 
-Para autenticar no Linkon via Keycloak, crie um client OIDC no realm (por exemplo, `master` ou realm dedicado) com as seguintes configurações:
+Linkon uses built-in **JWT** authentication (`JWTManager` + `bcrypt` password hashing) and role-based access control (`authorities`: `superuser`, `admin`, `viewer`).
 
-### Configurações Gerais do Client
+Configure the JWT parameters via environment variables (or `docker-compose.yml`):
 
-- **Client ID:** `linkon-api`
-- **Client authentication:** `On` (Client type: Confidential / `client-secret`)
-- **Valid redirect URIs:** `http://localhost:4200/*` (ou `*`)
-- **Valid post logout redirect URIs:** `http://localhost:4200/*` (ou `*`)
-- **Web origins:** `http://localhost:4200` (ou `*`)
-- **Base URL:** `http://localhost:4200`
-- **Authentication flow:** Standard Flow (Authorization Code) habilitado
+- `JWT_SECRET_KEY`: Secret key used to sign and verify JWT tokens (change in production).
+- `JWT_ALGORITHM`: Signing algorithm (default: `HS256`).
+- `JWT_AUD`: Expected JWT audience claim (default: `linkon`).
+- `JWT_EXPIRE`: Access token lifetime in seconds (default: `3600`).
 
-### Client Scopes & Mappers
+Endpoints exposed under `/api/auth`:
 
-1. **Default Client Scopes:**
-   - Deixe apenas: `acr`, `profile`, `basic`, `email` *(remova o escopo `roles` para não incluir `realm_access` indesejado no token)*.
-2. **Optional Client Scopes:**
-   - Adicione: `offline_access` *(necessário para emissão de Refresh Tokens)*.
-3. **Protocol Mappers (Mappers Dedicados em `Clients -> linkon-api -> Client scopes -> linkon-api-dedicated`):**
-   - **`groups`**: Mapper do tipo **Group Membership** (`oidc-group-membership-mapper`), mapeando para a claim `groups` (Full path: `OFF`).
-   - **`client roles`**: Mapper do tipo **User Client Role** (`oidc-usermodel-client-role-mapper`), mapeando para a claim `resource_access.${client_id}.roles`.
-   - **`locale`**: Mapper do tipo **User Attribute** (`oidc-usermodel-attribute-mapper`), mapeando o atributo `locale`.
-
-<details>
-<summary><strong>📄 JSON de Importação do Client (Clique para expandir)</strong></summary>
-
-Você pode importar este client diretamente no Keycloak em **Clients -> Import client**:
-
-```json
-{
-  "clientId": "linkon-api",
-  "name": "LinkON-api",
-  "description": "",
-  "rootUrl": "",
-  "adminUrl": "",
-  "baseUrl": "http://localhost:4200",
-  "surrogateAuthRequired": false,
-  "enabled": true,
-  "alwaysDisplayInConsole": false,
-  "clientAuthenticatorType": "client-secret",
-  "secret": "wTvNcOcDP7w1iZiaXT4LYXDyFRsU5bdv",
-  "redirectUris": [
-    "*"
-  ],
-  "webOrigins": [
-    "*"
-  ],
-  "notBefore": 0,
-  "bearerOnly": false,
-  "consentRequired": false,
-  "standardFlowEnabled": true,
-  "implicitFlowEnabled": false,
-  "directAccessGrantsEnabled": true,
-  "serviceAccountsEnabled": false,
-  "publicClient": false,
-  "frontchannelLogout": true,
-  "protocol": "openid-connect",
-  "attributes": {
-    "logout.confirmation.enabled": "false",
-    "client.secret.creation.time": "1791490138",
-    "oauth2.jwt.authorization.grant.enabled": "false",
-    "standard.token.exchange.enabled": "false",
-    "frontchannel.logout.session.required": "true",
-    "post.logout.redirect.uris": "*",
-    "oauth2.device.authorization.grant.enabled": "false",
-    "backchannel.logout.revoke.offline.tokens": "false",
-    "realm_client": "false",
-    "oidc.ciba.grant.enabled": "false",
-    "backchannel.logout.session.required": "true",
-    "display.on.consent.screen": "false",
-    "dpop.bound.access.tokens": "false",
-    "login_theme": "",
-    "consent.screen.text": "",
-    "frontchannel.logout.url": ""
-  },
-  "authenticationFlowBindingOverrides": {},
-  "fullScopeAllowed": true,
-  "nodeReRegistrationTimeout": -1,
-  "protocolMappers": [
-    {
-      "name": "groups",
-      "protocol": "openid-connect",
-      "protocolMapper": "oidc-group-membership-mapper",
-      "consentRequired": false,
-      "config": {
-        "full.path": "false",
-        "introspection.token.claim": "true",
-        "userinfo.token.claim": "true",
-        "multivalued": "true",
-        "id.token.claim": "true",
-        "lightweight.claim": "false",
-        "access.token.claim": "true",
-        "claim.name": "groups"
-      }
-    },
-    {
-      "name": "client roles",
-      "protocol": "openid-connect",
-      "protocolMapper": "oidc-usermodel-client-role-mapper",
-      "consentRequired": false,
-      "config": {
-        "user.attribute": "foo",
-        "introspection.token.claim": "true",
-        "access.token.claim": "true",
-        "claim.name": "resource_access.${client_id}.roles",
-        "jsonType.label": "String",
-        "multivalued": "true"
-      }
-    },
-    {
-      "name": "locale",
-      "protocol": "openid-connect",
-      "protocolMapper": "oidc-usermodel-attribute-mapper",
-      "consentRequired": false,
-      "config": {
-        "introspection.token.claim": "true",
-        "userinfo.token.claim": "true",
-        "user.attribute": "locale",
-        "id.token.claim": "true",
-        "access.token.claim": "true",
-        "claim.name": "locale",
-        "jsonType.label": "String"
-      }
-    }
-  ],
-  "defaultClientScopes": [
-    "acr",
-    "profile",
-    "basic",
-    "email"
-  ],
-  "optionalClientScopes": [
-    "offline_access"
-  ],
-  "access": {
-    "view": true,
-    "configure": true,
-    "manage": true
-  },
-  "authorizationServicesEnabled": false
-}
-```
-</details>
+- `POST /api/auth/register` — Register a new user and provision a default space.
+- `POST /api/auth/login` — Authenticate with username/email and password.
+- `POST /api/auth/refresh` — Renew access/refresh tokens.
+- `GET /api/auth/me` — Retrieve the authenticated user profile.
+- `POST /api/auth/logout` — Acknowledge client logout.
 
 ---
 
@@ -260,7 +133,6 @@ Você pode importar este client diretamente no Keycloak em **Clients -> Import c
 
 ### Backend (API)
 ```bash
-cd api
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -279,7 +151,7 @@ npm start
 ## 🗺️ Roadmap
 
 - [ ] Multi-region mesh routing
-- [ ] OIDC / OAuth2 Single Sign-On (SSO) & RBAC
+- [x] JWT Authentication & RBAC
 - [ ] Native macOS, Windows & Linux CLI agents
 - [ ] Prometheus & OpenTelemetry metric exporters
 - [ ] Custom domain CNAME mapping with automatic HTTP challenges

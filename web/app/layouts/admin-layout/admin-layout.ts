@@ -13,12 +13,13 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 import { Subscription } from 'rxjs';
-import { User } from '../../models/oauth';
+import { User } from '../../models/auth';
 import { Space } from '../../models/space';
 import { MenuItem } from '../../models/menu';
-import { OAuthService } from '../../services/oauth.service';
+import { AuthService } from '../../services/auth.service';
 import { SpaceService } from '../../services/space.service';
 import { SpaceDialogComponent } from '../../components/space-dialog/space-dialog.component';
+import { ConfigApplyDialogComponent } from '../../view/config/config-apply-dialog/config-apply-dialog';
 
 @Component({
   selector: 'app-admin-layout',
@@ -42,7 +43,7 @@ import { SpaceDialogComponent } from '../../components/space-dialog/space-dialog
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
-  private oauthService = inject(OAuthService);
+  private authService = inject(AuthService);
   private spaceService = inject(SpaceService);
   private dialog = inject(MatDialog);
   private breakpointObserver = inject(BreakpointObserver);
@@ -70,13 +71,13 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       this.isCollapsed.set(savedCollapsed === 'true');
     }
 
-    // Load current user for profile display (cached fallback + fresh fetch from /userinfo)
-    const cached = this.oauthService.currentUser;
+    // Load current user for profile display (cached fallback + fresh fetch from /auth/me)
+    const cached = this.authService.currentUser;
     if (cached) {
       this.currentUser.set(cached);
     }
-    if (this.oauthService.isAuthenticated()) {
-      this.oauthService.userInfo().subscribe({
+    if (this.authService.isAuthenticated()) {
+      this.authService.me().subscribe({
         next: (user) => {
           if (user) {
             this.currentUser.set(user);
@@ -129,7 +130,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   getUserInitial(): string {
     const user = this.currentUser();
-    const initialSource = user?.given_name || user?.firstName || user?.name || user?.preferred_username || user?.username || '';
+    const initialSource = user?.first_name || user?.username || user?.email || '';
     return initialSource ? initialSource.trim().charAt(0).toUpperCase() : '';
   }
 
@@ -138,11 +139,11 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     if (!user) {
       return '';
     }
-    const fullName = [user.given_name || user.firstName, user.family_name || user.lastName]
+    const fullName = [user.first_name, user.last_name]
       .filter(Boolean)
       .join(' ')
       .trim();
-    return fullName || user.name || user.preferred_username || user.username || user.email || '';
+    return fullName || user.username || user.email || '';
   }
 
   openSpaceDialog(): void {
@@ -166,7 +167,22 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     return (space?.name || 'S').trim().charAt(0).toUpperCase();
   }
 
+  canApplyConfig(): boolean {
+    return this.authService.hasAnyAuthority(['superuser']);
+  }
+
+  openApplyDialog(): void {
+    if (!this.canApplyConfig()) {
+      return;
+    }
+    this.dialog.open(ConfigApplyDialogComponent, {
+      width: '560px',
+      maxWidth: '94vw',
+      disableClose: true
+    });
+  }
+
   logout(): void {
-    this.oauthService.logout();
+    this.authService.logout();
   }
 }

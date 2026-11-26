@@ -1,438 +1,330 @@
-import glob
+"""Jinja2 template renderer for Linkon WireGuard and nftables configurations."""
+
+import ipaddress
 import os
 import re
+from typing import Any, Dict, List, Optional
 
 from jinja2 import Environment, FileSystemLoader
-from nxcore.middleware.logging_manager import logger
 
-import config
-from api.repository.seclang_repository import RuleCategoryDao
-from api.model.route_model import RouteType
-from api.services.feed_service import FeedService
+from api.repository.peer_repository import PeerRepository
+from api.repository.rule_repository import RuleRepository
+from api.repository.space_repository import SpaceRepository
+from middleware.logging_manager import logger
+
+TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
+OVERLAY_SUPERNET = ipaddress.IPv4Network("10.100.0.0/16")
 
 
-def _remove_file(file_path: str) -> None:
-    """Removes a file safely if it exists, logging an error on failure."""
-    try:
-        if os.path.exists(file_path):
-            os.remove(file_path)
-    except Exception:
-        logger.error(f"Error removing file {file_path}")
+def _get_jinja_env() -> Environment:
+    """Create Jinja2 Environment pointing to engine/templates."""
+    return Environment(
+        loader=FileSystemLoader(TEMPLATES_DIR),
+        trim_blocks=True,
+        lstrip_blocks=True,
+        keep_trailing_newline=True,
+    )
 
 
 def _render_template_to_file(
-    env: Environment, template_name: str, output_path: str, context: dict
-) -> None:
-    """Renders a Jinja2 template with the given context and writes it to output_path."""
-    template_content = env.get_template(template_name).render(context)
-    # Collapse multiple consecutive blank lines into a single blank line while preserving indentation
-    template_content = re.sub(r"\n[ \t]*\n([ \t]*\n)+", "\n\n", template_content)
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    with open(output_path, "w") as f:
-        f.write(template_content)
+    template_name: str, output_path: str, context: Dict[str, Any]
+) -> str:
+    """Render a Jinja2 template with context, write to output_path, and return content."""
+    env = _get_jinja_env()
+    rendered = env.get_template(template_name).render(context)
+    rendered = re.sub(r"\n[ \t]*\n([ \t]*\n)+", "\n\n", rendered)
+    if rendered and not rendered.endswith("\n"):
+        rendered += "\n"
+    parent = os.path.dirname(output_path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(rendered)
+    logger.info(f"Rendered {template_name} -> {output_path}")
+    return rendered
 
 
-def _generate_trusted_ips(output_dir):
-    with FeedService() as ipxa_feed:
-        try:
-            ipsets = ipxa_feed.get_by_type("bypass")
-            os.makedirs(output_dir, exist_ok=True)
-            for ipset in ipsets:
-                with open(f"{output_dir}/IPSET-{ipset['name']}.data", "w") as f:
-                    f.write(ipset["data"])
-        except Exception as e:
-            logger.error(f"Error generating trusted ips: {e}")
-
-
-def clean(data, output_dir=config.BASE_PATH, test=False):
-    """Removes generated Nginx configurations, certificates, and service files."""
-    conf_dir = (
-        f"{output_dir}/nginx/conf/tests" if test else f"{output_dir}/nginx/enabled/conf"
-    )
-    logger.info(f"[{output_dir}] - Cleanup (test={test})")
-    if test:
-        for pattern in [
-            f"{output_dir}/keystore/test-*",
-            f"{conf_dir}/*",
-        ]:
-            for file_path in glob.glob(pattern):
-                _remove_file(file_path)
-    else:
-        files = [
-            f"{conf_dir}/mime.types",
-            f"{conf_dir}/uwsgi_params",
-            f"{conf_dir}/fastcgi_params",
-            f"{conf_dir}/scgi_params",
-            f"{conf_dir}/upstreams.conf",
-            f"{conf_dir}/fastcgi.conf",
-            f"{conf_dir}/nginx.conf",
-        ]
-        for f in files:
-            _remove_file(f)
-
-        for pattern in [
-            f"{output_dir}/keystore/*",
-            f"{conf_dir}/service-*.conf",
-        ]:
-            for file_path in glob.glob(pattern):
-                if not os.path.basename(file_path).startswith("test-"):
-                    _remove_file(file_path)
-
-
-def _generate_certificates(
-    env: Environment, output_dir: str, prefix: str, certificates: list
-) -> None:
-    """Generates certificate (.crt) and private key (.key) files in the keystore directory."""
-    os.makedirs(f"{output_dir}/keystore/", exist_ok=True)
-    logger.info(f"[{output_dir}] - Generate keystore")
-    for crt in certificates:
-        _render_template_to_file(
-            env,
-            "certificate.j2",
-            f"{output_dir}/keystore/{prefix}{crt['name']}.crt",
-            {
-                "name": crt["name"],
-                "subjects": crt["subjects"],
-                "chain": crt["chain"],
-                "content": crt["certificate"],
-                "not_after": crt["not_after"],
-            },
+def validate_same_space(src_ip: str, dst_ip: str) -> ipaddress.IPv4Network:
+    """Validate that src_ip and dst_ip are distinct IPs in the same /24 Space inside 10.100.0.0/16."""
+    src = ipaddress.IPv4Address(src_ip)
+    dst = ipaddress.IPv4Address(dst_ip)
+    if src not in OVERLAY_SUPERNET or dst not in OVERLAY_SUPERNET:
+        raise ValueError(
+            f"IPs must belong to {OVERLAY_SUPERNET}: got src={src_ip}, dst={dst_ip}"
         )
+    if src == dst:
+        raise ValueError(f"Source and destination IP cannot be identical: {src_ip}")
 
-        _render_template_to_file(
-            env,
-            "certificate.j2",
-            f"{output_dir}/keystore/{prefix}{crt['name']}.key",
-            {
-                "name": crt["name"],
-                "subjects": crt["subjects"],
-                "content": crt["private_key"],
-                "not_after": crt["not_after"],
-            },
+    src_space = ipaddress.IPv4Network(f"{src}/24", strict=False)
+    dst_space = ipaddress.IPv4Network(f"{dst}/24", strict=False)
+    if src_space != dst_space:
+        raise ValueError(
+            f"Cross-Space communication forbidden: {src_ip} ({src_space}) != {dst_ip} ({dst_space})"
         )
+    return src_space
 
 
-def _generate_sensors(
-    env: Environment, output_dir: str, data: dict, test: bool
-) -> None:
-    """Generates Lua sensor configuration files for LuaJIT."""
-    logger.info(f"[{output_dir}] - Generate sensor")
-    prefix = "test-" if test else ""
+def render_wireguard_server(
+    context: Dict[str, Any], output_path: str = "/etc/wireguard/wg0.conf"
+) -> str:
+    """Render the Hub-and-Spoke WireGuard server configuration (wg0.conf)."""
+    return _render_template_to_file("wireguard_server.j2", output_path, context)
 
-    conf = data.get("config") or {}
-    ipxa = conf.get("ipxa") if isinstance(conf, dict) else {}
-    ipxa = ipxa or {}
 
-    for sensor in data["sensors"]:
-        sensor_name = sensor.get("render_name") or sensor.get("name")
-        if isinstance(ipxa, dict) and ipxa.get("url"):
-            sensor.update(
+def render_wireguard_client(
+    context: Dict[str, Any], output_path: str
+) -> str:
+    """Render a Spoke (client) WireGuard configuration file."""
+    return _render_template_to_file("wireguard_client.j2", output_path, context)
+
+
+def render_nftables(
+    context: Optional[Dict[str, Any]] = None, output_path: str = "/etc/nftables.conf"
+) -> str:
+    """Render the base nftables.conf policy for WireGuard isolation."""
+    return _render_template_to_file("nftables.j2", output_path, context or {})
+
+
+def render_nftables_ports(
+    rules: List[Dict[str, Any]],
+    output_path: str = "/etc/nftables.d/linkon_ports.nft",
+) -> str:
+    """Validate intra-Space rules and render the modular nftables port allowlist."""
+    tcp_rules: List[Dict[str, Any]] = []
+    udp_rules: List[Dict[str, Any]] = []
+    grouped: Dict[Any, Dict[str, Any]] = {}
+
+    for rule in rules:
+        src_ip = str(rule["src_ip"]).strip()
+        dst_ip = str(rule["dst_ip"]).strip()
+        proto = str(rule.get("proto", "tcp")).strip().lower()
+        port = int(rule["port"])
+
+        if not (1 <= port <= 65535):
+            raise ValueError(f"Invalid port number: {port}")
+        space_net = validate_same_space(src_ip, dst_ip)
+
+        expected_cidr = rule.get("space_cidr")
+        if expected_cidr:
+            expected_net = ipaddress.IPv4Network(str(expected_cidr), strict=False)
+            if space_net != expected_net:
+                raise ValueError(
+                    f"Rule IPs ({src_ip}, {dst_ip}) do not belong to Space CIDR {expected_net}"
+                )
+
+        entry = {"src_ip": src_ip, "dst_ip": dst_ip, "port": port}
+        space_id = rule.get("space_id")
+        if space_id is not None:
+            grp = grouped.setdefault(
+                space_id,
                 {
-                    "ipxa_enabled": True,
-                    "ipxa_url": ipxa.get("url"),
-                    "ipxa_key": ipxa.get("key"),
-                    "blq_geo": ",".join(sensor["security"]["geo_codes"]),
-                    "blq_rbl": ",".join(sensor["security"]["reputation"]),
-                    "trusted": ",".join(sensor["security"]["trusted"]),
-                }
+                    "space_id": space_id,
+                    "space_name": rule.get("space_name") or f"space_{space_id}",
+                    "space_cidr": str(expected_cidr or space_net),
+                    "tcp_rules": [],
+                    "udp_rules": [],
+                },
             )
-            # TODO create test step for lua sensor
-            _render_template_to_file(
-                env,
-                "lua/sensor.lua",
-                f"{config.LUA_LIBS_PATH}/nxguard/sensors/{sensor_name}.lua",
-                sensor,
-            )
-        else:
-            sensor["ipxa_enabled"] = False
-
-        exclusions = sensor.get("exclusion") or sensor.get("exclusions") or []
-        if isinstance(exclusions, str):
-            exclusions = [x.strip() for x in exclusions.split(",") if x.strip()]
-        chunk_size = 10
-        exclusion_lists = [
-            ",".join(
-                f"ctl:ruleRemoveById={str(x).strip()}"
-                for x in exclusions[i:i + chunk_size]
-            )
-            for i in range(0, len(exclusions), chunk_size)
-        ]
-
-        trusted_ipsets = []
-        for t in sensor["security"]["trusted"]:
-            if os.path.exists(f"{output_dir}/modsec/coreruleset/IPSET-{t}.data"):
-                trusted_ipsets.append(t)
+            if proto == "tcp":
+                grp["tcp_rules"].append(entry)
+            elif proto == "udp":
+                grp["udp_rules"].append(entry)
             else:
-                logger.warning(
-                    f"Trusted ipset {t} not found for sensor {sensor['name']}"
+                raise ValueError(
+                    f"Unsupported protocol '{proto}' (expected 'tcp' or 'udp')"
+                )
+        else:
+            if proto == "tcp":
+                tcp_rules.append(entry)
+            elif proto == "udp":
+                udp_rules.append(entry)
+            else:
+                raise ValueError(
+                    f"Unsupported protocol '{proto}' (expected 'tcp' or 'udp')"
                 )
 
-        sensor.update(
-            {
-                "name": sensor_name,
-                "inbound_anomaly_score_threshold": sensor["inspection"]["score"][
-                    "inbound"
-                ],
-                "outbound_anomaly_score_threshold": sensor["inspection"]["score"][
-                    "outbound"
-                ],
-                "paranoia_level": sensor["inspection"]["level"],
-                "exclusion_lists": exclusion_lists,
-                "trusted_ipsets": trusted_ipsets,
-            }
+    return _render_template_to_file(
+        "nftables_ports.j2",
+        output_path,
+        {
+            "space_groups": list(grouped.values()) if grouped else None,
+            "tcp_rules": tcp_rules,
+            "udp_rules": udp_rules,
+            "ports_conf_path": output_path,
+        },
+    )
+
+
+def _write_secret_file(path: str, content: str, mode: int = 0o600) -> None:
+    """Write a key/certificate file to disk and restrict permissions."""
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+    os.chmod(path, mode)
+
+
+def _space_gateway_address(subnet: Optional[str]) -> Optional[str]:
+    """Return the first usable host IP with prefix (e.g. 10.100.1.1/24) for a Space subnet."""
+    if not subnet:
+        return None
+    try:
+        net = ipaddress.IPv4Network(subnet, strict=False)
+        if net.num_addresses < 4:
+            return None
+        return f"{net.network_address + 1}/{net.prefixlen}"
+    except ValueError:
+        return None
+
+
+def render_from_db(
+    wg_dir: str = "/etc/wireguard",
+    nftables_conf_path: str = "/etc/nftables.conf",
+    ports_conf_path: str = "/etc/nftables.d/linkon_ports.nft",
+    server_private_key: str = "",
+    server_public_key: str = "",
+    endpoint: str = "localhost:51820",
+    listen_port: int = 51820,
+    server_address: str = "10.100.0.1/16",
+) -> Dict[str, Any]:
+    """
+    Read Spaces, Peers (with WireGuard + SSL keys), and Rules from DuckDB
+    and persist all WireGuard configs, SSL key/cert files, and nftables policies to disk.
+    """
+    with SpaceRepository() as space_repo:
+        spaces_raw = space_repo.get_all().get("data", [])
+    with PeerRepository() as peer_repo:
+        peers_raw = peer_repo.get_all().get("data", [])
+    with RuleRepository() as rule_repo:
+        rules_raw = rule_repo.get_all().get("data", [])
+
+    spaces_by_id = {s["id"]: s for s in spaces_raw if s.get("id") is not None}
+    peers_by_id = {p["id"]: p for p in peers_raw if p.get("id") is not None}
+
+    pki_dir = os.path.join(wg_dir, "pki")
+    clients_dir = os.path.join(wg_dir, "clients")
+    server_peers: List[Dict[str, Any]] = []
+    client_files: List[str] = []
+
+    for peer in peers_raw:
+        if peer.get("is_active") is False:
+            continue
+        space = spaces_by_id.get(peer.get("space_id"), {})
+        space_name = space.get("name") or "default"
+        space_cidr = space.get("subnet") or str(
+            ipaddress.IPv4Network(f"{peer['local_ip']}/24", strict=False)
         )
-        os.makedirs(f"{config.LUA_LIBS_PATH}/nxguard/sensors", exist_ok=True)
 
-        with RuleCategoryDao() as dao:
-            ordered_cats = dao.get_all(order_by="seq")
-            categories = []
-
-            sensor_cats = {
-                cat if isinstance(cat, str) else (cat.get("name") or cat.get("_id"))
-                for cat in sensor.get("categories", [])
-            }
-            for c in ordered_cats["data"]:
-                if bool(c.get("system")) or c.get("name") in sensor_cats:
-                    if c.get("file"):
-                        file_path = f"{output_dir}/modsec/coreruleset/{c['file']}"
-                        if os.path.exists(file_path):
-                            with open(file_path, "r", encoding="utf-8") as r_data:
-                                c.update({"rules": r_data.read()})
-                    categories.append(c)
-
-            sensor.update({"categories": categories})
-            _render_template_to_file(
-                env,
-                "modsec/modsec_sensor.j2",
-                f"{output_dir}/modsec/coreruleset/{prefix}SENSOR-{sensor_name}.policy",
-                sensor,
+        # Persist SSL cert/key/ca from DuckDB to disk if present
+        if peer.get("ssl_cert"):
+            _write_secret_file(
+                os.path.join(pki_dir, f"{peer['id']}.crt"), peer["ssl_cert"], mode=0o644
+            )
+        if peer.get("ssl_key"):
+            _write_secret_file(
+                os.path.join(pki_dir, f"{peer['id']}.key"), peer["ssl_key"], mode=0o600
+            )
+        if peer.get("ssl_ca"):
+            _write_secret_file(
+                os.path.join(pki_dir, "ca.crt"), peer["ssl_ca"], mode=0o644
             )
 
-
-def _normalize_name_for_render(item: dict) -> str:
-    """Normalizes item name to lowercase with _id suffix if present."""
-    name = str(item.get("name") or "").strip().lower()
-    _id = item.get("_id")
-    if _id is not None and str(_id).strip():
-        _id_str = str(_id).strip()
-        if not name.endswith(f"_{_id_str}"):
-            name = f"{name}_{_id_str}"
-    return name
-
-
-def _normalize_entities(data: dict) -> None:
-    """Normalizes names in services, upstreams, and sensors to lowercase with _id suffix for rendering."""
-    for key in ["services", "upstreams", "sensors"]:
-        if key in data and isinstance(data[key], list):
-            for item in data[key]:
-                if isinstance(item, dict):
-                    item["render_name"] = _normalize_name_for_render(item)
-
-
-def __resolve_sensor_by_name(sensor_name, data):
-    if not sensor_name:
-        return None
-    sensors = data.get("sensors", [])
-    for s in sensors:
-        if isinstance(sensor_name, dict):
-            ref_id = sensor_name.get("_id") or sensor_name.get("id")
-            if ref_id is not None and str(s.get("_id")) == str(ref_id):
-                return s
-            name = sensor_name.get("name")
-        else:
-            name = sensor_name
-            if name is not None and str(s.get("_id")) == str(name):
-                return s
-
-        if name:
-            name_str = str(name).strip()
-            if (
-                s.get("name") == name_str
-                or s.get("render_name") == name_str
-                or str(s.get("name", "")).lower() == name_str.lower()
-                or s.get("render_name")
-                == _normalize_name_for_render({"name": name_str, "_id": s.get("_id")})
-            ):
-                return s
-    logger.warning(
-        f"__resolve_sensor_by_name: {sensor_name} not found in {data.get('sensors', [])}"
-    )
-    return None
-
-
-def __resolve_upstream_by_name(upstream_name, data):
-    if not upstream_name:
-        return None
-    upstreams = data.get("upstreams", [])
-    for u in upstreams:
-        if isinstance(upstream_name, dict):
-            ref_id = upstream_name.get("_id") or upstream_name.get("id")
-            if ref_id is not None and str(u.get("_id")) == str(ref_id):
-                return u
-            name = upstream_name.get("name")
-        else:
-            name = upstream_name
-            if name is not None and str(u.get("_id")) == str(name):
-                return u
-
-        if name:
-            name_str = str(name).strip()
-            if (
-                u.get("name") == name_str
-                or u.get("render_name") == name_str
-                or str(u.get("name", "")).lower() == name_str.lower()
-                or u.get("render_name")
-                == _normalize_name_for_render({"name": name_str, "_id": u.get("_id")})
-            ):
-                return u
-    logger.warning(
-        f"__resolve_upstream_by_name: {upstream_name} not found in {data.get('upstreams', [])}"
-    )
-    return None
-
-
-def _generate_services(
-    env: Environment, output_dir: str, conf_dir: str, test: bool, data: dict
-) -> None:
-    """Generates Nginx configuration files for each defined service."""
-    logger.info(f"[{output_dir}] - Generate Services")
-    prefix = "test-" if test else ""
-    for service in data["services"]:
-        if not service.get("active"):
-            continue
-        svc_name = service.get("render_name") or service.get("name")
-        service.update(
+        server_peers.append(
             {
-                "BASE_PATH": config.BASE_PATH,
-                "IS_TEST": test,
-                "config": data["config"],
+                "name": peer["name"],
+                "space_name": space_name,
+                "space_cidr": space_cidr,
+                "public_key": peer["public_key"],
+                "preshared_key": peer.get("preshared_key"),
+                "ip": peer["local_ip"],
             }
         )
-        os.makedirs(f"{output_dir}/cache/{svc_name}", exist_ok=True)
-        service_path = f"{conf_dir}/service-{svc_name}.conf"
-        logger.info(f"[{output_dir}] - Generate {service_path}")
-        for b in service.get("bindings", []):
-            if b["protocol"] == "HTTPS":
-                service.update({"ssl_enable": True})
 
-        for r in service.get("routes", []):
-            if r["type"] == RouteType.UPSTREAM:
-                r["upstream"] = __resolve_upstream_by_name(r.get("upstream"), data)
-            if r["type"] == RouteType.STATIC:
-                r.update({"upstream": None})
-            if r["type"] == RouteType.REDIRECT:
-                r.update({"upstream": None})
+        if peer.get("private_key") and server_public_key:
+            client_path = os.path.join(clients_dir, f"{peer['name']}.conf")
+            render_wireguard_client(
+                {
+                    "space_name": space_name,
+                    "space_cidr": space_cidr,
+                    "client_ip": peer["local_ip"],
+                    "client_private_key": peer["private_key"],
+                    "server_public_key": server_public_key,
+                    "server_ip": server_address.split("/")[0],
+                    "preshared_key": peer.get("preshared_key"),
+                    "endpoint": endpoint,
+                },
+                output_path=client_path,
+            )
+            os.chmod(client_path, 0o600)
+            client_files.append(client_path)
 
-            if "sensor" in r and r.get("sensor"):
-                sensor = __resolve_sensor_by_name(r["sensor"], data)
-                sensor_name = (
-                    (sensor.get("render_name") or sensor.get("name"))
-                    if sensor
-                    else (
-                        r["sensor"].get("name")
-                        if isinstance(r["sensor"], dict)
-                        else r["sensor"]
-                    )
-                )
-                service.update(
-                    {
-                        "service_policy_file": f"{output_dir}/modsec/conf/{prefix}SERVICE-{svc_name}.policy",
-                    }
-                )
-                r.update(
-                    {
-                        "sensor": sensor,
-                        "route_policy_file": f"{output_dir}/modsec/conf/{prefix}ROUTE-{svc_name}.{r['name']}.policy",
-                        "sensor_policy_file": f"{output_dir}/modsec/coreruleset/{prefix}SENSOR-{sensor_name}.policy",
-                    }
-                )
-                _render_template_to_file(
-                    env,
-                    "modsec/modsec_route.j2",
-                    r["route_policy_file"],
-                    r,
-                )
-                _render_template_to_file(
-                    env,
-                    "modsec/modsec_service.j2",
-                    service["service_policy_file"],
-                    service,
-                )
-        _render_template_to_file(env, "nginx/service.conf.j2", service_path, service)
+    server_addresses: List[str] = [server_address]
+    seen_server_ips = {server_address.split("/")[0]}
+    for s in spaces_raw:
+        gw_addr = _space_gateway_address(
+            s.get("subnet") or f"10.100.{s['id']}.0/24"
+        )
+        if gw_addr:
+            gw_ip = gw_addr.split("/")[0]
+            if gw_ip not in seen_server_ips:
+                seen_server_ips.add(gw_ip)
+                server_addresses.append(gw_addr)
 
-
-def generate(data, output_dir=config.BASE_PATH, test=False):
-    """Generates all Nginx configuration, sensor, and certificate files from Jinja2 templates."""
-    t_dir = ["client_body", "fastcgi", "proxy", "scgi", "uwsgi"]
-    for t in t_dir:
-        os.makedirs(f"{output_dir}/temp/{t}", exist_ok=True)
-
-    _normalize_entities(data)
-    data.update({"IS_TEST": test, "config.BASE_PATH": config.BASE_PATH})
-    # Safe: Jinja2 is used exclusively to generate Nginx/ModSecurity server configuration files, not HTML.
-    # nosemgrep: python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2
-    env = Environment(loader=FileSystemLoader("engine/templates"))
-
-    conf_dir = (
-        f"{output_dir}/nginx/conf/tests" if test else f"{output_dir}/nginx/conf/enabled"
+    wg0_path = os.path.join(wg_dir, "wg0.conf")
+    render_wireguard_server(
+        {
+            "server_address": server_address,
+            "server_addresses": server_addresses,
+            "listen_port": listen_port,
+            "private_key": server_private_key,
+            "nftables_conf_path": nftables_conf_path,
+            "peers": server_peers,
+        },
+        output_path=wg0_path,
     )
-    os.makedirs(conf_dir, exist_ok=True)
+    os.chmod(wg0_path, 0o600)
 
-    _render_template_to_file(
-        env,
-        "nginx/mime.types.j2",
-        f"{conf_dir}/mime.types",
-        data,
-    )
-    _render_template_to_file(
-        env,
-        "nginx/uwsgi_params.j2",
-        f"{conf_dir}/uwsgi_params",
-        data,
-    )
-    _render_template_to_file(
-        env,
-        "nginx/fastcgi_params.j2",
-        f"{conf_dir}/fastcgi_params",
-        data,
-    )
-    _render_template_to_file(
-        env,
-        "nginx/scgi_params.j2",
-        f"{conf_dir}/scgi_params",
-        data,
+    nft_spaces = [
+        {
+            "id": s["id"],
+            "name": s["name"],
+            "cidr": s.get("subnet") or f"10.100.{s['id']}.0/24",
+            "owner_id": s.get("owner_id"),
+        }
+        for s in spaces_raw
+    ]
+    render_nftables(
+        {"spaces": nft_spaces, "ports_conf_path": ports_conf_path},
+        output_path=nftables_conf_path,
     )
 
-    if "upstreams" in data:
-        logger.info(f"[{output_dir}] - Generate {conf_dir}/upstreams.conf")
-        _render_template_to_file(
-            env,
-            "nginx/upstreams.conf.j2",
-            f"{conf_dir}/upstreams.conf",
-            data,
+    nft_rules: List[Dict[str, Any]] = []
+    for r in rules_raw:
+        src_peer = peers_by_id.get(r.get("src_peer_id"))
+        dst_peer = peers_by_id.get(r.get("dst_peer_id"))
+        space = spaces_by_id.get(r.get("space_id"))
+        if not src_peer or not dst_peer or not space:
+            continue
+        nft_rules.append(
+            {
+                "space_id": space["id"],
+                "space_name": space["name"],
+                "space_cidr": space.get("subnet")
+                or str(ipaddress.IPv4Network(f"{src_peer['local_ip']}/24", strict=False)),
+                "src_ip": src_peer["local_ip"],
+                "dst_ip": dst_peer["local_ip"],
+                "proto": r.get("proto", "tcp"),
+                "port": int(r["port"]),
+            }
         )
 
-    if "certificates" in data:
-        prefix = "test-" if test else ""
-        _generate_certificates(env, output_dir, prefix, data["certificates"])
+    render_nftables_ports(nft_rules, output_path=ports_conf_path)
 
-    if "sensors" in data:
-        conf = data.get("config") or {}
-        ipxa = conf.get("ipxa") if isinstance(conf, dict) else {}
-        if isinstance(ipxa, dict) and ipxa.get("url"):
-            _generate_trusted_ips(f"{config.BASE_PATH}/modsec/coreruleset")
-        _generate_sensors(env, output_dir, data, test)
-
-    if "services" in data:
-        _generate_services(env, output_dir, conf_dir, test, data)
-
-    logger.info(f"[{output_dir}] - Generate {conf_dir}/fastcgi.conf")
-    _render_template_to_file(
-        env,
-        "nginx/fastcgi.conf.j2",
-        f"{conf_dir}/fastcgi.conf",
-        data,
-    )
-
-    logger.info(f"[{output_dir}] - Generate {conf_dir}/nginx.conf")
-    _render_template_to_file(env, "nginx/nginx.conf.j2", f"{conf_dir}/nginx.conf", data)
+    return {
+        "wg0": wg0_path,
+        "clients": client_files,
+        "nftables": nftables_conf_path,
+        "nftables_ports": ports_conf_path,
+        "server_addresses": server_addresses,
+    }
