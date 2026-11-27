@@ -101,6 +101,12 @@
   text-align: right;
 }
 
+.col-actions {
+  width: 56px;
+  text-align: right;
+  padding-right: 8px !important;
+}
+
 .check-icon {
   font-size: 18px;
   width: 18px;

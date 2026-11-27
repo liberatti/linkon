@@ -8,9 +8,12 @@ import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
 import { Space } from 'app/models/space';
 import { SpaceService } from 'app/services/space.service';
+import { AuthService } from 'app/services/auth.service';
+import { NotificationService } from 'app/services/notification.service';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { SpaceFormDialogComponent } from '../space-form-dialog/space-form-dialog';
 
 export interface SpaceDialogData {
@@ -41,7 +44,8 @@ export class SpaceDialogComponent implements OnInit {
   readonly isLoading = signal<boolean>(true);
   readonly searchTerm = signal<string>('');
   readonly selectedSpace = signal<Space | null>(null);
-  readonly displayedColumns: string[] = ['selected', 'name', 'subnet', 'id'];
+  readonly displayedColumns: string[] = ['selected', 'name', 'subnet', 'id', 'actions'];
+  readonly canDelete: boolean;
 
   readonly filteredSpaces = computed(() => {
     const term = this.searchTerm().toLowerCase().trim();
@@ -61,8 +65,12 @@ export class SpaceDialogComponent implements OnInit {
     public dialogRef: MatDialogRef<SpaceDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: SpaceDialogData,
     private spaceService: SpaceService,
+    private authService: AuthService,
+    private notificationService: NotificationService,
+    private translate: TranslateService,
     private dialog: MatDialog
   ) {
+    this.canDelete = this.authService.hasAnyAuthority(['admin', 'superuser']);
     if (data?.selectedSpace) {
       this.selectedSpace.set(data.selectedSpace);
     }
@@ -102,6 +110,46 @@ export class SpaceDialogComponent implements OnInit {
         this.spaceService.setSelectedSpace(created);
         this.loadSpaces();
       }
+    });
+  }
+
+  deleteSpace(event: Event, space: Space): void {
+    event.stopPropagation();
+    if (!this.canDelete || space.id === undefined) {
+      return;
+    }
+
+    const spaceId = space.id;
+    const confirmRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        title: this.translate.instant('SPACES.MANAGEMENT.DELETE.CONFIRM_TITLE'),
+        message: this.translate.instant('SPACES.MANAGEMENT.DELETE.CONFIRM_MESSAGE', {
+          name: space.name
+        })
+      }
+    });
+
+    confirmRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
+
+      this.spaceService.removeById(spaceId).subscribe({
+        next: () => {
+          this.notificationService.success(
+            this.translate.instant('SPACES.MANAGEMENT.DELETE.SUCCESS')
+          );
+          if (this.spaceService.selectedSpace()?.id === spaceId) {
+            this.selectedSpace.set(null);
+            this.spaceService.clearSelectedSpace();
+          }
+          this.loadSpaces();
+        },
+        error: () => {
+          this.notificationService.error(
+            this.translate.instant('SPACES.MANAGEMENT.DELETE.ERROR')
+          );
+        }
+      });
     });
   }
 

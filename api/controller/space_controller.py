@@ -7,6 +7,7 @@ from api.model.rule_model import RuleSchema
 from api.model.space_model import SpaceSchema
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository
+from api.repository.session_repository import SessionRepository
 from api.repository.space_repository import SpaceRepository, SpaceMembershipRepository
 from engine.render import validate_same_space
 from middleware.base_controller import (
@@ -185,18 +186,26 @@ def partial_update(space_id: str) -> Response:
 @routes.route("/<space_id>", methods=["DELETE"])
 @has_any_authority(authorities=["admin", "superuser"])
 def delete(space_id: str) -> Response:
-    """
-    Delete a space by ID.
+    """Delete a space by ID along with its peers, sessions, rules, and memberships."""
+    with (
+        SpaceRepository() as dao,
+        PeerRepository() as peer_repo,
+        SessionRepository() as session_repo,
+        RuleRepository() as rule_repo,
+        SpaceMembershipRepository() as spm_repo,
+    ):
+        existing = dao.get_by_id(space_id)
+        if not existing:
+            return response_error_404()
 
-    Args:
-        space_id: The unique identifier of the space to delete
+        sid = existing["id"]
+        for peer in peer_repo.get_all_by_space_id(sid):
+            session_repo.delete_by_peer_id(peer["id"])
+        peer_repo.delete("space_id = ?", (sid,))
+        rule_repo.delete_by_space_id(sid)
+        spm_repo.delete("space_id = ?", (sid,))
 
-    Returns:
-        Response: Success message or 404 error
-    """
-    with SpaceRepository() as dao:
-        result = dao.delete_by_id(space_id)
-        if result:
+        if dao.delete_by_id(sid):
             return response_data_removed(space_id)
         return response_error_404()
 
