@@ -1,4 +1,4 @@
-import { Component, Inject, inject, signal } from '@angular/core';
+import { Component, Inject, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -8,15 +8,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { TranslateDirective, TranslateService } from '@ngx-translate/core';
+import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Peer } from '../../models/peer';
-import { RuleType } from '../../models/rule';
+import { AccessRule, AccessRuleCreateRequest, RuleType } from '../../models/rule';
 import { RuleService } from '../../services/rule.service';
 import { NotificationService } from '../../services/notification.service';
 
 export interface RuleFormData {
   spaceId: number;
   peers: Peer[];
+  rule?: AccessRule;
 }
 
 @Component({
@@ -32,18 +33,20 @@ export interface RuleFormData {
     MatInputModule,
     MatSelectModule,
     MatProgressSpinnerModule,
-    TranslateDirective
+    TranslateDirective,
+    TranslatePipe
   ],
   templateUrl: './rule-form-dialog.html',
   styleUrls: ['./rule-form-dialog.css']
 })
-export class RuleFormDialogComponent {
+export class RuleFormDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private ruleService = inject(RuleService);
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
 
   readonly isSubmitting = signal(false);
+  readonly isEditMode = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     rule_type: ['routing' as RuleType, [Validators.required]],
@@ -79,6 +82,21 @@ export class RuleFormDialogComponent {
     });
   }
 
+  ngOnInit(): void {
+    const rule = this.data?.rule;
+    if (rule) {
+      this.isEditMode.set(true);
+      this.form.patchValue({
+        rule_type: rule.rule_type || 'routing',
+        src_peer_id: rule.src_peer_id || '',
+        dst_peer_id: rule.dst_peer_id,
+        proto: rule.proto || 'tcp',
+        listen_port: rule.listen_port ?? rule.port,
+        port: rule.port
+      });
+    }
+  }
+
   get isServiceRule(): boolean {
     return this.form.controls.rule_type.value === 'service';
   }
@@ -101,27 +119,36 @@ export class RuleFormDialogComponent {
       return;
     }
 
+    const payload: AccessRuleCreateRequest = {
+      rule_type: raw.rule_type,
+      src_peer_id: raw.rule_type === 'routing' ? raw.src_peer_id : null,
+      dst_peer_id: raw.dst_peer_id,
+      proto: raw.proto,
+      listen_port: raw.rule_type === 'service' ? Number(raw.listen_port) : null,
+      port: Number(raw.port)
+    };
+
     this.isSubmitting.set(true);
-    this.ruleService
-      .createRule(this.data.spaceId, {
-        rule_type: raw.rule_type,
-        src_peer_id: raw.rule_type === 'routing' ? raw.src_peer_id : null,
-        dst_peer_id: raw.dst_peer_id,
-        proto: raw.proto,
-        listen_port: raw.rule_type === 'service' ? Number(raw.listen_port) : null,
-        port: Number(raw.port)
-      })
-      .subscribe({
-        next: (created) => {
-          this.isSubmitting.set(false);
-          this.notificationService.success(
-            this.translate.instant('RULES.MANAGEMENT.NOTIFICATIONS.CREATE_SUCCESS')
-          );
-          this.dialogRef.close(created);
-        },
-        error: () => {
-          this.isSubmitting.set(false);
-        }
-      });
+    const request$ =
+      this.isEditMode() && this.data.rule?.id
+        ? this.ruleService.updateRule(this.data.spaceId, this.data.rule.id, payload)
+        : this.ruleService.createRule(this.data.spaceId, payload);
+
+    request$.subscribe({
+      next: (saved) => {
+        this.isSubmitting.set(false);
+        this.notificationService.success(
+          this.translate.instant(
+            this.isEditMode()
+              ? 'RULES.MANAGEMENT.NOTIFICATIONS.UPDATE_SUCCESS'
+              : 'RULES.MANAGEMENT.NOTIFICATIONS.CREATE_SUCCESS'
+          )
+        );
+        this.dialogRef.close(saved);
+      },
+      error: () => {
+        this.isSubmitting.set(false);
+      }
+    });
   }
 }

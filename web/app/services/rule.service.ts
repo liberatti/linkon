@@ -19,6 +19,10 @@ export class RuleService {
     return this.http.post<AccessRule>(`${this.baseUrl}/api/space/${spaceId}/rules`, payload);
   }
 
+  updateRule(spaceId: number, ruleId: string, payload: AccessRuleCreateRequest): Observable<AccessRule> {
+    return this.http.put<AccessRule>(`${this.baseUrl}/api/space/${spaceId}/rules/${ruleId}`, payload);
+  }
+
   deleteRule(spaceId: number, ruleId: string): Observable<any> {
     return this.http.delete(`${this.baseUrl}/api/space/${spaceId}/rules/${ruleId}`);
   }

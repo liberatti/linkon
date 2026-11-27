@@ -66,6 +66,7 @@ class DuckDAO:
         self.db_path = db_path
         self.db_name = db_name
         self.conn = conn
+        self._owns_conn = conn is None
         self.auto_commit = auto_commit
 
         if schema:
@@ -88,6 +89,7 @@ class DuckDAO:
             logger.debug(f"DuckDAO: {db_file}")
             os.makedirs(self.db_path, exist_ok=True)
             self.conn = duckdb.connect(db_file)
+            self._owns_conn = True
 
     def is_connected(self) -> bool:
         """Checks if the connection to DuckDB is established."""
@@ -109,7 +111,8 @@ class DuckDAO:
             elif self.auto_commit:
                 self.commit()
         finally:
-            self.conn.close()
+            if self._owns_conn and self.conn is not None:
+                self.conn.close()
 
     def commit(self):
         """Commits the current transaction."""

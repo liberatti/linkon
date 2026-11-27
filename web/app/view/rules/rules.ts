@@ -147,6 +147,21 @@ export class RulesComponent implements OnInit {
     });
   }
 
+  openEditDialog(rule: AccessRule): void {
+    const spaceId = this.selectedSpace()?.id;
+    if (spaceId === undefined || !this.isSpaceOwner()) return;
+
+    const dialogRef = this.dialog.open(RuleFormDialogComponent, {
+      width: '480px',
+      maxWidth: '92vw',
+      data: { spaceId, peers: this.peers(), rule }
+    });
+
+    dialogRef.afterClosed().subscribe((updated: AccessRule | undefined) => {
+      if (updated) this.loadData();
+    });
+  }
+
   deleteRule(rule: AccessRule): void {
     const spaceId = this.selectedSpace()?.id;
     if (spaceId === undefined || !this.isSpaceOwner()) return;

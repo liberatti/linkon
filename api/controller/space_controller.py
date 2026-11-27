@@ -301,6 +301,37 @@ def list_rules(space_id: int) -> Response:
         return response_data_list(rules, schema=rule_repo.schema)
 
 
+def _validate_and_prepare_rule(space_id: int, dto: dict) -> tuple[dict | None, tuple | None]:
+    """Validate rule peers/ports for a Space and normalize fields."""
+    rule_type = dto.get("rule_type") or "routing"
+    dto["rule_type"] = rule_type
+
+    with PeerRepository() as peer_repo:
+        dst_peer = peer_repo.get_by_id(dto["dst_peer_id"])
+        if not dst_peer:
+            return None, response_error("Destination peer not found", code=404)
+        if str(dst_peer.get("space_id")) != str(space_id):
+            return None, response_error("Rules can only reference peers belonging to this Space", code=403)
+
+        if rule_type == "routing":
+            if not dto.get("src_peer_id"):
+                return None, response_error("Source peer is required for routing rules", code=400)
+            if dto["src_peer_id"] == dto["dst_peer_id"]:
+                return None, response_error("Source and destination peers must differ", code=400)
+            src_peer = peer_repo.get_by_id(dto["src_peer_id"])
+            if not src_peer:
+                return None, response_error("Source peer not found", code=404)
+            if str(src_peer.get("space_id")) != str(space_id):
+                return None, response_error("Rules can only reference peers belonging to this Space", code=403)
+            validate_same_space(src_peer["local_ip"], dst_peer["local_ip"])
+            dto["listen_port"] = None
+        else:
+            dto["src_peer_id"] = None
+            dto["listen_port"] = dto.get("listen_port") or dto["port"]
+
+    return dto, None
+
+
 @routes.route("/<int:space_id>/rules", methods=["POST"])
 @has_any_authority()
 def create_rule(space_id: int) -> Response:
@@ -317,36 +348,52 @@ def create_rule(space_id: int) -> Response:
         body = dict(request.json or {})
         body["space_id"] = space_id
         dto = RuleSchema().load(body)
-        rule_type = dto.get("rule_type") or "routing"
-
-        with PeerRepository() as peer_repo:
-            dst_peer = peer_repo.get_by_id(dto["dst_peer_id"])
-            if not dst_peer:
-                return response_error("Destination peer not found", code=404)
-            if str(dst_peer.get("space_id")) != str(space_id):
-                return response_error("Rules can only reference peers belonging to this Space", code=403)
-
-            if rule_type == "routing":
-                if not dto.get("src_peer_id"):
-                    return response_error("Source peer is required for routing rules", code=400)
-                if dto["src_peer_id"] == dto["dst_peer_id"]:
-                    return response_error("Source and destination peers must differ", code=400)
-                src_peer = peer_repo.get_by_id(dto["src_peer_id"])
-                if not src_peer:
-                    return response_error("Source peer not found", code=404)
-                if str(src_peer.get("space_id")) != str(space_id):
-                    return response_error("Rules can only reference peers belonging to this Space", code=403)
-                validate_same_space(src_peer["local_ip"], dst_peer["local_ip"])
-                dto["listen_port"] = None
-            else:
-                dto["src_peer_id"] = None
-                dto["listen_port"] = dto.get("listen_port") or dto["port"]
+        prepared, err_resp = _validate_and_prepare_rule(space_id, dto)
+        if err_resp is not None:
+            return err_resp
 
         with RuleRepository() as rule_repo:
-            dto["created_by"] = user_id
-            rk = rule_repo.persist(dto)
+            prepared["created_by"] = user_id
+            rk = rule_repo.persist(prepared)
             created = rule_repo.get_by_id(rk)
             return response_data(created, schema=rule_repo.schema, status_code=201)
+    except ValidationError as err:
+        return response_error_parse(err)
+    except ValueError as err:
+        return response_error(msg=str(err), code=400)
+    except Exception as err:
+        return response_error(msg=str(err), code=500)
+
+
+@routes.route("/<int:space_id>/rules/<rule_id>", methods=["PUT"])
+@has_any_authority()
+def update_rule(space_id: int, rule_id: str) -> Response:
+    """Update a Space-scoped access rule (Space owner only)."""
+    user_id = getattr(g, "upk", None)
+    with SpaceRepository() as space_repo:
+        space = space_repo.get_by_id(space_id)
+        if not space:
+            return response_error_404()
+        if not _is_space_owner(space, user_id):
+            return response_error("Only the Space owner can update access rules", code=403)
+
+    with RuleRepository() as rule_repo:
+        existing = rule_repo.get_by_id(rule_id)
+        if not existing or str(existing.get("space_id")) != str(space_id):
+            return response_error_404()
+
+    try:
+        body = dict(request.json or {})
+        body["space_id"] = space_id
+        dto = RuleSchema().load(body)
+        prepared, err_resp = _validate_and_prepare_rule(space_id, dto)
+        if err_resp is not None:
+            return err_resp
+
+        with RuleRepository() as rule_repo:
+            rule_repo.update_by_id(rule_id, prepared)
+            updated = rule_repo.get_by_id(rule_id)
+            return response_data(updated, schema=rule_repo.schema)
     except ValidationError as err:
         return response_error_parse(err)
     except ValueError as err:

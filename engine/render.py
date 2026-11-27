@@ -236,6 +236,7 @@ def render_from_db(
             client_path = os.path.join(clients_dir, f"{peer['name']}.conf")
             render_wireguard_client(
                 {
+                    "peer_name": peer["name"],
                     "space_name": space_name,
                     "space_cidr": space_cidr,
                     "client_ip": peer["local_ip"],

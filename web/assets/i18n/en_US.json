@@ -11,8 +11,7 @@
     "RESOURCES": "Configuration Audit",
     "CONFIG_AUDIT": "Configuration Audit",
     "LOGOUT": "Sign Out",
-    "FOOTER_COPYRIGHT": "© 2026 Linkon · Public Ingress & WireGuard® Routing",
-    "FOOTER_TAG": "RFC 8785 & RFC 6902"
+    "FOOTER_COPYRIGHT": "© 2026 Linkon · Public Ingress & WireGuard® Routing"
   },
   "DASHBOARD": {
     "TITLE": "Dashboard",
@@ -33,7 +32,7 @@
       "AGENTS_TABLE": "Connected Agents Status",
       "AGENTS_TABLE_DESC": "Heartbeat monitoring from the agentd daemon",
       "RECENT_CHANGES": "Latest Configuration Changes",
-      "RECENT_CHANGES_DESC": "RFC 6902 deltas detected in the recent 5-minute window"
+      "RECENT_CHANGES_DESC": "Changes detected in the recent 5-minute window"
     },
     "TABLE": {
       "SPACE_ID": "Agent / Space",
@@ -335,17 +334,20 @@
       "EMPTY_DESC": "By default, all traffic between peers in this space is dropped.",
       "FORM": {
         "TITLE_NEW": "New Access Rule",
+        "TITLE_EDIT": "Edit Access Rule",
         "SUBTITLE_NEW": "Select the rule type and access parameters",
+        "SUBTITLE_EDIT": "Update the rule type or access parameters",
         "TYPE_LABEL": "Type",
-        "TYPE_ROUTING_OPTION": "Routing (peer <-> peer:port)",
-        "TYPE_SERVICE_OPTION": "Service (internet -> port:wireguard -> peer:port)",
+        "TYPE_ROUTING_HINT": "Internal peer-to-peer access (peer <-> peer:port)",
+        "TYPE_SERVICE_HINT": "External exposure via WireGuard (internet -> port:wireguard -> peer:port)",
         "SRC_PEER_LABEL": "Source Peer",
         "DST_PEER_LABEL": "Destination Peer",
         "PROTO_LABEL": "Protocol",
         "LISTEN_PORT_LABEL": "WireGuard Port",
         "TARGET_PORT_LABEL": "Peer Port",
         "PORT_LABEL": "Port",
-        "SUBMIT_CREATE": "Create Rule"
+        "SUBMIT_CREATE": "Create Rule",
+        "SUBMIT_UPDATE": "Save Changes"
       },
       "DELETE": {
         "CONFIRM_TITLE": "Delete Rule",
@@ -354,7 +356,8 @@
         "ERROR": "Failed to remove rule"
       },
       "NOTIFICATIONS": {
-        "CREATE_SUCCESS": "Rule created successfully"
+        "CREATE_SUCCESS": "Rule created successfully",
+        "UPDATE_SUCCESS": "Rule updated successfully"
       },
       "ERRORS": {
         "SAME_PEER": "Source and destination peers must be different."

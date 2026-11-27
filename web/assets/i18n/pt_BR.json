@@ -11,8 +11,7 @@
     "RESOURCES": "Auditoria de Configuração",
     "CONFIG_AUDIT": "Auditoria de Configuração",
     "LOGOUT": "Sair",
-    "FOOTER_COPYRIGHT": "© 2026 Linkon · Ingress Público & Roteamento WireGuard®",
-    "FOOTER_TAG": "RFC 8785 & RFC 6902"
+    "FOOTER_COPYRIGHT": "© 2026 Linkon · Ingress Público & Roteamento WireGuard®"
   },
   "DASHBOARD": {
     "TITLE": "Painel de Controle",
@@ -33,7 +32,7 @@
       "AGENTS_TABLE": "Status dos Agentes Conectados",
       "AGENTS_TABLE_DESC": "Monitoramento de batimentos cardíacos (heartbeat) do daemon agentd",
       "RECENT_CHANGES": "Últimas Alterações de Configuração",
-      "RECENT_CHANGES_DESC": "Deltas RFC 6902 detectados na janela recente de 5 minutos"
+      "RECENT_CHANGES_DESC": "Alterações detectadas na janela recente de 5 minutos"
     },
     "TABLE": {
       "SPACE_ID": "Agente / Espaço",
@@ -335,17 +334,20 @@
       "EMPTY_DESC": "Por padrão, todo tráfego entre peers deste espaço é bloqueado (DROP).",
       "FORM": {
         "TITLE_NEW": "Nova Regra de Acesso",
+        "TITLE_EDIT": "Editar Regra de Acesso",
         "SUBTITLE_NEW": "Selecione o tipo de regra e os parâmetros de acesso",
+        "SUBTITLE_EDIT": "Atualize o tipo de regra ou os parâmetros de acesso",
         "TYPE_LABEL": "Tipo",
-        "TYPE_ROUTING_OPTION": "Routing (peer <-> peer:porta)",
-        "TYPE_SERVICE_OPTION": "Service (internet -> porta:wireguard -> peer:porta)",
+        "TYPE_ROUTING_HINT": "Liberação interna entre peers (peer <-> peer:porta)",
+        "TYPE_SERVICE_HINT": "Exposição externa via WireGuard (internet -> porta:wireguard -> peer:porta)",
         "SRC_PEER_LABEL": "Peer de Origem",
         "DST_PEER_LABEL": "Peer de Destino",
         "PROTO_LABEL": "Protocolo",
         "LISTEN_PORT_LABEL": "Porta no WireGuard",
         "TARGET_PORT_LABEL": "Porta no Peer",
         "PORT_LABEL": "Porta",
-        "SUBMIT_CREATE": "Criar Regra"
+        "SUBMIT_CREATE": "Criar Regra",
+        "SUBMIT_UPDATE": "Salvar Alterações"
       },
       "DELETE": {
         "CONFIRM_TITLE": "Excluir Regra",
@@ -354,7 +356,8 @@
         "ERROR": "Falha ao remover a regra"
       },
       "NOTIFICATIONS": {
-        "CREATE_SUCCESS": "Regra criada com sucesso"
+        "CREATE_SUCCESS": "Regra criada com sucesso",
+        "UPDATE_SUCCESS": "Regra atualizada com sucesso"
       },
       "ERRORS": {
         "SAME_PEER": "Os peers de origem e destino devem ser diferentes."

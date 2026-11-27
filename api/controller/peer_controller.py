@@ -357,6 +357,7 @@ def download_config(peer_id: str) -> Response:
     env = _get_jinja_env()
     content = env.get_template("wireguard_client.j2").render(
         {
+            "peer_name": peer["name"],
             "space_name": space_name,
             "space_cidr": space_cidr,
             "client_ip": peer["local_ip"],

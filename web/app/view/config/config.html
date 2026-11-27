@@ -45,7 +45,7 @@
       </div>
     } @else {
       <form [formGroup]="form" class="config-form" (ngSubmit)="onSubmit()">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="CONFIG.FORM.ENDPOINT_LABEL"></mat-label>
           <mat-icon matPrefix>dns</mat-icon>
           <input
@@ -59,26 +59,26 @@
           }
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="CONFIG.FORM.PUBLIC_PORT_LABEL"></mat-label>
           <mat-icon matPrefix>vpn_key</mat-icon>
           <input matInput type="number" min="1" max="65535" formControlName="public_port" />
           <mat-hint translate="CONFIG.FORM.PUBLIC_PORT_HINT"></mat-hint>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="CONFIG.FORM.LISTEN_PORT_LABEL"></mat-label>
           <mat-icon matPrefix>router</mat-icon>
           <input matInput type="number" min="1" max="65535" formControlName="listen_port" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="CONFIG.FORM.SERVER_ADDRESS_LABEL"></mat-label>
           <mat-icon matPrefix>lan</mat-icon>
           <input matInput formControlName="server_address" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="CONFIG.FORM.DNS_LABEL"></mat-label>
           <mat-icon matPrefix>public</mat-icon>
           <input
@@ -88,13 +88,13 @@
           />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="CONFIG.FORM.KEEPALIVE_LABEL"></mat-label>
           <mat-icon matPrefix>timer</mat-icon>
           <input matInput type="number" min="0" max="65535" formControlName="persistent_keepalive" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="CONFIG.FORM.MTU_LABEL"></mat-label>
           <mat-icon matPrefix>settings_ethernet</mat-icon>
           <input matInput type="number" min="576" max="9000" formControlName="mtu" />
