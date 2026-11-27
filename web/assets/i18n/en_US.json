@@ -261,8 +261,6 @@
       "SEARCH_PLACEHOLDER": "Filter by name, IP, or public key...",
       "EMPTY_TITLE": "No peers found",
       "EMPTY_DESC": "Create the first WireGuard peer for this space.",
-      "SSL_ISSUED": "Issued",
-      "SSL_NONE": "Pending",
       "STATUS_CONNECTED": "Connected",
       "STATUS_DISCONNECTED": "Disconnected",
       "DOWNLOAD_CONFIG": "Download configuration (.conf)",
@@ -276,7 +274,6 @@
         "NAME_REQUIRED": "Peer name is required",
         "IP_LABEL": "Overlay IP",
         "IP_PLACEHOLDER": "e.g. 10.100.1.10",
-        "IP_REQUIRED": "Overlay IP is required",
         "PUBLIC_KEY_LABEL": "WireGuard Public Key",
         "REGENERATE_KEYS": "Regenerate WireGuard keypair",
         "REGENERATE_KEYS_CONFIRM": "Regenerating the keypair will invalidate this peer's current .conf file. Do you want to continue?",
@@ -303,7 +300,6 @@
         "NAME": "Name",
         "IP": "Overlay IP",
         "LAST_CONNECTED_AT": "Last Connection",
-        "SSL": "SSL Certificate",
         "STATUS": "Status",
         "ACTIONS": "Actions"
       }

@@ -13,6 +13,7 @@ from middleware.base_controller import (
     get_pagination,
     has_any_authority,
     response_data,
+    response_data_list,
     response_data_removed,
     response_error,
     response_error_404,

@@ -18,6 +18,7 @@ import config as _config
 
 from api.tasks import (
     install,
+    start_server,
     sync_peer_status,
 )
 
@@ -39,7 +40,11 @@ def _scheduler():
 
 def post_fork(server, worker):
     """Gunicorn post-fork hook initializing instance roles, tasks, and background threads."""
-    install()
+    db_file = os.path.join(_config.DB_PATH, "app.duckdb")
+    if os.path.exists(db_file):
+        start_server()
+    else:
+        install()
     schedule.every(15).seconds.do(sync_peer_status)
     threading.Thread(target=_scheduler, daemon=True).start()
 

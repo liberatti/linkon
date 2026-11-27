@@ -20,9 +20,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     EASYRSA_VERSION=3.1.7
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl git gcc \
+    curl git gcc sudo \
     wireguard-tools nftables iproute2 procps openresolv \
-    && mkdir -p /etc/wireguard /etc/nftables.d \
+    && mkdir -p /data /etc/wireguard /etc/nftables.d \
+    && touch /etc/nftables.conf \
+    && useradd -m -s /bin/bash wguser \
+    && echo 'wguser ALL=(ALL) NOPASSWD: /usr/bin/wg, /usr/bin/wg-quick, /usr/sbin/nft, /usr/sbin/ip, /usr/bin/ip, /usr/sbin/sysctl' > /etc/sudoers.d/wguser \
+    && chmod 0440 /etc/sudoers.d/wguser \
+    && visudo -cf /etc/sudoers.d/wguser \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fL https://github.com/OpenVPN/easy-rsa/releases/download/v$EASYRSA_VERSION/EasyRSA-$EASYRSA_VERSION.tgz -o easy-rsa.tgz \
@@ -39,6 +44,10 @@ COPY --from=build_frontend /app/web/dist/index.html /app/templates/index.html
 COPY --from=build_frontend /app/web/package.json /app/web/package.json
 
 COPY . .
+
+RUN chown -R wguser:wguser /app /data /etc/wireguard /etc/nftables.d /etc/nftables.conf
+
+USER wguser
 
 VOLUME ["/data"]
 

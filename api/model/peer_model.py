@@ -38,7 +38,7 @@ class PeerCreateSchema(Schema):
     user_id = fields.String(required=False, allow_none=True)
     space_id = fields.Integer(required=True)
     name = fields.String(required=True)
-    local_ip = fields.String(required=True)
+    local_ip = fields.String(required=False, allow_none=True)
     public_key = fields.String(required=False, allow_none=True)
     is_active = fields.Boolean(load_default=True)
 

@@ -261,8 +261,6 @@
       "SEARCH_PLACEHOLDER": "Filtrar por nome, IP ou chave pública...",
       "EMPTY_TITLE": "Nenhum peer encontrado",
       "EMPTY_DESC": "Cadastre o primeiro peer WireGuard para este espaço.",
-      "SSL_ISSUED": "Emitido",
-      "SSL_NONE": "Pendente",
       "STATUS_CONNECTED": "Connected",
       "STATUS_DISCONNECTED": "Disconnected",
       "DOWNLOAD_CONFIG": "Baixar configuração (.conf)",
@@ -276,7 +274,6 @@
         "NAME_REQUIRED": "O nome do peer é obrigatório",
         "IP_LABEL": "IP Overlay",
         "IP_PLACEHOLDER": "ex.: 10.100.1.10",
-        "IP_REQUIRED": "O IP overlay é obrigatório",
         "PUBLIC_KEY_LABEL": "Chave Pública WireGuard",
         "REGENERATE_KEYS": "Regerar par de chaves WireGuard",
         "REGENERATE_KEYS_CONFIRM": "Regerar o par de chaves invalidará o arquivo .conf atual deste peer. Deseja continuar?",
@@ -303,7 +300,6 @@
         "NAME": "Nome",
         "IP": "IP Overlay",
         "LAST_CONNECTED_AT": "Última Conexão",
-        "SSL": "Certificado SSL",
         "STATUS": "Status",
         "ACTIONS": "Ações"
       }

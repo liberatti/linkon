@@ -58,7 +58,7 @@ export class PeerFormDialogComponent implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
-    local_ip: ['', [Validators.required]],
+    local_ip: [''],
     public_key: [''],
     user_id: ['']
   });
@@ -76,6 +76,8 @@ export class PeerFormDialogComponent implements OnInit {
       });
     }
 
+    this.form.controls.local_ip.disable();
+
     if (this.data?.peer) {
       this.isEditMode.set(true);
       this.form.patchValue({
@@ -86,8 +88,20 @@ export class PeerFormDialogComponent implements OnInit {
       });
       this.form.controls.user_id.disable();
       this.form.controls.public_key.disable();
-    } else if (this.authService.currentUser?.id) {
-      this.form.patchValue({ user_id: this.authService.currentUser.id });
+    } else {
+      if (this.authService.currentUser?.id) {
+        this.form.patchValue({ user_id: this.authService.currentUser.id });
+      }
+      if (this.data?.spaceId !== undefined) {
+        this.peerService.getNextIp(this.data.spaceId).subscribe({
+          next: (res) => {
+            if (res?.local_ip) {
+              this.form.controls.local_ip.setValue(res.local_ip);
+            }
+          },
+          error: () => {}
+        });
+      }
     }
   }
 
@@ -135,8 +149,7 @@ export class PeerFormDialogComponent implements OnInit {
     if (this.isEditMode() && this.data.peer?.id) {
       this.peerService
         .update(this.data.peer.id, {
-          name: raw.name.trim(),
-          local_ip: raw.local_ip.trim()
+          name: raw.name.trim()
         })
         .subscribe({
           next: (updated) => {
@@ -153,8 +166,7 @@ export class PeerFormDialogComponent implements OnInit {
     } else {
       const payload: any = {
         space_id: this.data.spaceId,
-        name: raw.name.trim(),
-        local_ip: raw.local_ip.trim()
+        name: raw.name.trim()
       };
       if (this.canSelectUser && raw.user_id) {
         payload.user_id = raw.user_id;

@@ -142,6 +142,44 @@ def get(peer_id: str) -> Response:
         return response_data(_sanitize_peer(peer, session_status, live_wg), schema=dao.schema)
 
 
+def _allocate_next_free_ip(space: dict, peer_repo: PeerRepository) -> str:
+    """Find the next available overlay IP in the Space subnet not used by any peer."""
+    subnet_str = space.get("subnet") or f"10.100.{space['id']}.0/24"
+    space_net = ipaddress.IPv4Network(subnet_str, strict=False)
+    gateway_ip = space_net.network_address + 1 if space_net.num_addresses >= 4 else None
+    used_ips = {
+        str(p.get("local_ip")).strip()
+        for p in peer_repo.get_all()["data"]
+        if p.get("local_ip")
+    }
+    for host_ip in space_net.hosts():
+        if gateway_ip is not None and host_ip == gateway_ip:
+            continue
+        ip_str = str(host_ip)
+        if ip_str not in used_ips:
+            return ip_str
+    raise ValueError(f"No free IP addresses available in Space subnet {space_net}")
+
+
+@routes.route("/next-ip", methods=["GET"])
+@has_any_authority()
+def get_next_ip() -> Response:
+    """Return the next free overlay IP for a Space."""
+    space_id = request.args.get("space_id", type=int)
+    if space_id is None:
+        return response_error("space_id query parameter is required", code=400)
+    with SpaceRepository() as space_repo:
+        space = space_repo.get_by_id(space_id)
+        if not space:
+            return response_error_404()
+    try:
+        with PeerRepository() as dao:
+            next_ip = _allocate_next_free_ip(space, dao)
+        return response_data({"local_ip": next_ip})
+    except ValueError as err:
+        return response_error(msg=str(err), code=400)
+
+
 @routes.route("", methods=["POST"])
 @has_any_authority()
 def save() -> Response:
@@ -160,22 +198,24 @@ def save() -> Response:
             if not space:
                 return response_error("Space not found", code=404)
 
-        ip_obj = ipaddress.IPv4Address(dto["local_ip"].strip())
-        if ip_obj not in OVERLAY_SUPERNET:
-            return response_error(f"IP must belong to {OVERLAY_SUPERNET}", code=400)
-
-        if space.get("subnet"):
-            space_net = ipaddress.IPv4Network(space["subnet"], strict=False)
-            if ip_obj not in space_net:
-                return response_error(f"IP must belong to Space subnet {space_net}", code=400)
-            if space_net.num_addresses >= 4 and ip_obj == space_net.network_address + 1:
-                return response_error("IP is reserved for the Space gateway", code=400)
-
         with PeerRepository() as dao:
+            if dto.get("local_ip") and dto["local_ip"].strip():
+                ip_obj = ipaddress.IPv4Address(dto["local_ip"].strip())
+                if ip_obj not in OVERLAY_SUPERNET:
+                    return response_error(f"IP must belong to {OVERLAY_SUPERNET}", code=400)
+                if space.get("subnet"):
+                    space_net = ipaddress.IPv4Network(space["subnet"], strict=False)
+                    if ip_obj not in space_net:
+                        return response_error(f"IP must belong to Space subnet {space_net}", code=400)
+                    if space_net.num_addresses >= 4 and ip_obj == space_net.network_address + 1:
+                        return response_error("IP is reserved for the Space gateway", code=400)
+                if dao.get_by_local_ip(str(ip_obj)):
+                    return response_error("Overlay IP is already assigned", code=409)
+            else:
+                ip_obj = ipaddress.IPv4Address(_allocate_next_free_ip(space, dao))
+
             if dao.get_by_user_and_name(target_user_id, dto["name"].strip()):
                 return response_error("Peer name already exists for this user", code=409)
-            if dao.get_by_local_ip(str(ip_obj)):
-                return response_error("Overlay IP is already assigned", code=409)
 
             peer_id = gen_random_string(12)
             keypair = PKITool.generate_wireguard_keypair()

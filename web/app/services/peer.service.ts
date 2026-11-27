@@ -18,6 +18,11 @@ export class PeerService extends APIService<Peer, string> {
     return this.httpClient.get<Page<Peer>>(this.END_POINT, { params });
   }
 
+  getNextIp(spaceId: number): Observable<{ local_ip: string }> {
+    const params = new HttpParams().set('space_id', String(spaceId));
+    return this.httpClient.get<{ local_ip: string }>(`${this.END_POINT}/next-ip`, { params });
+  }
+
   downloadConfig(peerId: string): Observable<Blob> {
     return this.httpClient.get(`${this.END_POINT}/${peerId}/config`, {
       responseType: 'blob'

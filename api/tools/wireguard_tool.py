@@ -30,6 +30,13 @@ class WireGuardTool:
     """Utility class for WireGuard seed loading, provisioning, and nftables sync."""
 
     @staticmethod
+    def _privileged_cmd(cmd: List[str]) -> List[str]:
+        """Prefix command with `sudo -n` when running as non-root."""
+        if os.geteuid() != 0 and shutil.which("sudo"):
+            return ["sudo", "-n", *cmd]
+        return cmd
+
+    @staticmethod
     def resolve_seed_path() -> Optional[str]:
         """Resolve the seed config.json path, checking /data/config.json and DB_PATH."""
         candidates = [
@@ -51,7 +58,9 @@ class WireGuardTool:
         )
         if shutil.which("nft"):
             table_check = subprocess.run(
-                ["nft", "list", "table", "inet", "linkon_wg"],
+                WireGuardTool._privileged_cmd(
+                    ["nft", "list", "table", "inet", "linkon_wg"]
+                ),
                 capture_output=True,
                 text=True,
                 check=False,
@@ -299,7 +308,7 @@ class WireGuardTool:
             return {}
 
         res = subprocess.run(
-            [wg_bin, "show", interface, "dump"],
+            WireGuardTool._privileged_cmd([wg_bin, "show", interface, "dump"]),
             capture_output=True,
             text=True,
             check=False,
@@ -390,14 +399,14 @@ class WireGuardTool:
             return {"success": False, "logs": logs, "rendered": rendered}
 
         check_iface = subprocess.run(
-            [wg_bin, "show", interface],
+            cls._privileged_cmd([wg_bin, "show", interface]),
             capture_output=True,
             text=True,
             check=False,
         )
         if check_iface.returncode != 0:
             up_res = subprocess.run(
-                [wg_quick_bin, "up", interface],
+                cls._privileged_cmd([wg_quick_bin, "up", interface]),
                 capture_output=True,
                 text=True,
                 check=False,
@@ -417,7 +426,7 @@ class WireGuardTool:
             return {"success": True, "logs": logs, "rendered": rendered}
 
         strip_res = subprocess.run(
-            [wg_quick_bin, "strip", interface],
+            cls._privileged_cmd([wg_quick_bin, "strip", interface]),
             capture_output=True,
             text=True,
             check=False,
@@ -429,7 +438,7 @@ class WireGuardTool:
             return {"success": False, "logs": logs, "rendered": rendered}
 
         sync_res = subprocess.run(
-            [wg_bin, "syncconf", interface, "/dev/stdin"],
+            cls._privileged_cmd([wg_bin, "syncconf", interface, "/dev/stdin"]),
             input=strip_res.stdout,
             capture_output=True,
             text=True,
@@ -447,7 +456,9 @@ class WireGuardTool:
         if ip_bin and server_addrs:
             for addr in server_addrs:
                 subprocess.run(
-                    [ip_bin, "addr", "replace", addr, "dev", interface],
+                    cls._privileged_cmd(
+                        [ip_bin, "addr", "replace", addr, "dev", interface]
+                    ),
                     capture_output=True,
                     text=True,
                     check=False,
@@ -458,7 +469,7 @@ class WireGuardTool:
 
         if shutil.which("nft"):
             nft_check = subprocess.run(
-                ["nft", "-c", "-f", "/etc/nftables.conf"],
+                cls._privileged_cmd(["nft", "-c", "-f", "/etc/nftables.conf"]),
                 capture_output=True,
                 text=True,
                 check=False,
@@ -470,7 +481,7 @@ class WireGuardTool:
                 return {"success": False, "logs": logs, "rendered": rendered}
 
             nft_apply = subprocess.run(
-                ["nft", "-f", "/etc/nftables.conf"],
+                cls._privileged_cmd(["nft", "-f", "/etc/nftables.conf"]),
                 capture_output=True,
                 text=True,
                 check=False,

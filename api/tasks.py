@@ -19,12 +19,8 @@ from api.tools.wireguard_tool import WireGuardTool
 from middleware.logging_manager import logger
 
 
-def install() -> None:
-    """Initialize LinkON DuckDB schema, PKI, and seed from /data/config.json if DB did not exist."""
-    logger.info("Installing LinkON")
-    db_file = os.path.join(config.DB_PATH, "app.duckdb")
-    db_existed = os.path.exists(db_file)
-
+def _ensure_schemas_and_pki() -> None:
+    """Create/migrate DuckDB schemas and ensure PKI and server WireGuard keypair."""
     with SpaceRepository() as dao:
         dao.create_schema()
     with ConfigRepository() as dao:
@@ -43,14 +39,26 @@ def install() -> None:
     PKITool.ensure_pki()
     PKITool.ensure_server_wireguard_keypair()
 
-    if not db_existed:
-        seed_path = WireGuardTool.resolve_seed_path()
-        if seed_path:
-            logger.info(f"DuckDB database created; seeding from {seed_path}")
-            WireGuardTool.seed_from_config(seed_path)
-        else:
-            logger.info("No /data/config.json seed file found; skipping initial seed")
 
+def install() -> None:
+    """Initialize LinkON DuckDB schema, PKI, and seed from /data/config.json."""
+    logger.info("Installing LinkON")
+    _ensure_schemas_and_pki()
+
+    seed_path = WireGuardTool.resolve_seed_path()
+    if seed_path:
+        logger.info(f"DuckDB database created; seeding from {seed_path}")
+        WireGuardTool.seed_from_config(seed_path)
+    else:
+        logger.info("No /data/config.json seed file found; skipping initial seed")
+
+    WireGuardTool.start_server()
+
+
+def start_server() -> None:
+    """Start LinkON server using an existing DuckDB database."""
+    logger.info("Starting LinkON server")
+    _ensure_schemas_and_pki()
     WireGuardTool.start_server()
 
 

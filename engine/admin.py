@@ -11,8 +11,11 @@ from middleware.logging_manager import logger
 
 def _run_nft(args: List[str]) -> subprocess.CompletedProcess:
     """Execute an nft command and return the completed process."""
+    cmd = ["nft", *args]
+    if os.geteuid() != 0 and shutil.which("sudo"):
+        cmd = ["sudo", "-n", *cmd]
     return subprocess.run(
-        ["nft", *args],
+        cmd,
         capture_output=True,
         text=True,
         check=False,

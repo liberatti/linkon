@@ -54,7 +54,6 @@ export class PeersComponent implements OnInit, OnDestroy {
     'name',
     'local_ip',
     'last_connected_at',
-    'ssl',
     'status',
     'actions'
   ];

@@ -27,11 +27,10 @@
       <input
         matInput
         formControlName="local_ip"
+        readonly
+        class="font-mono"
         [placeholder]="'PEERS.MANAGEMENT.FORM.IP_PLACEHOLDER' | translate"
       />
-      @if (form.controls.local_ip.hasError('required') && form.controls.local_ip.touched) {
-        <mat-error translate>PEERS.MANAGEMENT.FORM.IP_REQUIRED</mat-error>
-      }
     </mat-form-field>
 
     @if (isEditMode()) {
