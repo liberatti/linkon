@@ -12,7 +12,7 @@ import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-transl
 import { ConfigService } from '../../services/config.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
-import { ConfigApplyDialogComponent } from './config-apply-dialog/config-apply-dialog';
+import { ConfigApplyDialogComponent } from '../../components/config-apply-dialog/config-apply-dialog';
 
 @Component({
   selector: 'app-config',

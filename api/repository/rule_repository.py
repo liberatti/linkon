@@ -28,9 +28,11 @@ class RuleRepository(DuckDAO):
             CREATE TABLE IF NOT EXISTS {self.table_name} (
                 _id VARCHAR(12),
                 space_id INTEGER,
+                rule_type VARCHAR(16) DEFAULT 'routing',
                 src_peer_id VARCHAR(12),
                 dst_peer_id VARCHAR(12),
                 proto VARCHAR(8),
+                listen_port INTEGER,
                 port INTEGER,
                 created_by VARCHAR,
                 created_at TIMESTAMP
@@ -40,6 +42,14 @@ class RuleRepository(DuckDAO):
         self.ddl(
             f"CREATE UNIQUE INDEX IF NOT EXISTS rules_pk ON {self.table_name}(_id)"
         )
+        for alter_sql in (
+            f"ALTER TABLE {self.table_name} ADD COLUMN rule_type VARCHAR(16) DEFAULT 'routing'",
+            f"ALTER TABLE {self.table_name} ADD COLUMN listen_port INTEGER",
+        ):
+            try:
+                self.ddl(alter_sql)
+            except Exception:
+                pass
 
     def from_dict(self, vo: Dict[str, Any]) -> Dict[str, Any]:
         """Prepare rule dictionary before persisting."""

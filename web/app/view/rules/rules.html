@@ -16,7 +16,7 @@
       </button>
 
       @if (isSpaceOwner()) {
-        <button mat-flat-button color="primary" (click)="openCreateDialog()" [disabled]="peers().length < 2">
+        <button mat-flat-button color="primary" (click)="openCreateDialog()" [disabled]="peers().length < 1">
           <mat-icon>add</mat-icon>
           <span translate="RULES.MANAGEMENT.BTN_NEW"></span>
         </button>
@@ -38,9 +38,18 @@
     } @else {
       <div class="table-scroll">
         <table mat-table [dataSource]="rules()" class="rules-table">
+          <ng-container matColumnDef="rule_type">
+            <th mat-header-cell *matHeaderCellDef translate="RULES.MANAGEMENT.TABLE.TYPE"></th>
+            <td mat-cell *matCellDef="let rule">
+              <span class="proto-badge">
+                {{ (rule.rule_type === 'service' ? 'RULES.MANAGEMENT.TYPES.SERVICE' : 'RULES.MANAGEMENT.TYPES.ROUTING') | translate }}
+              </span>
+            </td>
+          </ng-container>
+
           <ng-container matColumnDef="src_peer">
             <th mat-header-cell *matHeaderCellDef translate="RULES.MANAGEMENT.TABLE.SRC_PEER"></th>
-            <td mat-cell *matCellDef="let rule" class="font-mono">{{ getPeerLabel(rule.src_peer_id) }}</td>
+            <td mat-cell *matCellDef="let rule" class="font-mono">{{ getSourceLabel(rule) }}</td>
           </ng-container>
 
           <ng-container matColumnDef="dst_peer">
@@ -57,7 +66,7 @@
 
           <ng-container matColumnDef="port">
             <th mat-header-cell *matHeaderCellDef translate="RULES.MANAGEMENT.TABLE.PORT"></th>
-            <td mat-cell *matCellDef="let rule" class="font-mono">{{ rule.port }}</td>
+            <td mat-cell *matCellDef="let rule" class="font-mono">{{ getPortLabel(rule) }}</td>
           </ng-container>
 
           <ng-container matColumnDef="actions">

@@ -74,7 +74,10 @@ export class LoginComponent implements OnInit {
     this.authService
       .login({ username: username.trim(), password })
       .pipe(
-        switchMap(() => this.spaceService.initialize().pipe(catchError(() => of(null))))
+        switchMap(() => {
+          this.spaceService.clearSelectedSpace();
+          return this.spaceService.loadSpaces().pipe(catchError(() => of(null)));
+        })
       )
       .subscribe({
         next: () => {

@@ -9,9 +9,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateDirective, TranslateService } from '@ngx-translate/core';
-import { Peer } from '../../../models/peer';
-import { RuleService } from '../../../services/rule.service';
-import { NotificationService } from '../../../services/notification.service';
+import { Peer } from '../../models/peer';
+import { RuleType } from '../../models/rule';
+import { RuleService } from '../../services/rule.service';
+import { NotificationService } from '../../services/notification.service';
 
 export interface RuleFormData {
   spaceId: number;
@@ -45,16 +46,42 @@ export class RuleFormDialogComponent {
   readonly isSubmitting = signal(false);
 
   readonly form = this.fb.nonNullable.group({
+    rule_type: ['routing' as RuleType, [Validators.required]],
     src_peer_id: ['', [Validators.required]],
     dst_peer_id: ['', [Validators.required]],
     proto: ['tcp' as 'tcp' | 'udp', [Validators.required]],
+    listen_port: [8080, [Validators.min(1), Validators.max(65535)]],
     port: [8080, [Validators.required, Validators.min(1), Validators.max(65535)]]
   });
 
   constructor(
     public dialogRef: MatDialogRef<RuleFormDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: RuleFormData
-  ) {}
+  ) {
+    this.form.controls.rule_type.valueChanges.subscribe((type) => {
+      if (type === 'service') {
+        this.form.controls.src_peer_id.clearValidators();
+        this.form.controls.src_peer_id.setValue('');
+        this.form.controls.listen_port.setValidators([
+          Validators.required,
+          Validators.min(1),
+          Validators.max(65535)
+        ]);
+      } else {
+        this.form.controls.src_peer_id.setValidators([Validators.required]);
+        this.form.controls.listen_port.setValidators([
+          Validators.min(1),
+          Validators.max(65535)
+        ]);
+      }
+      this.form.controls.src_peer_id.updateValueAndValidity();
+      this.form.controls.listen_port.updateValueAndValidity();
+    });
+  }
+
+  get isServiceRule(): boolean {
+    return this.form.controls.rule_type.value === 'service';
+  }
 
   onCancel(): void {
     this.dialogRef.close();
@@ -67,7 +94,7 @@ export class RuleFormDialogComponent {
     }
 
     const raw = this.form.getRawValue();
-    if (raw.src_peer_id === raw.dst_peer_id) {
+    if (raw.rule_type === 'routing' && raw.src_peer_id === raw.dst_peer_id) {
       this.notificationService.error(
         this.translate.instant('RULES.MANAGEMENT.ERRORS.SAME_PEER')
       );
@@ -77,9 +104,11 @@ export class RuleFormDialogComponent {
     this.isSubmitting.set(true);
     this.ruleService
       .createRule(this.data.spaceId, {
-        src_peer_id: raw.src_peer_id,
+        rule_type: raw.rule_type,
+        src_peer_id: raw.rule_type === 'routing' ? raw.src_peer_id : null,
         dst_peer_id: raw.dst_peer_id,
         proto: raw.proto,
+        listen_port: raw.rule_type === 'service' ? Number(raw.listen_port) : null,
         port: Number(raw.port)
       })
       .subscribe({

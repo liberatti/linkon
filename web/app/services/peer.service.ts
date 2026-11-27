@@ -36,4 +36,8 @@ export class PeerService extends APIService<Peer, string> {
   regenerateKeys(peerId: string): Observable<Peer> {
     return this.httpClient.post<Peer>(`${this.END_POINT}/${peerId}/regenerate-keys`, {});
   }
+
+  regeneratePresharedKey(peerId: string): Observable<Peer> {
+    return this.httpClient.post<Peer>(`${this.END_POINT}/${peerId}/regenerate-preshared-key`, {});
+  }
 }

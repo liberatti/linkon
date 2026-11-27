@@ -4,8 +4,8 @@
       <div class="brand-row">
         <img src="assets/logo.png" alt="Linkon" class="brand-logo" />
         <div class="brand-text">
-          <h1 translate>AUTH.REGISTER.TITLE</h1>
-          <p class="subtitle" translate>AUTH.REGISTER.SUBTITLE</p>
+          <h1 translate="AUTH.REGISTER.TITLE"></h1>
+          <p class="subtitle" translate="AUTH.REGISTER.SUBTITLE"></p>
         </div>
       </div>
     </div>
@@ -19,7 +19,7 @@
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
       <mat-form-field appearance="outline">
-        <mat-label translate>AUTH.REGISTER.USERNAME_LABEL</mat-label>
+        <mat-label translate="AUTH.REGISTER.USERNAME_LABEL"></mat-label>
         <mat-icon matPrefix>person_outline</mat-icon>
         <input
           matInput
@@ -28,14 +28,14 @@
           [placeholder]="'AUTH.REGISTER.USERNAME_PLACEHOLDER' | translate"
         />
         @if (form.controls.username.hasError('required') && form.controls.username.touched) {
-          <mat-error translate>AUTH.REGISTER.ERROR_REQUIRED_USERNAME</mat-error>
+          <mat-error translate="AUTH.REGISTER.ERROR_REQUIRED_USERNAME"></mat-error>
         } @else if (form.controls.username.hasError('minlength') && form.controls.username.touched) {
-          <mat-error translate>AUTH.REGISTER.ERROR_MIN_USERNAME</mat-error>
+          <mat-error translate="AUTH.REGISTER.ERROR_MIN_USERNAME"></mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label translate>AUTH.REGISTER.EMAIL_LABEL</mat-label>
+        <mat-label translate="AUTH.REGISTER.EMAIL_LABEL"></mat-label>
         <mat-icon matPrefix>mail_outline</mat-icon>
         <input
           matInput
@@ -45,15 +45,15 @@
           [placeholder]="'AUTH.REGISTER.EMAIL_PLACEHOLDER' | translate"
         />
         @if (form.controls.email.hasError('required') && form.controls.email.touched) {
-          <mat-error translate>AUTH.REGISTER.ERROR_REQUIRED_EMAIL</mat-error>
+          <mat-error translate="AUTH.REGISTER.ERROR_REQUIRED_EMAIL"></mat-error>
         } @else if (form.controls.email.hasError('email') && form.controls.email.touched) {
-          <mat-error translate>AUTH.LOGIN.ERROR_INVALID_EMAIL</mat-error>
+          <mat-error translate="AUTH.LOGIN.ERROR_INVALID_EMAIL"></mat-error>
         }
       </mat-form-field>
 
       <div class="name-row">
         <mat-form-field appearance="outline">
-          <mat-label translate>AUTH.REGISTER.FIRST_NAME_LABEL</mat-label>
+          <mat-label translate="AUTH.REGISTER.FIRST_NAME_LABEL"></mat-label>
           <input
             matInput
             formControlName="first_name"
@@ -63,7 +63,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label translate>AUTH.REGISTER.LAST_NAME_LABEL</mat-label>
+          <mat-label translate="AUTH.REGISTER.LAST_NAME_LABEL"></mat-label>
           <input
             matInput
             formControlName="last_name"
@@ -74,7 +74,7 @@
       </div>
 
       <mat-form-field appearance="outline">
-        <mat-label translate>AUTH.LOGIN.PASSWORD_LABEL</mat-label>
+        <mat-label translate="AUTH.LOGIN.PASSWORD_LABEL"></mat-label>
         <mat-icon matPrefix>lock_outline</mat-icon>
         <input
           matInput
@@ -93,9 +93,9 @@
           <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
         @if (form.controls.password.hasError('required') && form.controls.password.touched) {
-          <mat-error translate>AUTH.LOGIN.ERROR_REQUIRED_PASSWORD</mat-error>
+          <mat-error translate="AUTH.LOGIN.ERROR_REQUIRED_PASSWORD"></mat-error>
         } @else if (form.controls.password.hasError('minlength') && form.controls.password.touched) {
-          <mat-error translate>AUTH.REGISTER.ERROR_MIN_PASSWORD</mat-error>
+          <mat-error translate="AUTH.REGISTER.ERROR_MIN_PASSWORD"></mat-error>
         }
       </mat-form-field>
 
@@ -118,16 +118,16 @@
     </form>
 
     <div class="auth-switch">
-      <span translate>AUTH.REGISTER.HAS_ACCOUNT</span>
-      <a routerLink="/login" class="switch-link" translate>AUTH.REGISTER.LOGIN_LINK</a>
+      <span translate="AUTH.REGISTER.HAS_ACCOUNT"></span>
+      <a routerLink="/login" class="switch-link" translate="AUTH.REGISTER.LOGIN_LINK"></a>
     </div>
 
     <div class="auth-footer">
       <span>{{ 'AUTH.LOGIN.FOOTER' | translate: { year: currentYear } }}</span>
       <div class="lang-links">
-        <button type="button" class="lang-btn" (click)="switchLang('pt_BR')" translate>AUTH.LOGIN.LANG_PT</button>
+        <button type="button" class="lang-btn" (click)="switchLang('pt_BR')" translate="AUTH.LOGIN.LANG_PT"></button>
         <span>·</span>
-        <button type="button" class="lang-btn" (click)="switchLang('en_US')" translate>AUTH.LOGIN.LANG_EN</button>
+        <button type="button" class="lang-btn" (click)="switchLang('en_US')" translate="AUTH.LOGIN.LANG_EN"></button>
       </div>
     </div>
   </div>

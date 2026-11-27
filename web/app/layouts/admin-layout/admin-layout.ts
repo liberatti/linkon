@@ -19,7 +19,7 @@ import { MenuItem } from '../../models/menu';
 import { AuthService } from '../../services/auth.service';
 import { SpaceService } from '../../services/space.service';
 import { SpaceDialogComponent } from '../../components/space-dialog/space-dialog.component';
-import { ConfigApplyDialogComponent } from '../../view/config/config-apply-dialog/config-apply-dialog';
+import { ConfigApplyDialogComponent } from '../../components/config-apply-dialog/config-apply-dialog';
 
 @Component({
   selector: 'app-admin-layout',
@@ -83,7 +83,12 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
             this.currentUser.set(user);
           }
         },
-        error: () => {}
+        error: (err) => {
+          if (err?.status === 401 || err?.status === 404) {
+            this.authService.resetTokens();
+            this.router.navigate(['/login']);
+          }
+        }
       });
 
       // Load selected space directly from localStorage without making HTTP search
@@ -148,8 +153,8 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   openSpaceDialog(): void {
     const dialogRef = this.dialog.open(SpaceDialogComponent, {
-      width: '460px',
-      maxWidth: '92vw',
+      width: '640px',
+      maxWidth: '94vw',
       data: {
         selectedSpace: this.selectedSpace()
       }

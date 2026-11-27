@@ -10,16 +10,13 @@ class PeerSchema(Schema):
         unknown = EXCLUDE
 
     id = fields.String(dump_only=True)
-    user_id = fields.String(required=True)
+    user_id = fields.String(required=False, allow_none=True)
     space_id = fields.Integer(allow_none=True)
     name = fields.String(required=True)
     local_ip = fields.String(required=True)
     public_key = fields.String(required=True)
     private_key = fields.String(load_only=True, allow_none=True)
-    preshared_key = fields.String(load_only=True, allow_none=True)
-    ssl_cert = fields.String(allow_none=True)
-    ssl_key = fields.String(load_only=True, allow_none=True)
-    ssl_ca = fields.String(allow_none=True)
+    preshared_key = fields.String(allow_none=True)
     is_active = fields.Boolean(load_default=True, dump_default=True)
     connected = fields.Boolean(dump_only=True, dump_default=False)
     remote_ip = fields.String(dump_only=True, allow_none=True)
@@ -35,7 +32,6 @@ class PeerCreateSchema(Schema):
     class Meta:
         unknown = EXCLUDE
 
-    user_id = fields.String(required=False, allow_none=True)
     space_id = fields.Integer(required=True)
     name = fields.String(required=True)
     local_ip = fields.String(required=False, allow_none=True)

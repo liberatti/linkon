@@ -6,16 +6,10 @@
       <div class="brand-header">
         <img src="assets/logo.png" alt="Linkon" class="brand-logo" />
         <div class="brand-titles">
-          <h1 class="brand-title" translate>AUTH.LOGIN.TITLE</h1>
-          <p class="brand-subtitle" translate>AUTH.LOGIN.SUBTITLE</p>
+          <h1 class="brand-title" translate="AUTH.LOGIN.TITLE"></h1>
+          <p class="brand-subtitle" translate="AUTH.LOGIN.SUBTITLE"></p>
         </div>
       </div>
-
-      <div class="status-bar">
-        <span class="status-dot"></span>
-        <span translate>AUTH.LOGIN.SYSTEM_STATUS</span>
-      </div>
-
       @if (errorKey()) {
         <div class="auth-error-banner" role="alert">
           <mat-icon>error_outline</mat-icon>
@@ -25,7 +19,7 @@
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
         <mat-form-field appearance="outline">
-          <mat-label translate>AUTH.LOGIN.EMAIL_LABEL</mat-label>
+          <mat-label translate="AUTH.LOGIN.EMAIL_LABEL"></mat-label>
           <mat-icon matPrefix>person_outline</mat-icon>
           <input
             matInput
@@ -34,12 +28,12 @@
             [placeholder]="'AUTH.LOGIN.EMAIL_PLACEHOLDER' | translate"
           />
           @if (form.controls.username.hasError('required') && form.controls.username.touched) {
-            <mat-error translate>AUTH.LOGIN.ERROR_REQUIRED_USERNAME</mat-error>
+            <mat-error translate="AUTH.LOGIN.ERROR_REQUIRED_USERNAME"></mat-error>
           }
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label translate>AUTH.LOGIN.PASSWORD_LABEL</mat-label>
+          <mat-label translate="AUTH.LOGIN.PASSWORD_LABEL"></mat-label>
           <mat-icon matPrefix>lock_outline</mat-icon>
           <input
             matInput
@@ -58,7 +52,7 @@
             <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
           @if (form.controls.password.hasError('required') && form.controls.password.touched) {
-            <mat-error translate>AUTH.LOGIN.ERROR_REQUIRED_PASSWORD</mat-error>
+            <mat-error translate="AUTH.LOGIN.ERROR_REQUIRED_PASSWORD"></mat-error>
           }
         </mat-form-field>
 
@@ -84,9 +78,9 @@
     <footer class="login-footer">
       <span>{{ 'AUTH.LOGIN.FOOTER' | translate: { year: currentYear } }}</span>
       <div class="lang-links">
-        <button type="button" class="lang-btn" (click)="switchLang('pt_BR')" translate>AUTH.LOGIN.LANG_PT</button>
+        <button type="button" class="lang-btn" (click)="switchLang('pt_BR')" translate="AUTH.LOGIN.LANG_PT"></button>
         <span>·</span>
-        <button type="button" class="lang-btn" (click)="switchLang('en_US')" translate>AUTH.LOGIN.LANG_EN</button>
+        <button type="button" class="lang-btn" (click)="switchLang('en_US')" translate="AUTH.LOGIN.LANG_EN"></button>
       </div>
     </footer>
   </section>
@@ -96,10 +90,10 @@
     <div class="hero-content">
       <div class="hero-badge">
         <mat-icon>shield</mat-icon>
-        <span translate>AUTH.LOGIN.SECURITY_BADGE</span>
+        <span translate="AUTH.LOGIN.SECURITY_BADGE"></span>
       </div>
       <h2 class="hero-heading">Linkon</h2>
-      <p class="hero-description" translate>AUTH.LOGIN.SUBTITLE</p>
+      <p class="hero-description" translate="AUTH.LOGIN.SUBTITLE"></p>
     </div>
   </section>
 </div>

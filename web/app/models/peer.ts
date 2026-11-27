@@ -1,12 +1,11 @@
 export interface Peer {
   id: string;
-  user_id: string;
+  user_id?: string | null;
   space_id?: number;
   name: string;
   local_ip: string;
   public_key: string;
-  ssl_cert?: string;
-  ssl_ca?: string;
+  preshared_key?: string | null;
   is_active: boolean;
   connected?: boolean;
   remote_ip?: string | null;
@@ -17,17 +16,15 @@ export interface Peer {
 }
 
 export interface PeerCreateRequest {
-  user_id?: string;
   space_id: number;
   name: string;
-  local_ip: string;
+  local_ip?: string;
   is_active?: boolean;
 }
 
 export interface PeerSession {
   id: string;
-  user_id: string;
-  peer_id?: string;
+  peer_id: string;
   remote_ip?: string | null;
   remote_port?: number | null;
   local_ip?: string | null;

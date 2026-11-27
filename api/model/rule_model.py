@@ -11,12 +11,22 @@ class RuleSchema(Schema):
 
     id = fields.String(dump_only=True)
     space_id = fields.Integer(required=True)
-    src_peer_id = fields.String(required=True)
+    rule_type = fields.String(
+        load_default="routing",
+        dump_default="routing",
+        validate=validate.OneOf(["routing", "service"]),
+    )
+    src_peer_id = fields.String(required=False, allow_none=True)
     dst_peer_id = fields.String(required=True)
     proto = fields.String(
         load_default="tcp",
         dump_default="tcp",
         validate=validate.OneOf(["tcp", "udp"]),
+    )
+    listen_port = fields.Integer(
+        required=False,
+        allow_none=True,
+        validate=validate.Range(min=1, max=65535),
     )
     port = fields.Integer(required=True, validate=validate.Range(min=1, max=65535))
     created_by = fields.String(dump_only=True)

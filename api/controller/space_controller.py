@@ -39,9 +39,13 @@ def search() -> Response:
     """
     payload = getattr(g, "user_payload", None) or {}
     user_id = payload.get("sub")
+    authorities = set(payload.get("authorities") or [])
+    if payload.get("role"):
+        authorities.add(payload["role"])
+    is_admin = bool({"admin", "superuser"} & authorities)
 
     with SpaceRepository() as dao:
-        result = dao.get_all_from_user({"id": user_id})
+        result = dao.get_all() if is_admin else dao.get_all_from_user({"id": user_id})
         if result and result.get("metadata", {}).get("total_elements", 0) > 0:
             return response_data(result, schema=dao.pageSchema)
         return response_data(
@@ -304,20 +308,30 @@ def create_rule(space_id: int) -> Response:
         body = dict(request.json or {})
         body["space_id"] = space_id
         dto = RuleSchema().load(body)
-
-        if dto["src_peer_id"] == dto["dst_peer_id"]:
-            return response_error("Source and destination peers must differ", code=400)
+        rule_type = dto.get("rule_type") or "routing"
 
         with PeerRepository() as peer_repo:
-            src_peer = peer_repo.get_by_id(dto["src_peer_id"])
             dst_peer = peer_repo.get_by_id(dto["dst_peer_id"])
+            if not dst_peer:
+                return response_error("Destination peer not found", code=404)
+            if str(dst_peer.get("space_id")) != str(space_id):
+                return response_error("Rules can only reference peers belonging to this Space", code=403)
 
-        if not src_peer or not dst_peer:
-            return response_error("Source or destination peer not found", code=404)
-        if str(src_peer.get("space_id")) != str(space_id) or str(dst_peer.get("space_id")) != str(space_id):
-            return response_error("Rules can only reference peers belonging to this Space", code=403)
-
-        validate_same_space(src_peer["local_ip"], dst_peer["local_ip"])
+            if rule_type == "routing":
+                if not dto.get("src_peer_id"):
+                    return response_error("Source peer is required for routing rules", code=400)
+                if dto["src_peer_id"] == dto["dst_peer_id"]:
+                    return response_error("Source and destination peers must differ", code=400)
+                src_peer = peer_repo.get_by_id(dto["src_peer_id"])
+                if not src_peer:
+                    return response_error("Source peer not found", code=404)
+                if str(src_peer.get("space_id")) != str(space_id):
+                    return response_error("Rules can only reference peers belonging to this Space", code=403)
+                validate_same_space(src_peer["local_ip"], dst_peer["local_ip"])
+                dto["listen_port"] = None
+            else:
+                dto["src_peer_id"] = None
+                dto["listen_port"] = dto.get("listen_port") or dto["port"]
 
         with RuleRepository() as rule_repo:
             dto["created_by"] = user_id

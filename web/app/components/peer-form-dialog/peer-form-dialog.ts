@@ -10,12 +10,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Peer } from '../../../models/peer';
-import { User } from '../../../models/auth';
-import { PeerService } from '../../../services/peer.service';
-import { UserService } from '../../../services/user.service';
-import { AuthService } from '../../../services/auth.service';
-import { NotificationService } from '../../../services/notification.service';
+import { Peer } from '../../models/peer';
+import { PeerService } from '../../services/peer.service';
+import { NotificationService } from '../../services/notification.service';
 
 export interface PeerFormData {
   peer?: Peer;
@@ -45,22 +42,19 @@ export interface PeerFormData {
 export class PeerFormDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private peerService = inject(PeerService);
-  private userService = inject(UserService);
-  private authService = inject(AuthService);
   private notificationService = inject(NotificationService);
   private translate = inject(TranslateService);
 
   readonly isSubmitting = signal(false);
   readonly isRegeneratingKeys = signal(false);
+  readonly isRegeneratingPsk = signal(false);
   readonly isEditMode = signal(false);
-  readonly users = signal<User[]>([]);
-  readonly canSelectUser = this.authService.hasAnyAuthority(['admin', 'superuser']);
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     local_ip: [''],
     public_key: [''],
-    user_id: ['']
+    preshared_key: ['']
   });
 
   constructor(
@@ -69,13 +63,6 @@ export class PeerFormDialogComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    if (this.canSelectUser) {
-      this.userService.get().subscribe({
-        next: (res) => this.users.set(res?.data || []),
-        error: () => {}
-      });
-    }
-
     this.form.controls.local_ip.disable();
 
     if (this.data?.peer) {
@@ -84,24 +71,19 @@ export class PeerFormDialogComponent implements OnInit {
         name: this.data.peer.name,
         local_ip: this.data.peer.local_ip,
         public_key: this.data.peer.public_key || '',
-        user_id: this.data.peer.user_id
+        preshared_key: this.data.peer.preshared_key || ''
       });
-      this.form.controls.user_id.disable();
       this.form.controls.public_key.disable();
-    } else {
-      if (this.authService.currentUser?.id) {
-        this.form.patchValue({ user_id: this.authService.currentUser.id });
-      }
-      if (this.data?.spaceId !== undefined) {
-        this.peerService.getNextIp(this.data.spaceId).subscribe({
-          next: (res) => {
-            if (res?.local_ip) {
-              this.form.controls.local_ip.setValue(res.local_ip);
-            }
-          },
-          error: () => {}
-        });
-      }
+      this.form.controls.preshared_key.disable();
+    } else if (this.data?.spaceId !== undefined) {
+      this.peerService.getNextIp(this.data.spaceId).subscribe({
+        next: (res) => {
+          if (res?.local_ip) {
+            this.form.controls.local_ip.setValue(res.local_ip);
+          }
+        },
+        error: () => {}
+      });
     }
   }
 
@@ -111,7 +93,7 @@ export class PeerFormDialogComponent implements OnInit {
 
   regenerateKeys(): void {
     const peer = this.data?.peer;
-    if (!peer?.id || this.isRegeneratingKeys() || this.isSubmitting()) {
+    if (!peer?.id || this.isRegeneratingKeys() || this.isRegeneratingPsk() || this.isSubmitting()) {
       return;
     }
     if (!window.confirm(this.translate.instant('PEERS.MANAGEMENT.FORM.REGENERATE_KEYS_CONFIRM'))) {
@@ -130,6 +112,34 @@ export class PeerFormDialogComponent implements OnInit {
       },
       error: () => {
         this.isRegeneratingKeys.set(false);
+        this.notificationService.error(
+          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
+        );
+      }
+    });
+  }
+
+  regeneratePresharedKey(): void {
+    const peer = this.data?.peer;
+    if (!peer?.id || this.isRegeneratingPsk() || this.isRegeneratingKeys() || this.isSubmitting()) {
+      return;
+    }
+    if (!window.confirm(this.translate.instant('PEERS.MANAGEMENT.FORM.REGENERATE_PSK_CONFIRM'))) {
+      return;
+    }
+
+    this.isRegeneratingPsk.set(true);
+    this.peerService.regeneratePresharedKey(peer.id).subscribe({
+      next: (updated) => {
+        this.isRegeneratingPsk.set(false);
+        this.form.controls.preshared_key.setValue(updated.preshared_key || '');
+        peer.preshared_key = updated.preshared_key;
+        this.notificationService.success(
+          this.translate.instant('PEERS.MANAGEMENT.NOTIFICATIONS.PSK_REGENERATED')
+        );
+      },
+      error: () => {
+        this.isRegeneratingPsk.set(false);
         this.notificationService.error(
           this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
         );
@@ -164,13 +174,10 @@ export class PeerFormDialogComponent implements OnInit {
           }
         });
     } else {
-      const payload: any = {
+      const payload = {
         space_id: this.data.spaceId,
         name: raw.name.trim()
       };
-      if (this.canSelectUser && raw.user_id) {
-        payload.user_id = raw.user_id;
-      }
 
       this.peerService.save(payload).subscribe({
         next: (created) => {

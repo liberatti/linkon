@@ -15,8 +15,8 @@ import { PeerService } from '../../services/peer.service';
 import { SpaceService } from '../../services/space.service';
 import { NotificationService } from '../../services/notification.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
-import { PeerFormDialogComponent } from './peer-form-dialog/peer-form-dialog';
-import { PeerSessionsDialogComponent } from './peer-sessions-dialog/peer-sessions-dialog';
+import { PeerFormDialogComponent } from '../../components/peer-form-dialog/peer-form-dialog';
+import { PeerSessionsDialogComponent } from '../../components/peer-sessions-dialog/peer-sessions-dialog';
 
 @Component({
   selector: 'app-peers',

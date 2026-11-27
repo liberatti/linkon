@@ -277,7 +277,9 @@
         "PUBLIC_KEY_LABEL": "Chave Pública WireGuard",
         "REGENERATE_KEYS": "Regerar par de chaves WireGuard",
         "REGENERATE_KEYS_CONFIRM": "Regerar o par de chaves invalidará o arquivo .conf atual deste peer. Deseja continuar?",
-        "USER_LABEL": "Usuário Proprietário",
+        "PRESHARED_KEY_LABEL": "PresharedKey (PSK)",
+        "REGENERATE_PSK": "Regerar PresharedKey",
+        "REGENERATE_PSK_CONFIRM": "Regerar a PresharedKey invalidará o arquivo .conf atual deste peer. Deseja continuar?",
         "STATUS_LABEL": "Status",
         "REMOTE_IP_LABEL": "IP de Origem",
         "CONNECTION_TIME_LABEL": "Tempo de Conexão",
@@ -294,6 +296,7 @@
         "CREATE_SUCCESS": "Peer criado com sucesso",
         "UPDATE_SUCCESS": "Peer atualizado com sucesso",
         "KEYS_REGENERATED": "Par de chaves WireGuard regerado com sucesso",
+        "PSK_REGENERATED": "PresharedKey regerada com sucesso",
         "DOWNLOAD_ERROR": "Falha ao baixar o arquivo de configuração"
       },
       "TABLE": {
@@ -332,10 +335,15 @@
       "EMPTY_DESC": "Por padrão, todo tráfego entre peers deste espaço é bloqueado (DROP).",
       "FORM": {
         "TITLE_NEW": "Nova Regra de Acesso",
-        "SUBTITLE_NEW": "Selecione os peers de origem e destino dentro deste espaço",
+        "SUBTITLE_NEW": "Selecione o tipo de regra e os parâmetros de acesso",
+        "TYPE_LABEL": "Tipo",
+        "TYPE_ROUTING_OPTION": "Routing (peer <-> peer:porta)",
+        "TYPE_SERVICE_OPTION": "Service (internet -> porta:wireguard -> peer:porta)",
         "SRC_PEER_LABEL": "Peer de Origem",
         "DST_PEER_LABEL": "Peer de Destino",
         "PROTO_LABEL": "Protocolo",
+        "LISTEN_PORT_LABEL": "Porta no WireGuard",
+        "TARGET_PORT_LABEL": "Porta no Peer",
         "PORT_LABEL": "Porta",
         "SUBMIT_CREATE": "Criar Regra"
       },
@@ -351,7 +359,13 @@
       "ERRORS": {
         "SAME_PEER": "Os peers de origem e destino devem ser diferentes."
       },
+      "TYPES": {
+        "ROUTING": "Routing",
+        "SERVICE": "Service"
+      },
       "TABLE": {
+        "TYPE": "Tipo",
+        "INTERNET": "Internet",
         "SRC_PEER": "Origem",
         "DST_PEER": "Destino",
         "PROTO": "Protocolo",

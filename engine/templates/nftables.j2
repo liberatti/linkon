@@ -61,5 +61,19 @@ table inet linkon_wg {
     }
 }
 
+table ip linkon_nat
+delete table ip linkon_nat
+
+table ip linkon_nat {
+    chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+    }
+
+    chain postrouting {
+        type nat hook postrouting priority srcnat; policy accept;
+        oifname "{{ wg_interface | default('wg0') }}" masquerade
+    }
+}
+
 # Modular dynamic port rules (can be reloaded independently with `nft -f`)
 include "{{ ports_conf_path | default('/etc/nftables.d/linkon_ports.nft') }}"

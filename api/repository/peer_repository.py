@@ -34,9 +34,6 @@ class PeerRepository(DuckDAO):
                 public_key VARCHAR(128),
                 private_key VARCHAR(128),
                 preshared_key VARCHAR(128),
-                ssl_cert VARCHAR,
-                ssl_key VARCHAR,
-                ssl_ca VARCHAR,
                 is_active BOOLEAN DEFAULT TRUE,
                 created_at TIMESTAMP,
                 updated_at TIMESTAMP
@@ -46,15 +43,6 @@ class PeerRepository(DuckDAO):
         self.ddl(
             f"CREATE UNIQUE INDEX IF NOT EXISTS peers_pk ON {self.table_name}(_id)"
         )
-        for col_sql in (
-            f"ALTER TABLE {self.table_name} ADD COLUMN ssl_cert VARCHAR",
-            f"ALTER TABLE {self.table_name} ADD COLUMN ssl_key VARCHAR",
-            f"ALTER TABLE {self.table_name} ADD COLUMN ssl_ca VARCHAR",
-        ):
-            try:
-                self.ddl(col_sql)
-            except Exception:
-                pass
 
     def from_dict(self, vo: Dict[str, Any]) -> Dict[str, Any]:
         """Prepare peer dictionary before persisting."""
@@ -95,6 +83,12 @@ class PeerRepository(DuckDAO):
         """Retrieve a specific peer by user ID and peer name."""
         return self.find_one(
             "user_id = ? AND LOWER(name) = LOWER(?)", (user_id, name)
+        )
+
+    def get_by_space_and_name(self, space_id: int, name: str) -> Optional[Dict[str, Any]]:
+        """Retrieve a specific peer by Space ID and peer name."""
+        return self.find_one(
+            "space_id = ? AND LOWER(name) = LOWER(?)", (space_id, name)
         )
 
     def get_by_public_key(self, public_key: str) -> Optional[Dict[str, Any]]:

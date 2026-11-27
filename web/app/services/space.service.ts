@@ -35,6 +35,11 @@ export class SpaceService extends APIService<Space, number | string> {
     this.localStorageService.set('selected_space', space);
   }
 
+  clearSelectedSpace(): void {
+    this.selectedSpace.set(null);
+    this.localStorageService.remove('selected_space');
+  }
+
   loadSpaces(): Observable<Page<Space>> {
     return this.get().pipe(
       tap((res) => {

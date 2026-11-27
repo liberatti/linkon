@@ -16,7 +16,7 @@ import { SpaceService } from '../../services/space.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
-import { RuleFormDialogComponent } from './rule-form-dialog/rule-form-dialog';
+import { RuleFormDialogComponent } from '../../components/rule-form-dialog/rule-form-dialog';
 
 @Component({
   selector: 'app-rules',
@@ -57,6 +57,7 @@ export class RulesComponent implements OnInit {
   });
 
   readonly displayedColumns: string[] = [
+    'rule_type',
     'src_peer',
     'dst_peer',
     'proto',
@@ -110,9 +111,25 @@ export class RulesComponent implements OnInit {
     });
   }
 
-  getPeerLabel(peerId: string): string {
+  getPeerLabel(peerId?: string | null): string {
+    if (!peerId) return '-';
     const peer = this.peersById().get(peerId);
     return peer ? `${peer.name} (${peer.local_ip})` : peerId;
+  }
+
+  getSourceLabel(rule: AccessRule): string {
+    if (rule.rule_type === 'service') {
+      const internet = this.translate.instant('RULES.MANAGEMENT.TABLE.INTERNET');
+      return rule.listen_port ? `${internet}:${rule.listen_port}` : internet;
+    }
+    return this.getPeerLabel(rule.src_peer_id);
+  }
+
+  getPortLabel(rule: AccessRule): string {
+    if (rule.rule_type === 'service' && rule.listen_port && rule.listen_port !== rule.port) {
+      return `${rule.listen_port} → ${rule.port}`;
+    }
+    return String(rule.port);
   }
 
   openCreateDialog(): void {

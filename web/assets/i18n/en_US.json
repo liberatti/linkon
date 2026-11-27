@@ -277,7 +277,9 @@
         "PUBLIC_KEY_LABEL": "WireGuard Public Key",
         "REGENERATE_KEYS": "Regenerate WireGuard keypair",
         "REGENERATE_KEYS_CONFIRM": "Regenerating the keypair will invalidate this peer's current .conf file. Do you want to continue?",
-        "USER_LABEL": "Owner User",
+        "PRESHARED_KEY_LABEL": "PresharedKey (PSK)",
+        "REGENERATE_PSK": "Regenerate PresharedKey",
+        "REGENERATE_PSK_CONFIRM": "Regenerating the PresharedKey will invalidate this peer's current .conf file. Do you want to continue?",
         "STATUS_LABEL": "Status",
         "REMOTE_IP_LABEL": "Source IP",
         "CONNECTION_TIME_LABEL": "Connection Time",
@@ -294,6 +296,7 @@
         "CREATE_SUCCESS": "Peer created successfully",
         "UPDATE_SUCCESS": "Peer updated successfully",
         "KEYS_REGENERATED": "WireGuard keypair regenerated successfully",
+        "PSK_REGENERATED": "PresharedKey regenerated successfully",
         "DOWNLOAD_ERROR": "Failed to download configuration file"
       },
       "TABLE": {
@@ -332,10 +335,15 @@
       "EMPTY_DESC": "By default, all traffic between peers in this space is dropped.",
       "FORM": {
         "TITLE_NEW": "New Access Rule",
-        "SUBTITLE_NEW": "Select source and destination peers within this space",
+        "SUBTITLE_NEW": "Select the rule type and access parameters",
+        "TYPE_LABEL": "Type",
+        "TYPE_ROUTING_OPTION": "Routing (peer <-> peer:port)",
+        "TYPE_SERVICE_OPTION": "Service (internet -> port:wireguard -> peer:port)",
         "SRC_PEER_LABEL": "Source Peer",
         "DST_PEER_LABEL": "Destination Peer",
         "PROTO_LABEL": "Protocol",
+        "LISTEN_PORT_LABEL": "WireGuard Port",
+        "TARGET_PORT_LABEL": "Peer Port",
         "PORT_LABEL": "Port",
         "SUBMIT_CREATE": "Create Rule"
       },
@@ -351,7 +359,13 @@
       "ERRORS": {
         "SAME_PEER": "Source and destination peers must be different."
       },
+      "TYPES": {
+        "ROUTING": "Routing",
+        "SERVICE": "Service"
+      },
       "TABLE": {
+        "TYPE": "Type",
+        "INTERNET": "Internet",
         "SRC_PEER": "Source",
         "DST_PEER": "Destination",
         "PROTO": "Protocol",

@@ -194,57 +194,52 @@ class WireGuardTool:
             seeded_peers.append(peer)
 
         peer_by_name: Dict[str, Dict[str, Any]] = {}
-        peer_by_username: Dict[str, Dict[str, Any]] = {}
         with PeerRepository() as peer_repo, SessionRepository() as session_repo:
             for peer in seeded_peers:
-                username = str(peer.get("username", "")).strip()
-                uid = user_ids_by_username.get(username)
-                if not uid:
+                peer_name = str(peer.get("name") or "").strip()
+                if not peer_name:
                     continue
 
-                peer_name = str(peer.get("name") or f"{username}-peer").strip()
                 local_ip = peer.get("local_ip")
                 space_id = space_ids_by_name.get(str(peer.get("space", "default")).strip())
 
-                existing_peer = peer_repo.get_by_user_and_name(uid, peer_name)
+                existing_peer = (
+                    peer_repo.get_by_space_and_name(space_id, peer_name)
+                    if space_id is not None
+                    else peer_repo.find_one("LOWER(name) = LOWER(?)", (peer_name,))
+                )
                 if existing_peer:
                     peer_id = existing_peer["id"]
                 else:
                     peer_id = gen_random_string(12)
                     keypair = PKITool.generate_wireguard_keypair()
-                    ssl_pki = PKITool.create_client(peer_id)
                     peer_repo.persist(
                         {
                             "id": peer_id,
-                            "user_id": uid,
+                            "user_id": None,
                             "space_id": space_id,
                             "name": peer_name,
                             "local_ip": local_ip,
                             "public_key": peer.get("public_key") or keypair["public_key"],
                             "private_key": peer.get("private_key") or keypair["private_key"],
-                            "preshared_key": peer.get("preshared_key"),
-                            "ssl_cert": peer.get("ssl_cert") or ssl_pki.get("crt_pem"),
-                            "ssl_key": peer.get("ssl_key") or ssl_pki.get("key_pem"),
-                            "ssl_ca": peer.get("ssl_ca") or ssl_pki.get("ca_pem"),
+                            "preshared_key": peer.get("preshared_key") or PKITool.generate_preshared_key(),
                             "is_active": peer.get("is_active", True),
                         }
                     )
 
                 peer_record = {"id": peer_id, "local_ip": local_ip, "space_id": space_id}
                 peer_by_name[peer_name] = peer_record
-                peer_by_username.setdefault(username, peer_record)
 
                 if not session_repo.get_all_by_peer_id(peer_id):
                     session_repo.persist(
                         {
-                            "user_id": uid,
                             "peer_id": peer_id,
                             "local_ip": local_ip,
                             "state": "provisioned",
                         }
                     )
                     logger.info(
-                        f"Seeded peer '{peer_name}' ({local_ip}) for user '{username}'"
+                        f"Seeded peer '{peer_name}' ({local_ip})"
                     )
 
         nft_rules = []
@@ -258,40 +253,53 @@ class WireGuardTool:
 
         with RuleRepository() as rule_repo, SpaceRepository() as space_repo:
             for rule in seeded_rules:
-                src_peer = peer_by_name.get(str(rule.get("src_peer", "")).strip()) or peer_by_username.get(
-                    str(rule.get("src_user", "")).strip()
-                )
-                dst_peer = peer_by_name.get(str(rule.get("dst_peer", "")).strip()) or peer_by_username.get(
-                    str(rule.get("dst_user", "")).strip()
-                )
-                if not src_peer or not dst_peer:
+                rule_type = str(rule.get("rule_type") or "routing").strip().lower()
+                dst_peer = peer_by_name.get(str(rule.get("dst_peer", "")).strip())
+                if not dst_peer:
                     continue
 
+                src_peer = None
+                if rule_type == "routing":
+                    src_peer = peer_by_name.get(str(rule.get("src_peer", "")).strip())
+                    if not src_peer:
+                        continue
+
                 space_name = str(rule.get("space", "default")).strip()
-                space_id = space_ids_by_name.get(space_name) or src_peer.get("space_id")
-                if str(src_peer.get("space_id")) != str(space_id) or str(dst_peer.get("space_id")) != str(space_id):
+                space_id = space_ids_by_name.get(space_name) or dst_peer.get("space_id")
+                if str(dst_peer.get("space_id")) != str(space_id) or (
+                    src_peer and str(src_peer.get("space_id")) != str(space_id)
+                ):
                     logger.warning(f"Skipping rule across different spaces: {rule}")
                     continue
 
                 space_obj = space_repo.get_by_id(space_id) if space_id else None
+                listen_port = (
+                    int(rule["listen_port"])
+                    if rule_type == "service" and rule.get("listen_port")
+                    else (int(rule["port"]) if rule_type == "service" else None)
+                )
                 rule_repo.persist(
                     {
                         "space_id": space_id,
-                        "src_peer_id": src_peer["id"],
+                        "rule_type": rule_type,
+                        "src_peer_id": src_peer["id"] if src_peer else None,
                         "dst_peer_id": dst_peer["id"],
                         "proto": rule.get("proto", "tcp"),
+                        "listen_port": listen_port,
                         "port": int(rule["port"]),
                         "created_by": space_obj.get("owner_id") if space_obj else None,
                     }
                 )
                 nft_rules.append(
                     {
+                        "rule_type": rule_type,
                         "space_id": space_id,
                         "space_name": space_obj.get("name") if space_obj else space_name,
                         "space_cidr": space_obj.get("subnet") if space_obj else None,
-                        "src_ip": src_peer["local_ip"],
+                        "src_ip": src_peer["local_ip"] if src_peer else None,
                         "dst_ip": dst_peer["local_ip"],
                         "proto": rule.get("proto", "tcp"),
+                        "listen_port": listen_port,
                         "port": int(rule["port"]),
                     }
                 )
@@ -563,10 +571,8 @@ class WireGuardTool:
             for p in peers_raw:
                 if str(p.get("space_id")) != sid:
                     continue
-                p_user = users_by_id.get(str(p.get("user_id")))
                 peer_entry: Dict[str, Any] = {
                     "name": p.get("name"),
-                    "username": p_user.get("username") if p_user else None,
                     "local_ip": p.get("local_ip"),
                     "public_key": p.get("public_key"),
                     "private_key": p.get("private_key"),
@@ -580,18 +586,33 @@ class WireGuardTool:
             for r in rules_raw:
                 if str(r.get("space_id")) != sid:
                     continue
-                src_p = peers_by_id.get(str(r.get("src_peer_id")))
+                r_type = r.get("rule_type") or "routing"
                 dst_p = peers_by_id.get(str(r.get("dst_peer_id")))
-                if not src_p or not dst_p:
+                if not dst_p:
                     continue
-                space_rules.append(
-                    {
-                        "src_peer": src_p.get("name"),
-                        "dst_peer": dst_p.get("name"),
-                        "proto": r.get("proto", "tcp"),
-                        "port": int(r["port"]),
-                    }
-                )
+                if r_type == "service":
+                    space_rules.append(
+                        {
+                            "rule_type": "service",
+                            "dst_peer": dst_p.get("name"),
+                            "proto": r.get("proto", "tcp"),
+                            "listen_port": int(r.get("listen_port") or r["port"]),
+                            "port": int(r["port"]),
+                        }
+                    )
+                else:
+                    src_p = peers_by_id.get(str(r.get("src_peer_id")))
+                    if not src_p:
+                        continue
+                    space_rules.append(
+                        {
+                            "rule_type": "routing",
+                            "src_peer": src_p.get("name"),
+                            "dst_peer": dst_p.get("name"),
+                            "proto": r.get("proto", "tcp"),
+                            "port": int(r["port"]),
+                        }
+                    )
 
             spaces_export.append(
                 {
@@ -629,7 +650,6 @@ class WireGuardTool:
             with repo_cls() as repo:
                 repo.delete("1=1")
 
-        PKITool.ensure_pki()
         cls.seed_from_data(seed_data, source="import")
         PKITool.ensure_server_wireguard_keypair()
         cls.start_server()

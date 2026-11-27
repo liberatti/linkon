@@ -44,3 +44,8 @@ add element inet linkon_wg allow_udp_ports {
 }
 {% endif %}
 {% endif %}
+
+flush chain ip linkon_nat prerouting
+{% for rule in service_rules | default([]) %}
+add rule ip linkon_nat prerouting iifname != "{{ wg_interface | default('wg0') }}" {{ rule.proto }} dport {{ rule.listen_port }} dnat to {{ rule.dst_ip }}:{{ rule.port }}
+{% endfor %}

@@ -7,16 +7,31 @@
 
   <form [formGroup]="form" class="rule-form" id="ruleForm" (ngSubmit)="onSubmit()">
     <mat-form-field appearance="outline">
-      <mat-label translate>RULES.MANAGEMENT.FORM.SRC_PEER_LABEL</mat-label>
-      <mat-select formControlName="src_peer_id">
-        @for (peer of data.peers; track peer.id) {
-          <mat-option [value]="peer.id">{{ peer.name }} ({{ peer.local_ip }})</mat-option>
-        }
+      <mat-label translate="RULES.MANAGEMENT.FORM.TYPE_LABEL"></mat-label>
+      <mat-select formControlName="rule_type">
+        <mat-option value="routing" translate="RULES.MANAGEMENT.FORM.TYPE_ROUTING_OPTION"></mat-option>
+        <mat-option value="service" translate="RULES.MANAGEMENT.FORM.TYPE_SERVICE_OPTION"></mat-option>
       </mat-select>
     </mat-form-field>
 
+    @if (!isServiceRule) {
+      <mat-form-field appearance="outline">
+        <mat-label translate="RULES.MANAGEMENT.FORM.SRC_PEER_LABEL"></mat-label>
+        <mat-select formControlName="src_peer_id">
+          @for (peer of data.peers; track peer.id) {
+            <mat-option [value]="peer.id">{{ peer.name }} ({{ peer.local_ip }})</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label translate="RULES.MANAGEMENT.FORM.LISTEN_PORT_LABEL"></mat-label>
+        <input matInput type="number" min="1" max="65535" formControlName="listen_port" />
+      </mat-form-field>
+    }
+
     <mat-form-field appearance="outline">
-      <mat-label translate>RULES.MANAGEMENT.FORM.DST_PEER_LABEL</mat-label>
+      <mat-label translate="RULES.MANAGEMENT.FORM.DST_PEER_LABEL"></mat-label>
       <mat-select formControlName="dst_peer_id">
         @for (peer of data.peers; track peer.id) {
           <mat-option [value]="peer.id">{{ peer.name }} ({{ peer.local_ip }})</mat-option>
@@ -26,7 +41,7 @@
 
     <div class="proto-port-row">
       <mat-form-field appearance="outline">
-        <mat-label translate>RULES.MANAGEMENT.FORM.PROTO_LABEL</mat-label>
+        <mat-label translate="RULES.MANAGEMENT.FORM.PROTO_LABEL"></mat-label>
         <mat-select formControlName="proto">
           <mat-option value="tcp">TCP</mat-option>
           <mat-option value="udp">UDP</mat-option>
@@ -34,7 +49,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label translate>RULES.MANAGEMENT.FORM.PORT_LABEL</mat-label>
+        <mat-label [translate]="isServiceRule ? 'RULES.MANAGEMENT.FORM.TARGET_PORT_LABEL' : 'RULES.MANAGEMENT.FORM.PORT_LABEL'"></mat-label>
         <input matInput type="number" min="1" max="65535" formControlName="port" />
       </mat-form-field>
     </div>
@@ -43,7 +58,7 @@
 
 <mat-dialog-actions align="end">
   <button mat-button type="button" (click)="onCancel()" [disabled]="isSubmitting()">
-    <span translate>ACTIONS.CANCEL</span>
+    <span translate="ACTIONS.CANCEL"></span>
   </button>
   <button mat-flat-button color="primary" type="submit" form="ruleForm" [disabled]="isSubmitting()">
     @if (isSubmitting()) {

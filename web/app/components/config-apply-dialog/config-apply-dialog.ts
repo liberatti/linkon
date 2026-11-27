@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateDirective } from '@ngx-translate/core';
-import { ConfigService } from '../../../services/config.service';
+import { ConfigService } from '../../services/config.service';
 
 @Component({
   selector: 'app-config-apply-dialog',

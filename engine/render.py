@@ -92,16 +92,38 @@ def render_nftables_ports(
     """Validate intra-Space rules and render the modular nftables port allowlist."""
     tcp_rules: List[Dict[str, Any]] = []
     udp_rules: List[Dict[str, Any]] = []
+    service_rules: List[Dict[str, Any]] = []
     grouped: Dict[Any, Dict[str, Any]] = {}
 
     for rule in rules:
-        src_ip = str(rule["src_ip"]).strip()
+        rule_type = str(rule.get("rule_type") or "routing").strip().lower()
         dst_ip = str(rule["dst_ip"]).strip()
         proto = str(rule.get("proto", "tcp")).strip().lower()
         port = int(rule["port"])
 
         if not (1 <= port <= 65535):
             raise ValueError(f"Invalid port number: {port}")
+        if proto not in ("tcp", "udp"):
+            raise ValueError(
+                f"Unsupported protocol '{proto}' (expected 'tcp' or 'udp')"
+            )
+
+        if rule_type == "service":
+            listen_port = int(rule.get("listen_port") or port)
+            if not (1 <= listen_port <= 65535):
+                raise ValueError(f"Invalid listen port number: {listen_port}")
+            ipaddress.IPv4Address(dst_ip)
+            service_rules.append(
+                {
+                    "dst_ip": dst_ip,
+                    "proto": proto,
+                    "listen_port": listen_port,
+                    "port": port,
+                }
+            )
+            continue
+
+        src_ip = str(rule["src_ip"]).strip()
         space_net = validate_same_space(src_ip, dst_ip)
 
         expected_cidr = rule.get("space_cidr")
@@ -127,21 +149,13 @@ def render_nftables_ports(
             )
             if proto == "tcp":
                 grp["tcp_rules"].append(entry)
-            elif proto == "udp":
-                grp["udp_rules"].append(entry)
             else:
-                raise ValueError(
-                    f"Unsupported protocol '{proto}' (expected 'tcp' or 'udp')"
-                )
+                grp["udp_rules"].append(entry)
         else:
             if proto == "tcp":
                 tcp_rules.append(entry)
-            elif proto == "udp":
-                udp_rules.append(entry)
             else:
-                raise ValueError(
-                    f"Unsupported protocol '{proto}' (expected 'tcp' or 'udp')"
-                )
+                udp_rules.append(entry)
 
     return _render_template_to_file(
         "nftables_ports.j2",
@@ -150,19 +164,10 @@ def render_nftables_ports(
             "space_groups": list(grouped.values()) if grouped else None,
             "tcp_rules": tcp_rules,
             "udp_rules": udp_rules,
+            "service_rules": service_rules,
             "ports_conf_path": output_path,
         },
     )
-
-
-def _write_secret_file(path: str, content: str, mode: int = 0o600) -> None:
-    """Write a key/certificate file to disk and restrict permissions."""
-    parent = os.path.dirname(path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(content)
-    os.chmod(path, mode)
 
 
 def _space_gateway_address(subnet: Optional[str]) -> Optional[str]:
@@ -215,20 +220,6 @@ def render_from_db(
         space_cidr = space.get("subnet") or str(
             ipaddress.IPv4Network(f"{peer['local_ip']}/24", strict=False)
         )
-
-        # Persist SSL cert/key/ca from DuckDB to disk if present
-        if peer.get("ssl_cert"):
-            _write_secret_file(
-                os.path.join(pki_dir, f"{peer['id']}.crt"), peer["ssl_cert"], mode=0o644
-            )
-        if peer.get("ssl_key"):
-            _write_secret_file(
-                os.path.join(pki_dir, f"{peer['id']}.key"), peer["ssl_key"], mode=0o600
-            )
-        if peer.get("ssl_ca"):
-            _write_secret_file(
-                os.path.join(pki_dir, "ca.crt"), peer["ssl_ca"], mode=0o644
-            )
 
         server_peers.append(
             {
@@ -301,13 +292,32 @@ def render_from_db(
 
     nft_rules: List[Dict[str, Any]] = []
     for r in rules_raw:
-        src_peer = peers_by_id.get(r.get("src_peer_id"))
+        rule_type = r.get("rule_type") or "routing"
         dst_peer = peers_by_id.get(r.get("dst_peer_id"))
         space = spaces_by_id.get(r.get("space_id"))
-        if not src_peer or not dst_peer or not space:
+        if not dst_peer or not space:
+            continue
+        if rule_type == "service":
+            nft_rules.append(
+                {
+                    "rule_type": "service",
+                    "space_id": space["id"],
+                    "space_name": space["name"],
+                    "space_cidr": space.get("subnet"),
+                    "dst_ip": dst_peer["local_ip"],
+                    "proto": r.get("proto", "tcp"),
+                    "listen_port": int(r.get("listen_port") or r["port"]),
+                    "port": int(r["port"]),
+                }
+            )
+            continue
+
+        src_peer = peers_by_id.get(r.get("src_peer_id"))
+        if not src_peer:
             continue
         nft_rules.append(
             {
+                "rule_type": "routing",
                 "space_id": space["id"],
                 "space_name": space["name"],
                 "space_cidr": space.get("subnet")

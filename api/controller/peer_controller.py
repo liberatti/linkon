@@ -10,7 +10,7 @@ from api.model.peer_model import PeerCreateSchema, PeerUpdateSchema
 from api.repository.config_repository import ConfigRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.session_repository import SessionRepository
-from api.repository.space_repository import SpaceRepository
+from api.repository.space_repository import SpaceMembershipRepository, SpaceRepository
 from api.tools.pki_tool import PKITool
 from api.tools.wireguard_tool import WireGuardTool
 from engine.render import OVERLAY_SUPERNET, _get_jinja_env
@@ -37,6 +37,29 @@ def _is_admin_or_superuser() -> bool:
     return bool({"admin", "superuser"} & authorities)
 
 
+def _can_access_space(space_id: int, user_id: str | None) -> bool:
+    if _is_admin_or_superuser():
+        return True
+    if not user_id:
+        return False
+    with SpaceRepository() as space_repo, SpaceMembershipRepository() as spm_repo:
+        space = space_repo.get_by_id(space_id)
+        if space and str(space.get("owner_id")) == str(user_id):
+            return True
+        membership = spm_repo.find_one(
+            "space_id = ? AND user_id = ?", (space_id, str(user_id))
+        )
+        return membership is not None
+
+
+def _can_access_peer(peer: dict, user_id: str | None) -> bool:
+    if _is_admin_or_superuser():
+        return True
+    if peer.get("space_id") is not None:
+        return _can_access_space(int(peer["space_id"]), user_id)
+    return bool(user_id and str(peer.get("user_id")) == str(user_id))
+
+
 def _sanitize_peer(
     peer: dict,
     session_status: dict[str, dict] | None = None,
@@ -44,8 +67,6 @@ def _sanitize_peer(
 ) -> dict:
     data = dict(peer)
     data.pop("private_key", None)
-    data.pop("preshared_key", None)
-    data.pop("ssl_key", None)
     if session_status is not None:
         info = session_status.get(str(data.get("id")), {})
         data["connected"] = bool(info.get("connected", False))
@@ -108,13 +129,9 @@ def search() -> Response:
 
     with PeerRepository() as dao:
         if space_id is not None:
+            if not _can_access_space(space_id, current_user_id):
+                return response_error("Forbidden", code=403)
             peers = dao.get_all_by_space_id(space_id)
-            if not _is_admin_or_superuser():
-                peers = [p for p in peers if str(p.get("user_id")) == str(current_user_id)]
-            return response_data({"metadata": {"page": 1, "per_page": len(peers), "total_elements": len(peers)}, "data": [_sanitize_peer(p, session_status, live_wg) for p in peers]}, schema=dao.pageSchema)
-
-        if user_id and _is_admin_or_superuser():
-            peers = dao.get_all_by_user_id(user_id)
             return response_data({"metadata": {"page": 1, "per_page": len(peers), "total_elements": len(peers)}, "data": [_sanitize_peer(p, session_status, live_wg) for p in peers]}, schema=dao.pageSchema)
 
         if _is_admin_or_superuser():
@@ -122,7 +139,8 @@ def search() -> Response:
             result["data"] = [_sanitize_peer(p, session_status, live_wg) for p in result.get("data", [])]
             return response_data(result, schema=dao.pageSchema)
 
-        peers = dao.get_all_by_user_id(current_user_id)
+        all_peers = dao.get_all()["data"]
+        peers = [p for p in all_peers if _can_access_peer(p, current_user_id)]
         return response_data({"metadata": {"page": 1, "per_page": len(peers), "total_elements": len(peers)}, "data": [_sanitize_peer(p, session_status, live_wg) for p in peers]}, schema=dao.pageSchema)
 
 
@@ -137,7 +155,7 @@ def get(peer_id: str) -> Response:
         peer = dao.get_by_id(peer_id)
         if not peer:
             return response_error_404()
-        if not _is_admin_or_superuser() and str(peer.get("user_id")) != str(current_user_id):
+        if not _can_access_peer(peer, current_user_id):
             return response_error("Forbidden", code=403)
         return response_data(_sanitize_peer(peer, session_status, live_wg), schema=dao.schema)
 
@@ -186,12 +204,6 @@ def save() -> Response:
     """Create a new WireGuard peer with generated WireGuard keys and SSL certificate."""
     try:
         dto = PeerCreateSchema().load(request.json or {})
-        current_user_id = getattr(g, "upk", None)
-        target_user_id = (
-            dto["user_id"]
-            if dto.get("user_id") and _is_admin_or_superuser()
-            else current_user_id
-        )
 
         with SpaceRepository() as space_repo:
             space = space_repo.get_by_id(dto["space_id"])
@@ -214,25 +226,23 @@ def save() -> Response:
             else:
                 ip_obj = ipaddress.IPv4Address(_allocate_next_free_ip(space, dao))
 
-            if dao.get_by_user_and_name(target_user_id, dto["name"].strip()):
-                return response_error("Peer name already exists for this user", code=409)
+            if dao.get_by_space_and_name(dto["space_id"], dto["name"].strip()):
+                return response_error("Peer name already exists in this Space", code=409)
 
             peer_id = gen_random_string(12)
             keypair = PKITool.generate_wireguard_keypair()
-            ssl_pki = PKITool.create_client(peer_id)
+            preshared_key = PKITool.generate_preshared_key()
 
             dao.persist(
                 {
                     "id": peer_id,
-                    "user_id": target_user_id,
+                    "user_id": None,
                     "space_id": dto["space_id"],
                     "name": dto["name"].strip(),
                     "local_ip": str(ip_obj),
                     "public_key": dto.get("public_key") or keypair["public_key"],
                     "private_key": keypair["private_key"],
-                    "ssl_cert": ssl_pki.get("crt_pem"),
-                    "ssl_key": ssl_pki.get("key_pem"),
-                    "ssl_ca": ssl_pki.get("ca_pem"),
+                    "preshared_key": preshared_key,
                     "is_active": dto.get("is_active", True),
                 }
             )
@@ -258,7 +268,7 @@ def update(peer_id: str) -> Response:
             existing = dao.get_by_id(peer_id)
             if not existing:
                 return response_error_404()
-            if not _is_admin_or_superuser() and str(existing.get("user_id")) != str(current_user_id):
+            if not _can_access_peer(existing, current_user_id):
                 return response_error("Forbidden", code=403)
 
             update_data = {}
@@ -302,10 +312,9 @@ def delete(peer_id: str) -> Response:
         existing = dao.get_by_id(peer_id)
         if not existing:
             return response_error_404()
-        if not _is_admin_or_superuser() and str(existing.get("user_id")) != str(current_user_id):
+        if not _can_access_peer(existing, current_user_id):
             return response_error("Forbidden", code=403)
         dao.delete_by_id(peer_id)
-        PKITool.remove_client(peer_id)
         return response_data_removed(peer_id)
 
 
@@ -318,7 +327,7 @@ def download_config(peer_id: str) -> Response:
         peer = dao.get_by_id(peer_id)
         if not peer:
             return response_error_404()
-        if not _is_admin_or_superuser() and str(peer.get("user_id")) != str(current_user_id):
+        if not _can_access_peer(peer, current_user_id):
             return response_error("Forbidden", code=403)
 
     space_name = "default"
@@ -379,7 +388,7 @@ def regenerate_keys(peer_id: str) -> Response:
         existing = dao.get_by_id(peer_id)
         if not existing:
             return response_error_404()
-        if not _is_admin_or_superuser() and str(existing.get("user_id")) != str(current_user_id):
+        if not _can_access_peer(existing, current_user_id):
             return response_error("Forbidden", code=403)
 
         keypair = PKITool.generate_wireguard_keypair()
@@ -394,6 +403,24 @@ def regenerate_keys(peer_id: str) -> Response:
         return response_data(_sanitize_peer(updated), schema=dao.schema)
 
 
+@routes.route("/<peer_id>/regenerate-preshared-key", methods=["POST"])
+@has_any_authority()
+def regenerate_preshared_key(peer_id: str) -> Response:
+    """Regenerate the WireGuard PresharedKey for a peer."""
+    current_user_id = getattr(g, "upk", None)
+    with PeerRepository() as dao:
+        existing = dao.get_by_id(peer_id)
+        if not existing:
+            return response_error_404()
+        if not _can_access_peer(existing, current_user_id):
+            return response_error("Forbidden", code=403)
+
+        preshared_key = PKITool.generate_preshared_key()
+        dao.update_by_id(peer_id, {"preshared_key": preshared_key})
+        updated = dao.get_by_id(peer_id)
+        return response_data(_sanitize_peer(updated), schema=dao.schema)
+
+
 @routes.route("/<peer_id>/sessions", methods=["GET"])
 @has_any_authority()
 def list_peer_sessions(peer_id: str) -> Response:
@@ -403,7 +430,7 @@ def list_peer_sessions(peer_id: str) -> Response:
         peer = dao.get_by_id(peer_id)
         if not peer:
             return response_error_404()
-        if not _is_admin_or_superuser() and str(peer.get("user_id")) != str(current_user_id):
+        if not _can_access_peer(peer, current_user_id):
             return response_error("Forbidden", code=403)
 
     with SessionRepository() as session_repo:

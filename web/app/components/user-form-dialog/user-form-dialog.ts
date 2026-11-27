@@ -10,9 +10,9 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { User } from '../../../models/auth';
-import { UserService } from '../../../services/user.service';
-import { NotificationService } from '../../../services/notification.service';
+import { User } from '../../models/auth';
+import { UserService } from '../../services/user.service';
+import { NotificationService } from '../../services/notification.service';
 
 export interface UserFormData {
   user?: User;

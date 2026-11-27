@@ -7,8 +7,8 @@ import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
 import moment from 'moment';
-import { Peer, PeerActiveSession, PeerSession } from '../../../models/peer';
-import { PeerService } from '../../../services/peer.service';
+import { Peer, PeerActiveSession, PeerSession } from '../../models/peer';
+import { PeerService } from '../../services/peer.service';
 
 export interface PeerSessionsDialogData {
   peer: Peer;

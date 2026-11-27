@@ -9,9 +9,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateDirective, TranslateService } from '@ngx-translate/core';
-import { Space } from '../../../models/space';
-import { SpaceService } from '../../../services/space.service';
-import { NotificationService } from '../../../services/notification.service';
+import { Space } from '../../models/space';
+import { SpaceService } from '../../services/space.service';
+import { NotificationService } from '../../services/notification.service';
 
 export interface SpaceFormData {
   space?: Space;

@@ -29,7 +29,6 @@ class SessionRepository(DuckDAO):
             f"""
             CREATE TABLE IF NOT EXISTS {self.table_name} (
                 _id VARCHAR(12),
-                user_id VARCHAR,
                 peer_id VARCHAR(12),
                 remote_port INTEGER,
                 remote_ip VARCHAR(100),
@@ -81,17 +80,9 @@ class SessionRepository(DuckDAO):
             data["created_at"] = datetime.now(timezone.utc)
         return super().persist(data)
 
-    def delete_by_user_id(self, user_id: str) -> bool:
-        """Delete all VPN sessions for a given user ID."""
-        return self.delete("user_id = ?", (user_id,))
-
-    def get_all_by_user_id(self, user_id: str) -> List[Dict[str, Any]]:
-        """Retrieve all VPN sessions assigned to a user ID."""
-        return self.find_all("user_id = ?", (user_id,))
-
-    def get_by_user_id(self, user_id: str) -> Optional[Dict[str, Any]]:
-        """Retrieve active VPN session for a given user ID."""
-        return self.find_one("user_id = ? AND state = ?", (user_id, "activated"))
+    def delete_by_peer_id(self, peer_id: str) -> bool:
+        """Delete all VPN sessions for a given peer ID."""
+        return self.delete("peer_id = ?", (peer_id,))
 
     def get_all_by_peer_id(self, peer_id: str) -> List[Dict[str, Any]]:
         """Retrieve all VPN sessions assigned to a peer ID ordered by most recent."""

@@ -16,8 +16,7 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATA_PATH=/app/data \
-    EASYRSA_VERSION=3.1.7
+    DATA_PATH=/app/data
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl git gcc sudo \
@@ -29,12 +28,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && chmod 0440 /etc/sudoers.d/wguser \
     && visudo -cf /etc/sudoers.d/wguser \
     && rm -rf /var/lib/apt/lists/*
-
-RUN curl -fL https://github.com/OpenVPN/easy-rsa/releases/download/v$EASYRSA_VERSION/EasyRSA-$EASYRSA_VERSION.tgz -o easy-rsa.tgz \
-    && mkdir -p easy-rsa\
-    && tar xzf easy-rsa.tgz -C easy-rsa/ --strip-components 1 \
-    && rm -f easy-rsa.tgz \
-    && chown -R root:root easy-rsa
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

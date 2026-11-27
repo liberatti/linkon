@@ -10,8 +10,7 @@ class SessionSchema(Schema):
         unknown = EXCLUDE
 
     id = fields.String(dump_only=True)
-    user_id = fields.String(required=True)
-    peer_id = fields.String(allow_none=True)
+    peer_id = fields.String(required=True)
     remote_port = fields.Integer(allow_none=True)
     remote_ip = fields.String(allow_none=True)
     local_ip = fields.String(allow_none=True)

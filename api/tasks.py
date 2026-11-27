@@ -36,7 +36,6 @@ def _ensure_schemas_and_pki() -> None:
     with SessionRepository() as dao:
         dao.create_schema()
 
-    PKITool.ensure_pki()
     PKITool.ensure_server_wireguard_keypair()
 
 
@@ -139,7 +138,6 @@ def sync_peer_status(
                 )
                 session_repo.persist(
                     {
-                        "user_id": peer["user_id"],
                         "peer_id": peer["id"],
                         "local_ip": peer.get("local_ip"),
                         "remote_ip": info["remote_ip"],

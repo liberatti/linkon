@@ -6,12 +6,6 @@
     "labelKey": "NAVBAR.DASHBOARD"
   },
   {
-    "id": "spaces",
-    "routerLink": "/spaces",
-    "icon": "domain",
-    "labelKey": "NAVBAR.SPACES"
-  },
-  {
     "id": "peers",
     "routerLink": "/peers",
     "icon": "devices",

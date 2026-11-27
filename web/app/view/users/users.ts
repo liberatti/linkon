@@ -16,7 +16,7 @@ import { UserService } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
 import { NotificationService } from '../../services/notification.service';
 import { ConfirmDialogComponent } from '../../components/confirm-dialog/confirm-dialog.component';
-import { UserFormDialogComponent } from './user-form-dialog/user-form-dialog';
+import { UserFormDialogComponent } from '../../components/user-form-dialog/user-form-dialog';
 
 @Component({
   selector: 'app-users',
