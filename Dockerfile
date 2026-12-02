@@ -10,7 +10,7 @@ COPY *.json /app/web/
 
 RUN npm run build
 
-FROM python:3.14-slim
+FROM python:3.14-slim AS main
 
 WORKDIR /app
 
