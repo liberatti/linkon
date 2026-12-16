@@ -1,10 +1,10 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject, NgZone } from '@angular/core';
 import { catchError, of, switchMap, throwError } from 'rxjs';
-import { APIErrorResponse } from '../models/shared';
-import { AuthTokens } from '../models/auth';
-import { AuthService } from '../services/auth.service';
-import { NotificationService } from '../services/notification.service';
+import { APIErrorResponse } from 'app/models/shared';
+import { AuthTokens } from 'app/models/auth';
+import { AuthService } from 'app/services/auth.service';
+import { NotificationService } from 'app/services/notification.service';
 
 function isAuthEndpoint(url: string): boolean {
   return (

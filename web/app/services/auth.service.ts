@@ -5,8 +5,8 @@ import { catchError, finalize, map, shareReplay, tap } from 'rxjs/operators';
 import moment from 'moment';
 import { jwtDecode } from 'jwt-decode';
 import { APIService } from './api.service';
-import { LocalStorageService } from './localstorage.service';
-import { AuthTokens, LoginRequest, RegisterRequest, User } from '../models/auth';
+import { LocalStorageService } from 'app/services/local-storage.service';
+import { AuthTokens, LoginRequest, RegisterRequest, User } from 'app/models/auth';
 
 const AUTH_DATA_KEY = 'auth_data';
 const AUTH_USER_KEY = 'auth_user';

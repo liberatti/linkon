@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { REST_API_URL } from '../app.config';
-import { AccessRule, AccessRuleCreateRequest } from '../models/rule';
+import { REST_API_URL } from 'app/app.tokens';
+import { AccessRule, AccessRuleCreateRequest } from 'app/models/rule';
 
 @Injectable({
   providedIn: 'root'

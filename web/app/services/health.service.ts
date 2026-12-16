@@ -2,8 +2,8 @@ import { Injectable, Injector, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { REST_API_URL } from '../app.config';
-import { AgentItem, DashboardMetrics, SystemHealth } from '../models/health';
+import { REST_API_URL } from 'app/app.tokens';
+import { AgentItem, DashboardMetrics, SystemHealth } from 'app/models/health';
 import { APIService } from './api.service';
 
 @Injectable({

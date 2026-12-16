@@ -1,32 +1,53 @@
 import { Routes } from '@angular/router';
-import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout';
-import { DashboardComponent } from './view/dashboard/dashboard';
-import { PeersComponent } from './view/peers/peers';
-import { RulesComponent } from './view/rules/rules';
-import { ConfigComponent } from './view/config/config';
-import { UsersComponent } from './view/users/users';
-import { LoginComponent } from './view/login/login';
-import { RegisterComponent } from './view/register/register';
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/auth/login/login.component').then(m => m.LoginComponent),
+  },
+  {
+    path: 'register',
+    loadComponent: () =>
+      import('./features/auth/register/register.component').then(m => m.RegisterComponent),
+  },
   {
     path: '',
     component: AdminLayoutComponent,
     canActivate: [authGuard],
     children: [
-      { path: 'dashboard', component: DashboardComponent },
-      { path: 'peers', component: PeersComponent },
-      { path: 'rules', component: RulesComponent },
-      { path: 'config', component: ConfigComponent },
-      { path: 'users', component: UsersComponent },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
-    ]
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+      },
+      {
+        path: 'peers',
+        loadComponent: () =>
+          import('./features/peers/peers.component').then(m => m.PeersComponent),
+      },
+      {
+        path: 'rules',
+        loadComponent: () =>
+          import('./features/rules/rules.component').then(m => m.RulesComponent),
+      },
+      {
+        path: 'config',
+        loadComponent: () =>
+          import('./features/config/config.component').then(m => m.ConfigComponent),
+      },
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./features/users/users.component').then(m => m.UsersComponent),
+      },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    ],
   },
   {
     path: '**',
-    redirectTo: 'dashboard'
-  }
+    redirectTo: 'dashboard',
+  },
 ];

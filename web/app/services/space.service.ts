@@ -3,7 +3,7 @@ import { Observable, tap } from 'rxjs';
 import { APIService } from './api.service';
 import { Space } from 'app/models/space';
 import { Page } from 'app/models/shared';
-import { LocalStorageService } from './localstorage.service';
+import { LocalStorageService } from 'app/services/local-storage.service';
 
 @Injectable({
   providedIn: 'root'

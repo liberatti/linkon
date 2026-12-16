@@ -1,6 +1,6 @@
 import { Injectable, Injector } from '@angular/core';
 import { APIService } from './api.service';
-import { User } from '../models/auth';
+import { User } from 'app/models/auth';
 
 @Injectable({
   providedIn: 'root'

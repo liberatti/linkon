@@ -2,8 +2,8 @@ import { Injectable, Injector } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { APIService } from './api.service';
-import { Peer, PeerSessionsResponse } from '../models/peer';
-import { Page } from '../models/shared';
+import { Peer, PeerSessionsResponse } from 'app/models/peer';
+import { Page } from 'app/models/shared';
 
 @Injectable({
   providedIn: 'root'

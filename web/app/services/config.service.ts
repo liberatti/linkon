@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { REST_API_URL } from '../app.config';
-import { ConfigApplyResult, WireGuardConfig } from '../models/config';
+import { REST_API_URL } from 'app/app.tokens';
+import { ConfigApplyResult, WireGuardConfig } from 'app/models/config';
 
 @Injectable({
   providedIn: 'root'
