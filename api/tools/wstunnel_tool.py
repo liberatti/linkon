@@ -98,6 +98,28 @@ class WstunnelTool:
         return logs
 
     @staticmethod
+    def get_status() -> dict:
+        """Return runtime status for the local wstunnel server process."""
+        pid = None
+        running = False
+        if os.path.exists(PID_FILE):
+            try:
+                with open(PID_FILE, "r", encoding="utf-8") as fh:
+                    pid_raw = fh.read().strip()
+                if pid_raw.isdigit():
+                    candidate = int(pid_raw)
+                    os.kill(candidate, 0)
+                    pid = candidate
+                    running = True
+            except (ProcessLookupError, PermissionError, OSError):
+                running = False
+        return {
+            "running": running,
+            "pid": pid,
+            "installed": bool(shutil.which("wstunnel")),
+        }
+
+    @staticmethod
     def build_client_command(
         wstunnel_url: str,
         local_udp_port: int,

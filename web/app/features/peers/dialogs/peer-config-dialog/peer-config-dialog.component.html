@@ -1,31 +1,70 @@
-<h2 mat-dialog-title>
-  <span translate="PEERS.CONFIG_DIALOG.TITLE"></span>
-  <span class="peer-badge">{{ data.peer.name }}</span>
-</h2>
+<div mat-dialog-title class="dialog-title-bar">
+  <div class="title-group">
+    <div class="title-icon-box">
+      <mat-icon>vpn_key</mat-icon>
+    </div>
+    <div class="title-text-group">
+      <div class="title-main-row">
+        <span class="title-text" translate="PEERS.CONFIG_DIALOG.TITLE"></span>
+        <span class="peer-badge">{{ data.peer.name }}</span>
+      </div>
+      @if (data.peer.local_ip) {
+        <span class="peer-ip-subtitle">{{ data.peer.local_ip }}</span>
+      }
+    </div>
+  </div>
+  <button
+    mat-icon-button
+    type="button"
+    class="close-icon-btn"
+    (click)="close()"
+    [attr.aria-label]="'ACTIONS.CLOSE' | translate">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
 
 <mat-dialog-content class="config-dialog-content">
-  <mat-form-field appearance="outline" class="mode-field" subscriptSizing="dynamic">
-    <mat-label translate="PEERS.MANAGEMENT.FORM.TRANSPORT_MODE_LABEL"></mat-label>
-    <mat-icon matPrefix>swap_horiz</mat-icon>
-    <mat-select [value]="selectedMode()" (selectionChange)="onModeChange($event.value)">
-      <mat-option value="direct">{{ 'PEERS.TRANSPORT_MODES.DIRECT' | translate }}</mat-option>
-      <mat-option value="wstunnel">{{ 'PEERS.TRANSPORT_MODES.WSTUNNEL' | translate }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+  <div class="selector-row" [class.single-column]="!wstunnelEnabled()">
+    @if (wstunnelEnabled()) {
+      <mat-form-field appearance="outline" class="selector-field" subscriptSizing="dynamic">
+        <mat-label translate="PEERS.MANAGEMENT.FORM.TRANSPORT_MODE_LABEL"></mat-label>
+        <mat-icon matPrefix>swap_horiz</mat-icon>
+        <mat-select [value]="selectedMode()" (selectionChange)="onModeChange($event.value)">
+          <mat-option value="direct">{{ 'PEERS.TRANSPORT_MODES.DIRECT' | translate }}</mat-option>
+          <mat-option value="wstunnel">{{ 'PEERS.TRANSPORT_MODES.WSTUNNEL' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline" class="selector-field" subscriptSizing="dynamic">
+      <mat-label translate="PEERS.CONFIG_DIALOG.OS_LABEL"></mat-label>
+      <mat-icon matPrefix>computer</mat-icon>
+      <mat-select [value]="selectedOs()" (selectionChange)="onOsChange($event.value)">
+        <mat-option value="linux">{{ 'PEERS.CONFIG_DIALOG.OS.LINUX' | translate }}</mat-option>
+        <mat-option value="macos">{{ 'PEERS.CONFIG_DIALOG.OS.MACOS' | translate }}</mat-option>
+        <mat-option value="windows">{{ 'PEERS.CONFIG_DIALOG.OS.WINDOWS' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
 
   @if (isLoading()) {
     <div class="loading-state">
       <mat-spinner diameter="32"></mat-spinner>
     </div>
   } @else if (bundle(); as cfg) {
-    @if (selectedMode() === 'wstunnel' && !cfg.wstunnel_enabled) {
-      <div class="warning-banner">
-        <mat-icon>warning</mat-icon>
-        <span translate="PEERS.CONFIG_DIALOG.WSTUNNEL_DISABLED_WARN"></span>
+    <div class="guide-card">
+      <div class="guide-header">
+        <mat-icon class="guide-icon">checklist</mat-icon>
+        <span translate="PEERS.CONFIG_DIALOG.HOW_TO_CONNECT"></span>
       </div>
-    }
+      <ol class="guide-steps">
+        @for (stepKey of guideStepKeys(); track stepKey) {
+          <li>{{ stepKey | translate:{ filename: cfg.filename } }}</li>
+        }
+      </ol>
+    </div>
 
-    @if (selectedMode() === 'wstunnel' && cfg.wstunnel_command) {
+    @if (wstunnelEnabled() && selectedMode() === 'wstunnel' && formattedWstunnelCommand(); as wstCmd) {
       <div class="code-card">
         <div class="code-card-header">
           <div class="header-label-group">
@@ -36,12 +75,34 @@
             mat-stroked-button
             type="button"
             class="copy-btn"
-            (click)="copyText(cfg.wstunnel_command, 'PEERS.CONFIG_DIALOG.CMD_COPIED')">
-            <mat-icon>content_copy</mat-icon>
+            [class.copied]="copiedTarget() === 'cmd'"
+            (click)="copyText(wstCmd, 'PEERS.CONFIG_DIALOG.CMD_COPIED', 'cmd')">
+            <mat-icon>{{ copiedTarget() === 'cmd' ? 'check' : 'content_copy' }}</mat-icon>
             <span translate="PEERS.CONFIG_DIALOG.COPY_CMD"></span>
           </button>
         </div>
-        <pre class="code-block command-block"><code>{{ cfg.wstunnel_command }}</code></pre>
+        <pre class="code-block command-block"><code>{{ wstCmd }}</code></pre>
+      </div>
+    }
+
+    @if (linuxWgQuickCommand(); as wgCmd) {
+      <div class="code-card">
+        <div class="code-card-header">
+          <div class="header-label-group">
+            <mat-icon class="header-icon">play_arrow</mat-icon>
+            <span class="section-label" translate="PEERS.CONFIG_DIALOG.WG_QUICK_CMD_LABEL"></span>
+          </div>
+          <button
+            mat-stroked-button
+            type="button"
+            class="copy-btn"
+            [class.copied]="copiedTarget() === 'wg'"
+            (click)="copyText(wgCmd, 'PEERS.CONFIG_DIALOG.WG_CMD_COPIED', 'wg')">
+            <mat-icon>{{ copiedTarget() === 'wg' ? 'check' : 'content_copy' }}</mat-icon>
+            <span translate="PEERS.CONFIG_DIALOG.COPY_CMD"></span>
+          </button>
+        </div>
+        <pre class="code-block command-block"><code>{{ wgCmd }}</code></pre>
       </div>
     }
 
@@ -55,8 +116,9 @@
           mat-stroked-button
           type="button"
           class="copy-btn"
-          (click)="copyText(cfg.config_content, 'PEERS.CONFIG_DIALOG.CONF_COPIED')">
-          <mat-icon>content_copy</mat-icon>
+          [class.copied]="copiedTarget() === 'conf'"
+          (click)="copyText(cfg.config_content, 'PEERS.CONFIG_DIALOG.CONF_COPIED', 'conf')">
+          <mat-icon>{{ copiedTarget() === 'conf' ? 'check' : 'content_copy' }}</mat-icon>
           <span translate="PEERS.CONFIG_DIALOG.COPY_CONF"></span>
         </button>
       </div>
@@ -65,7 +127,7 @@
   }
 </mat-dialog-content>
 
-<mat-dialog-actions align="end">
+<mat-dialog-actions align="end" class="dialog-actions">
   <button mat-button type="button" (click)="close()">
     <span translate="ACTIONS.CLOSE"></span>
   </button>

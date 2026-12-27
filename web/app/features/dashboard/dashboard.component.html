@@ -101,23 +101,80 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- 4. Quantidade de Recursos Monitorados -->
-    <mat-card class="kpi-card card-resources-total" routerLink="/admin/config-audit">
+    <!-- 4. Status de Serviços (WireGuard, wstunnel, Userspace) -->
+    <mat-card class="kpi-card card-services-status">
       <mat-card-content class="kpi-content">
         <div class="kpi-header">
-          <span class="kpi-label" translate="DASHBOARD.CARDS.RESOURCES_TOTAL"></span>
-          <div class="kpi-icon-wrapper resources-icon-wrapper">
-            <mat-icon>inventory_2</mat-icon>
+          <span class="kpi-label" translate="DASHBOARD.SERVICES.TITLE"></span>
+          <div class="kpi-icon-wrapper services-icon-wrapper">
+            <mat-icon>monitor_heart</mat-icon>
           </div>
         </div>
-        <div class="kpi-value-row">
-          <span class="kpi-value">{{ metrics()?.configurations?.total_resources ?? 0 }}</span>
-          <span class="kpi-badge badge-resources">
-            <mat-icon class="badge-icon">track_changes</mat-icon>
-            Total
-          </span>
+        @if (servicesError() && !servicesStatus()) {
+        <div class="services-error-state" role="status">
+          <mat-icon class="badge-icon">error_outline</mat-icon>
+          <span translate="DASHBOARD.SERVICES.LOAD_ERROR"></span>
         </div>
-        <span class="kpi-hint" translate="DASHBOARD.CARDS.RESOURCES_TOTAL_DESC"></span>
+        } @else {
+        <div class="services-compact-list">
+          <div class="service-row">
+            <span class="service-row-label">
+              <mat-icon class="service-row-icon">vpn_lock</mat-icon>
+              <span translate="DASHBOARD.SERVICES.WIREGUARD"></span>
+            </span>
+            <span class="kpi-badge"
+              [class.badge-online]="servicesStatus()?.services?.wireguard?.status === 'running'"
+              [class.badge-offline]="servicesStatus()?.services?.wireguard?.status === 'stopped'"
+              [class.badge-neutral]="servicesStatus()?.services?.wireguard?.status === 'inactive' || !servicesStatus()">
+              @if (servicesStatus()?.services?.wireguard?.status === 'running') {
+              <span class="pulse-dot tiny"></span>
+              } @else if (servicesStatus()?.services?.wireguard?.status === 'stopped') {
+              <mat-icon class="badge-icon">power_off</mat-icon>
+              }
+              {{ getServiceStatusKey(servicesStatus()?.services?.wireguard?.status) | translate }}
+            </span>
+          </div>
+
+          <div class="service-row">
+            <span class="service-row-label">
+              <mat-icon class="service-row-icon">cable</mat-icon>
+              <span translate="DASHBOARD.SERVICES.WSTUNNEL"></span>
+            </span>
+            <span class="kpi-badge"
+              [class.badge-online]="servicesStatus()?.services?.wstunnel?.status === 'running'"
+              [class.badge-offline]="servicesStatus()?.services?.wstunnel?.status === 'stopped'"
+              [class.badge-neutral]="servicesStatus()?.services?.wstunnel?.status === 'disabled' || !servicesStatus()">
+              @if (servicesStatus()?.services?.wstunnel?.status === 'running') {
+              <span class="pulse-dot tiny"></span>
+              } @else if (servicesStatus()?.services?.wstunnel?.status === 'stopped') {
+              <mat-icon class="badge-icon">power_off</mat-icon>
+              }
+              {{ getServiceStatusKey(servicesStatus()?.services?.wstunnel?.status) | translate }}
+            </span>
+          </div>
+
+          <div class="service-row">
+            <span class="service-row-label">
+              <mat-icon class="service-row-icon">memory</mat-icon>
+              <span translate="DASHBOARD.SERVICES.USERSPACE"></span>
+            </span>
+            <span class="kpi-badge"
+              [class.badge-online]="servicesStatus()?.services?.userspace?.status === 'running'"
+              [class.badge-offline]="servicesStatus()?.services?.userspace?.status === 'stopped'"
+              [class.badge-neutral]="servicesStatus()?.services?.userspace?.status === 'inactive' || !servicesStatus()">
+              @if (servicesStatus()?.services?.userspace?.status === 'running') {
+              <span class="pulse-dot tiny"></span>
+              } @else if (servicesStatus()?.services?.userspace?.status === 'stopped') {
+              <mat-icon class="badge-icon">power_off</mat-icon>
+              }
+              {{ getServiceStatusKey(servicesStatus()?.services?.userspace?.status) | translate }}
+            </span>
+          </div>
+        </div>
+        }
+        <span class="kpi-hint">
+          {{ 'DASHBOARD.SERVICES.MODE_LABEL' | translate:{ mode: servicesStatus()?.wg_mode || '-' } }}
+        </span>
       </mat-card-content>
     </mat-card>
   </section>

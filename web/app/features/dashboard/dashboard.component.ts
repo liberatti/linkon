@@ -10,7 +10,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import moment from 'moment';
+import { ConfigService } from 'app/services/config.service';
 import { HealthService } from 'app/services/health.service';
+import { ServicesStatusResponse, ServiceStatusState } from 'app/models/config';
 import { DashboardMetrics } from 'app/models/health';
 
 @Component({
@@ -34,8 +36,11 @@ import { DashboardMetrics } from 'app/models/health';
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   private healthService = inject(HealthService);
+  private configService = inject(ConfigService);
 
   readonly metrics = signal<DashboardMetrics | null>(null);
+  readonly servicesStatus = signal<ServicesStatusResponse | null>(null);
+  readonly servicesError = signal<boolean>(false);
   readonly loading = signal<boolean>(true);
   readonly isRefreshing = signal<boolean>(false);
   readonly error = signal<string | null>(null);
@@ -82,6 +87,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
     this.error.set(null);
 
+    this.servicesError.set(false);
+    this.configService.getServicesStatus().subscribe({
+      next: (status: ServicesStatusResponse) => {
+        this.servicesStatus.set(status);
+        this.lastUpdated.set(moment().format('HH:mm:ss'));
+      },
+      error: (err: any) => {
+        console.error('[Dashboard] Error fetching services status:', err);
+        this.servicesError.set(true);
+      }
+    });
+
     // 300 seconds (5 min) for agent heartbeat timeout, 5 min for config changes
     this.healthService.getDashboardMetrics(300, 5).subscribe({
       next: (data: DashboardMetrics) => {
@@ -97,6 +114,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.isRefreshing.set(false);
       }
     });
+  }
+
+  getServiceStatusKey(state?: ServiceStatusState): string {
+    switch (state) {
+      case 'running':
+        return 'DASHBOARD.SERVICES.STATUS.RUNNING';
+      case 'stopped':
+        return 'DASHBOARD.SERVICES.STATUS.STOPPED';
+      case 'disabled':
+        return 'DASHBOARD.SERVICES.STATUS.DISABLED';
+      case 'inactive':
+      default:
+        return 'DASHBOARD.SERVICES.STATUS.INACTIVE';
+    }
   }
 
   formatRelativeTime(isoDate: string): string {

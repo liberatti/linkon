@@ -188,7 +188,7 @@ export class PeersComponent implements OnInit, OnDestroy {
 
   downloadConfig(peer: Peer): void {
     this.dialog.open(PeerConfigDialogComponent, {
-      width: '680px',
+      width: '780px',
       maxWidth: '95vw',
       data: { peer }
     });

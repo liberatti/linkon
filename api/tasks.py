@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, Tuple
 
+import config
 from api.repository.config_repository import ConfigRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository
@@ -82,8 +83,11 @@ def _compute_wg_byte_deltas(
 def sync_peer_status(
     interface: str = "wg0", handshake_ttl_seconds: int = 180
 ) -> int:
-    """Synchronize live `wg show` peer state and per-session bytes in/out into DuckDB."""
-    logger.info(f"Starting sync_peer_status for interface '{interface}'")
+    """Synchronize live peer handshake and per-session bytes in/out into DuckDB."""
+    if config.WG_MODE == "virtual":
+        logger.info("Starting sync_peer_status for userspace hub (WG_MODE=virtual)")
+    else:
+        logger.info(f"Starting sync_peer_status for interface '{interface}' (WG_MODE=native)")
     live_state = WireGuardTool.read_wg_dump(
         interface=interface, handshake_ttl_seconds=handshake_ttl_seconds
     )

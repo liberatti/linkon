@@ -347,6 +347,75 @@ class WireGuardTool:
 
         cls.apply_nftables_rules(nft_rules)
 
+    @classmethod
+    def get_services_status(cls, interface: str = "wg0") -> Dict[str, Any]:
+        """Return live runtime status for wireguard, wstunnel, and userspace services."""
+        with ConfigRepository() as cfg_repo:
+            active_cfg = cfg_repo.get_active() or {}
+
+        listen_port = int(active_cfg.get("listen_port") or 51820)
+        wstunnel_enabled = bool(active_cfg.get("wstunnel_enabled", False))
+        wstunnel_port = int(active_cfg.get("wstunnel_port") or 8080)
+
+        us_enabled = config.WG_MODE == "virtual"
+        us_info = VirtualWgTool.get_status()
+        us_running = bool(us_info.get("running"))
+        us_status = (
+            "running"
+            if us_running
+            else ("stopped" if us_enabled else "inactive")
+        )
+
+        wg_native_enabled = config.WG_MODE == "native"
+        if wg_native_enabled:
+            wg_running = False
+            if shutil.which("wg"):
+                res = run_ctl_action(
+                    "wg_show",
+                    {"interface": interface},
+                    fallback_cmd=["wg", "show", interface],
+                )
+                wg_running = res.returncode == 0
+            wg_status = "running" if wg_running else "stopped"
+        else:
+            wg_running = us_running
+            wg_status = "running" if wg_running else "stopped"
+
+        wst_info = WstunnelTool.get_status()
+        wst_running = bool(wst_info.get("running"))
+        wst_status = (
+            "running"
+            if wst_running
+            else ("stopped" if wstunnel_enabled else "disabled")
+        )
+
+        return {
+            "wg_mode": config.WG_MODE,
+            "services": {
+                "wireguard": {
+                    "status": wg_status,
+                    "running": wg_running,
+                    "enabled": True,
+                    "port": listen_port,
+                    "interface": interface if wg_native_enabled else "userspace",
+                },
+                "wstunnel": {
+                    "status": wst_status,
+                    "running": wst_running,
+                    "enabled": wstunnel_enabled,
+                    "port": wstunnel_port,
+                    "pid": wst_info.get("pid"),
+                },
+                "userspace": {
+                    "status": us_status,
+                    "running": us_running,
+                    "enabled": us_enabled,
+                    "port": listen_port,
+                    "pid": us_info.get("pid"),
+                },
+            },
+        }
+
     @staticmethod
     def read_wg_dump(
         interface: str = "wg0", handshake_ttl_seconds: int = 180

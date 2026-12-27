@@ -19,3 +19,23 @@ export interface ConfigApplyResult {
   logs: string[];
   rendered?: Record<string, any>;
 }
+
+export type ServiceStatusState = 'running' | 'stopped' | 'disabled' | 'inactive';
+
+export interface ServiceRuntimeStatus {
+  status: ServiceStatusState;
+  running: boolean;
+  enabled: boolean;
+  port?: number;
+  interface?: string;
+  pid?: number | null;
+}
+
+export interface ServicesStatusResponse {
+  wg_mode: 'native' | 'virtual' | string;
+  services: {
+    wireguard: ServiceRuntimeStatus;
+    wstunnel: ServiceRuntimeStatus;
+    userspace: ServiceRuntimeStatus;
+  };
+}

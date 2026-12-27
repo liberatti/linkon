@@ -229,14 +229,13 @@
   color: #0891b2;
 }
 
-.card-resources-total {
+.card-services-status {
   border-top: 3px solid #8b5cf6;
-  cursor: pointer;
 }
-.card-resources-total:hover {
+.card-services-status:hover {
   box-shadow: 0 6px 20px rgba(139, 92, 246, 0.15);
 }
-.resources-icon-wrapper {
+.services-icon-wrapper {
   background: rgba(139, 92, 246, 0.12);
   color: #7c3aed;
 }
@@ -293,11 +292,6 @@
 .badge-changes {
   background: rgba(6, 182, 212, 0.12);
   color: #0891b2;
-}
-
-.badge-resources {
-  background: rgba(139, 92, 246, 0.12);
-  color: #7c3aed;
 }
 
 .badge-icon {
@@ -568,4 +562,42 @@ mat-card-subtitle {
 .empty-state-box p {
   margin: 0;
   font-size: 0.9rem;
+}
+
+/* Services Status KPI Card */
+.services-compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.service-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.service-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.service-row-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.services-error-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ef4444;
+  font-size: 0.8rem;
 }

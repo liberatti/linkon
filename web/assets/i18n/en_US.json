@@ -24,15 +24,27 @@
       "SPACES": "Total Spaces",
       "SPACES_DESC": "Registered applications and access tokens",
       "CONFIG_CHANGES": "Recent Changes",
-      "CONFIG_CHANGES_DESC": "Configurations changed in the last 5 min",
-      "RESOURCES_TOTAL": "Configuration Audit",
-      "RESOURCES_TOTAL_DESC": "Services under continuous supervision"
+      "CONFIG_CHANGES_DESC": "Configurations changed in the last 5 min"
     },
     "SECTIONS": {
       "AGENTS_TABLE": "Connected Agents Status",
       "AGENTS_TABLE_DESC": "Heartbeat monitoring from the agentd daemon",
       "RECENT_CHANGES": "Latest Configuration Changes",
       "RECENT_CHANGES_DESC": "Changes detected in the recent 5-minute window"
+    },
+    "SERVICES": {
+      "TITLE": "Services Status",
+      "MODE_LABEL": "WG_MODE: {{ mode }}",
+      "WIREGUARD": "WireGuard",
+      "WSTUNNEL": "wstunnel",
+      "USERSPACE": "Userspace",
+      "LOAD_ERROR": "Unable to load services status.",
+      "STATUS": {
+        "RUNNING": "Running",
+        "STOPPED": "Stopped",
+        "DISABLED": "Disabled",
+        "INACTIVE": "Inactive"
+      }
     },
     "TABLE": {
       "SPACE_ID": "Agent / Space",
@@ -313,12 +325,50 @@
     },
     "CONFIG_DIALOG": {
       "TITLE": "Peer Configuration",
+      "OS_LABEL": "Operating System",
+      "OS": {
+        "LINUX": "Linux",
+        "MACOS": "macOS",
+        "WINDOWS": "Windows"
+      },
+      "HOW_TO_CONNECT": "How to connect",
+      "GUIDE": {
+        "DIRECT": {
+          "LINUX": {
+            "STEP_1": "Download {{ filename }} to your machine (requires wireguard-tools).",
+            "STEP_2": "Run the wg-quick command below to bring up the WireGuard tunnel."
+          },
+          "MACOS": {
+            "STEP_1": "Install the WireGuard app from the App Store and download {{ filename }}.",
+            "STEP_2": "Import {{ filename }} in WireGuard and click Activate."
+          },
+          "WINDOWS": {
+            "STEP_1": "Install WireGuard for Windows and download {{ filename }}.",
+            "STEP_2": "Click \"Import tunnel(s) from file\", select {{ filename }}, and click Activate."
+          }
+        },
+        "WSTUNNEL": {
+          "LINUX": {
+            "STEP_1": "Start the wstunnel client command below in a terminal and keep it running.",
+            "STEP_2": "Download {{ filename }} and activate the tunnel with the wg-quick command below."
+          },
+          "MACOS": {
+            "STEP_1": "Start the wstunnel client command below in Terminal (install via brew install wstunnel if needed).",
+            "STEP_2": "Download {{ filename }}, import it into the WireGuard app, and click Activate."
+          },
+          "WINDOWS": {
+            "STEP_1": "Run the wstunnel.exe client command below in PowerShell and keep the window open.",
+            "STEP_2": "Download {{ filename }}, import it into WireGuard for Windows, and click Activate."
+          }
+        }
+      },
       "WSTUNNEL_CMD_LABEL": "wstunnel client command",
+      "WG_QUICK_CMD_LABEL": "WireGuard activation command (Linux)",
       "COPY_CMD": "Copy command",
       "COPY_CONF": "Copy .conf",
       "CMD_COPIED": "wstunnel command copied to clipboard",
-      "CONF_COPIED": "Configuration copied to clipboard",
-      "WSTUNNEL_DISABLED_WARN": "wstunnel is currently disabled in global settings. Enable it and apply the configuration before connecting."
+      "WG_CMD_COPIED": "wg-quick command copied to clipboard",
+      "CONF_COPIED": "Configuration copied to clipboard"
     },
     "SESSIONS": {
       "TITLE": "Sessions & History",

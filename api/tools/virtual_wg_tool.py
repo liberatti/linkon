@@ -166,6 +166,25 @@ class VirtualWgTool:
         return {"success": True, "logs": logs}
 
     @classmethod
+    def get_status(cls) -> Dict[str, Any]:
+        """Return runtime status for the Go userspace WireGuard daemon."""
+        pid = None
+        if os.path.exists(PID_FILE):
+            try:
+                with open(PID_FILE, "r", encoding="utf-8") as fh:
+                    pid_raw = fh.read().strip()
+                if pid_raw.isdigit():
+                    pid = int(pid_raw)
+            except OSError:
+                pid = None
+        running = cls._is_healthy()
+        return {
+            "running": running,
+            "pid": pid if running else None,
+            "installed": bool(shutil.which("linkon-wg-userspace")),
+        }
+
+    @classmethod
     def read_dump(cls, handshake_ttl_seconds: int = 180) -> Dict[str, Dict[str, Any]]:
         """Read live peer handshake and rx/tx counters from the userspace daemon."""
         if not cls._is_healthy():

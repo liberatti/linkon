@@ -61,6 +61,16 @@ def update_config() -> Response:
         return response_error(msg=str(err), code=500)
 
 
+@routes.route("/status", methods=["GET"])
+@has_any_authority(authorities=["viewer", "admin", "superuser"])
+def get_services_status() -> Response:
+    """Retrieve runtime status for wireguard, wstunnel, and userspace services."""
+    try:
+        return response_data(WireGuardTool.get_services_status())
+    except Exception as err:
+        return response_error(msg=str(err), code=500)
+
+
 @routes.route("/apply", methods=["POST"])
 @has_any_authority(authorities=["superuser"])
 def apply_config() -> Response:
