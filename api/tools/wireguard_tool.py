@@ -3,7 +3,6 @@
 import json
 import os
 import shutil
-import subprocess
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -414,9 +413,6 @@ class WireGuardTool:
         logs.append(f"[render] nftables={rendered['nftables']}, ports={rendered['nftables_ports']}")
 
         wg_quick_bin = shutil.which("wg-quick")
-        if config.WG_MODE == "virtual":
-            return VirtualWgTool.read_dump(handshake_ttl_seconds=handshake_ttl_seconds)
-
         wg_bin = shutil.which("wg")
         if not wg_quick_bin or not wg_bin:
             msg = "[wireguard] wg/wg-quick binary not found; skipping interface reload"
