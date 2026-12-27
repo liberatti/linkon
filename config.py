@@ -2,6 +2,7 @@
 
 import json
 import os
+import secrets
 
 from typing import Any
 
@@ -26,9 +27,7 @@ if WG_MODE not in ("native", "virtual"):
     WG_MODE = "native"
 
 # JWT Auth Config
-JWT_SECRET_KEY = os.environ.get(
-    "JWT_SECRET_KEY", "linkon-dev-secret-change-in-production"
-)
+JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY") or secrets.token_urlsafe(32)
 JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
 JWT_AUD = os.environ.get("JWT_AUD", "linkon")
 JWT_EXPIRE = int(os.environ.get("JWT_EXPIRE", 3600))

@@ -124,7 +124,7 @@ services:
     environment:
       DATA_PATH: /data
       WG_MODE: native
-      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-linkon-dev-secret-change-in-production}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-}"
       JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
       JWT_AUD: "${JWT_AUD:-linkon}"
       JWT_EXPIRE: "${JWT_EXPIRE:-3600}"
@@ -155,7 +155,7 @@ services:
       WG_MODE: virtual
       WSTUNNEL_PORT: "8080"
       WSTUNNEL_URL: "${WSTUNNEL_URL:-wss://your-app.example.com}"
-      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-linkon-dev-secret-change-in-production}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-}"
       JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
       JWT_AUD: "${JWT_AUD:-linkon}"
       JWT_EXPIRE: "${JWT_EXPIRE:-3600}"
@@ -176,7 +176,7 @@ Linkon uses built-in **JWT** authentication (`JWTManager` + `bcrypt` password ha
 
 Configure the JWT parameters via environment variables (or `docker-compose.yml`):
 
-- `JWT_SECRET_KEY`: Secret key used to sign and verify JWT tokens (change in production).
+- `JWT_SECRET_KEY`: Secret key used to sign and verify JWT tokens (if omitted, a random key is generated at startup via `secrets.token_urlsafe(32)`).
 - `JWT_ALGORITHM`: Signing algorithm (default: `HS256`).
 - `JWT_AUD`: Expected JWT audience claim (default: `linkon`).
 - `JWT_EXPIRE`: Access token lifetime in seconds (default: `3600`).

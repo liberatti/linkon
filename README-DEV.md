@@ -61,6 +61,12 @@ linkon/
 docker compose up -d --build
 ```
 
+For the userspace WireGuard runtime, use the dedicated non-root Compose file:
+
+```bash
+docker compose -f docker-compose-virtual.yml up -d --build
+```
+
 | Endpoint / Port | Purpose | Notes |
 |---|---|---|
 | `http://localhost:5000` | Web UI & REST API | Flask + Gunicorn (`gevent`) |

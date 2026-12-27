@@ -38,6 +38,12 @@ def _scheduler():
         time.sleep(1)
 
 
+def on_starting(server):
+    """Gunicorn master process initialization hook."""
+    if not os.environ.get("JWT_SECRET_KEY"):
+        os.environ["JWT_SECRET_KEY"] = _config.JWT_SECRET_KEY
+
+
 def post_fork(server, worker):
     """Gunicorn post-fork hook initializing instance roles, tasks, and background threads."""
     db_file = os.path.join(_config.DB_PATH, "app.duckdb")
