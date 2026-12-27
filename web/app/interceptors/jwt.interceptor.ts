@@ -1,0 +1,128 @@
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { inject, NgZone } from '@angular/core';
+import { catchError, of, switchMap, throwError } from 'rxjs';
+import { APIErrorResponse } from 'app/models/shared';
+import { AuthTokens } from 'app/models/auth';
+import { AuthService } from 'app/services/auth.service';
+import { NotificationService } from 'app/services/notification.service';
+
+function isAuthEndpoint(url: string): boolean {
+  return (
+    url.includes('auth/login') ||
+    url.includes('auth/register') ||
+    url.includes('auth/refresh')
+  );
+}
+
+function isStaticAsset(url: string): boolean {
+  return (
+    url.includes('/assets/') ||
+    url.includes('/i18n/') ||
+    url.endsWith('.json') ||
+    url.endsWith('.svg') ||
+    url.endsWith('.png') ||
+    url.endsWith('.ico')
+  );
+}
+
+function attachTokenAndHeaders(req: HttpRequest<any>, token: string | null): HttpRequest<any> {
+  let cloned = req;
+  if (token) {
+    cloned = cloned.clone({
+      headers: cloned.headers.set('Authorization', `Bearer ${token}`)
+    });
+  }
+  if (cloned.body && !cloned.headers.has('Content-Type') && !(cloned.body instanceof FormData)) {
+    cloned = cloned.clone({
+      headers: cloned.headers.set('Content-Type', 'application/json')
+    });
+  }
+  return cloned;
+}
+
+export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
+  const ngZone = inject(NgZone);
+  const authService = inject(AuthService);
+  const notificationService = inject(NotificationService);
+
+  if (isStaticAsset(req.url)) {
+    return next(req);
+  }
+
+  if (isAuthEndpoint(req.url)) {
+    let authReq = req;
+    if (req.body && !req.headers.has('Content-Type') && !(req.body instanceof FormData)) {
+      authReq = authReq.clone({
+        headers: authReq.headers.set('Content-Type', 'application/json')
+      });
+    }
+    return next(authReq);
+  }
+
+  function isAPIErrorResponse(error: any): error is APIErrorResponse {
+    return (
+      typeof error?.error?.code === 'number' &&
+      typeof error?.error?.message === 'string' &&
+      typeof error?.error?.method === 'string' &&
+      typeof error?.error?.url === 'string'
+    );
+  }
+
+  if (authService.hasValidRefreshToken() && authService.isTokenExpired(undefined, 30)) {
+    return authService.refreshToken().pipe(
+      catchError((refreshErr: any) => {
+        if (!authService.isTokenExpired(undefined, 0)) {
+          return of(null);
+        }
+        ngZone.run(() => {
+          authService.resetTokens();
+          authService.redirectToLogin();
+        });
+        return throwError(() => refreshErr);
+      }),
+      switchMap((newTokens: AuthTokens | null) => {
+        const tokenToUse = newTokens?.access_token || authService.getAccessToken();
+        return next(attachTokenAndHeaders(req, tokenToUse));
+      })
+    );
+  }
+
+  const authReq = attachTokenAndHeaders(req, authService.getAccessToken());
+
+  return next(authReq).pipe(
+    catchError((err: any) => {
+      if (err instanceof HttpErrorResponse) {
+        if (err.status === 401 && !isAuthEndpoint(req.url)) {
+          if (authService.hasValidRefreshToken()) {
+            return authService.refreshToken().pipe(
+              catchError(() => {
+                ngZone.run(() => {
+                  authService.resetTokens();
+                  authService.redirectToLogin();
+                });
+                return throwError(() => err);
+              }),
+              switchMap((newTokens: AuthTokens) => {
+                return next(attachTokenAndHeaders(req, newTokens.access_token));
+              })
+            );
+          }
+          ngZone.run(() => {
+            authService.resetTokens();
+            authService.redirectToLogin();
+          });
+          return throwError(() => err);
+        }
+
+        if (isAPIErrorResponse(err)) {
+          notificationService.openSnackBar(`[${err.error.code}] ${err.error.message}`);
+        } else {
+          console.error('Unknown error:', { status: err.status, message: err.message });
+        }
+      } else {
+        console.error('An error occurred:', err);
+      }
+      return throwError(() => err);
+    })
+  );
+};

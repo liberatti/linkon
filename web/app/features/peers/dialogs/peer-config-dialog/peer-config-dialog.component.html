@@ -1,0 +1,76 @@
+<h2 mat-dialog-title>
+  <span translate="PEERS.CONFIG_DIALOG.TITLE"></span>
+  <span class="peer-badge">{{ data.peer.name }}</span>
+</h2>
+
+<mat-dialog-content class="config-dialog-content">
+  <mat-form-field appearance="outline" class="mode-field" subscriptSizing="dynamic">
+    <mat-label translate="PEERS.MANAGEMENT.FORM.TRANSPORT_MODE_LABEL"></mat-label>
+    <mat-icon matPrefix>swap_horiz</mat-icon>
+    <mat-select [value]="selectedMode()" (selectionChange)="onModeChange($event.value)">
+      <mat-option value="direct">{{ 'PEERS.TRANSPORT_MODES.DIRECT' | translate }}</mat-option>
+      <mat-option value="wstunnel">{{ 'PEERS.TRANSPORT_MODES.WSTUNNEL' | translate }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="32"></mat-spinner>
+    </div>
+  } @else if (bundle(); as cfg) {
+    @if (selectedMode() === 'wstunnel' && !cfg.wstunnel_enabled) {
+      <div class="warning-banner">
+        <mat-icon>warning</mat-icon>
+        <span translate="PEERS.CONFIG_DIALOG.WSTUNNEL_DISABLED_WARN"></span>
+      </div>
+    }
+
+    @if (selectedMode() === 'wstunnel' && cfg.wstunnel_command) {
+      <div class="code-card">
+        <div class="code-card-header">
+          <div class="header-label-group">
+            <mat-icon class="header-icon">terminal</mat-icon>
+            <span class="section-label" translate="PEERS.CONFIG_DIALOG.WSTUNNEL_CMD_LABEL"></span>
+          </div>
+          <button
+            mat-stroked-button
+            type="button"
+            class="copy-btn"
+            (click)="copyText(cfg.wstunnel_command, 'PEERS.CONFIG_DIALOG.CMD_COPIED')">
+            <mat-icon>content_copy</mat-icon>
+            <span translate="PEERS.CONFIG_DIALOG.COPY_CMD"></span>
+          </button>
+        </div>
+        <pre class="code-block command-block"><code>{{ cfg.wstunnel_command }}</code></pre>
+      </div>
+    }
+
+    <div class="code-card">
+      <div class="code-card-header">
+        <div class="header-label-group">
+          <mat-icon class="header-icon">description</mat-icon>
+          <span class="section-label">{{ cfg.filename }}</span>
+        </div>
+        <button
+          mat-stroked-button
+          type="button"
+          class="copy-btn"
+          (click)="copyText(cfg.config_content, 'PEERS.CONFIG_DIALOG.CONF_COPIED')">
+          <mat-icon>content_copy</mat-icon>
+          <span translate="PEERS.CONFIG_DIALOG.COPY_CONF"></span>
+        </button>
+      </div>
+      <pre class="code-block conf-block"><code>{{ cfg.config_content }}</code></pre>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()">
+    <span translate="ACTIONS.CLOSE"></span>
+  </button>
+  <button mat-flat-button color="primary" type="button" (click)="downloadFile()" [disabled]="isLoading() || !bundle()">
+    <mat-icon>download</mat-icon>
+    <span translate="PEERS.MANAGEMENT.DOWNLOAD_CONFIG"></span>
+  </button>
+</mat-dialog-actions>

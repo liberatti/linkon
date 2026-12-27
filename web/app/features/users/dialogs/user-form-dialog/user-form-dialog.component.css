@@ -1,0 +1,32 @@
+.dialog-subtitle {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.user-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.name-row,
+.role-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.toggle-field {
+  display: flex;
+  align-items: center;
+  padding-bottom: 16px;
+}
+
+@media (max-width: 520px) {
+  .name-row,
+  .role-row {
+    grid-template-columns: 1fr;
+  }
+}

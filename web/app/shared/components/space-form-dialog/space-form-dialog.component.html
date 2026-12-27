@@ -1,0 +1,88 @@
+<div class="space-form-container">
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <div class="header-icon-box">
+      <mat-icon>{{ isEditMode() ? 'edit' : 'domain_add' }}</mat-icon>
+    </div>
+    <div class="header-titles">
+      <h2 mat-dialog-title class="dialog-title">
+        @if (isEditMode()) {
+          <span translate="SPACES.MANAGEMENT.FORM.TITLE_EDIT"></span>
+        } @else {
+          <span translate="SPACES.MANAGEMENT.FORM.TITLE_NEW"></span>
+        }
+      </h2>
+      <p class="dialog-subtitle">
+        @if (isEditMode()) {
+          <span translate="SPACES.MANAGEMENT.FORM.SUBTITLE_EDIT"></span>
+        } @else {
+          <span translate="SPACES.MANAGEMENT.FORM.SUBTITLE_NEW"></span>
+        }
+      </p>
+    </div>
+    <button mat-icon-button (click)="onCancel()" class="close-btn" [matTooltip]="'ACTIONS.CLOSE' | translate">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Form Content -->
+  <mat-dialog-content class="dialog-content">
+    <form (ngSubmit)="onSubmit()" class="space-form" id="spaceForm">
+      <!-- Space Name Field -->
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label translate="SPACES.MANAGEMENT.FORM.NAME_LABEL"></mat-label>
+        <mat-icon matPrefix class="field-icon">label</mat-icon>
+        <input matInput
+               name="spaceName"
+               [ngModel]="name()"
+               (ngModelChange)="name.set($event)"
+               [placeholder]="'SPACES.MANAGEMENT.FORM.NAME_PLACEHOLDER' | translate"
+               required
+               minlength="3"
+               autocomplete="off"
+               #nameModel="ngModel" />
+        @if (nameModel.invalid && (nameModel.dirty || nameModel.touched)) {
+          @if (nameModel.errors?.['required']) {
+            <mat-error translate="SPACES.MANAGEMENT.FORM.NAME_REQUIRED"></mat-error>
+          } @else if (nameModel.errors?.['minlength']) {
+            <mat-error translate="SPACES.MANAGEMENT.FORM.NAME_MINLENGTH"></mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <!-- Description Field -->
+      <mat-form-field appearance="outline" class="form-field full-width">
+        <mat-label translate="SPACES.MANAGEMENT.FORM.DESCRIPTION_LABEL"></mat-label>
+        <mat-icon matPrefix class="field-icon">notes</mat-icon>
+        <textarea matInput
+                  name="spaceDescription"
+                  rows="3"
+                  [ngModel]="description()"
+                  (ngModelChange)="description.set($event)"
+                  [placeholder]="'SPACES.MANAGEMENT.FORM.DESCRIPTION_PLACEHOLDER' | translate"></textarea>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <!-- Dialog Actions -->
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button type="button" (click)="onCancel()" class="btn-cancel" [disabled]="isSubmitting()">
+      <span translate="ACTIONS.CANCEL"></span>
+    </button>
+    <button mat-flat-button
+            color="primary"
+            type="submit"
+            form="spaceForm"
+            class="btn-submit"
+            [disabled]="!isValid() || isSubmitting()">
+      @if (isSubmitting()) {
+        <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+      }
+      @if (isEditMode()) {
+        <span translate="SPACES.MANAGEMENT.FORM.SUBMIT_UPDATE"></span>
+      } @else {
+        <span translate="SPACES.MANAGEMENT.FORM.SUBMIT_CREATE"></span>
+      }
+    </button>
+  </mat-dialog-actions>
+</div>

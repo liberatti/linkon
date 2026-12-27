@@ -1,0 +1,159 @@
+<mat-sidenav-container class="admin-container" [hasBackdrop]="isMobile()"
+  [class.sidebar-collapsed]="isCollapsed() && !isMobile()">
+  <!-- Sidenav leveraging Angular Material primitives -->
+  <mat-sidenav #sidenav class="admin-sidebar" [mode]="isMobile() ? 'over' : 'side'" [opened]="sidenavOpened()"
+    [class.collapsed]="isCollapsed() && !isMobile()">
+
+    <!-- Header: Logo + Collapse/Dock Button -->
+    <div class="sidebar-header" [class.collapsed]="isCollapsed() && !isMobile()">
+      @if (!isCollapsed() || isMobile()) {
+      <div class="brand" routerLink="/dashboard" (click)="onNavClick()">
+        <mat-icon class="brand-logo">shield</mat-icon>
+        <span class="brand-name" translate="NAVBAR.BRAND"></span>
+      </div>
+      @if (!isMobile()) {
+      <button mat-icon-button class="sidebar-dock-btn" (click)="toggleCollapse()"
+        [matTooltip]="'ACTIONS.COLLAPSE' | translate" matTooltipPosition="right">
+        <svg class="dock-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </button>
+      }
+      } @else {
+      <button mat-icon-button class="sidebar-dock-btn" (click)="toggleCollapse()"
+        [matTooltip]="'ACTIONS.EXPAND' | translate" matTooltipPosition="right">
+        <svg class="dock-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </button>
+      }
+    </div>
+
+    <!-- Space Selector Combo -->
+    <div class="space-selector-wrapper" [class.collapsed]="isCollapsed() && !isMobile()">
+      @if (!isCollapsed() || isMobile()) {
+      <button type="button" class="space-combo-btn" (click)="openSpaceDialog()"
+        [matTooltip]="'SPACES.SELECTOR.TOOLTIP' | translate" matTooltipPosition="right">
+        <div class="space-combo-icon">
+          <mat-icon>domain</mat-icon>
+        </div>
+        <span class="space-combo-text">{{ selectedSpace()?.name || ('SPACES.SELECTOR.SELECT' | translate)
+          }}</span>
+        <mat-icon class="space-combo-arrow">expand_more</mat-icon>
+      </button>
+      } @else {
+      <button type="button" class="space-combo-mini-btn" (click)="openSpaceDialog()"
+        [matTooltip]="selectedSpace()?.name || ('SPACES.SELECTOR.SELECT' | translate)" matTooltipPosition="right">
+        <mat-icon>domain</mat-icon>
+      </button>
+      }
+    </div>
+
+    <!-- Navigation Menu Items (Angular Material mat-nav-list) -->
+    <mat-nav-list class="sidebar-nav">
+      @for (item of menuItems(); track item.id) {
+      <a mat-list-item [routerLink]="item.routerLink" routerLinkActive="active-nav-item" (click)="onNavClick()"
+        class="nav-item" [class.icon-only]="isCollapsed() && !isMobile()"
+        [matTooltip]="(isCollapsed() && !isMobile()) ? (item.labelKey | translate) : ''"
+        matTooltipPosition="right">
+        <mat-icon matListItemIcon class="nav-icon">{{ item.icon }}</mat-icon>
+        @if (!isCollapsed() || isMobile()) {
+        <span matListItemTitle class="nav-label" [translate]="item.labelKey"></span>
+        }
+      </a>
+      }
+    </mat-nav-list>
+
+    <div class="sidebar-spacer"></div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Footer: Angular Material Action List for Actions & Profile -->
+    <div class="sidebar-footer" [class.collapsed]="isCollapsed() && !isMobile()">
+      @if (!isCollapsed() || isMobile()) {
+      <div class="profile-card">
+        <div class="user-avatar">{{ getUserInitial() }}</div>
+        <div class="user-details">
+          <span class="user-name" [matTooltip]="getUserDisplayName()">{{ getUserDisplayName() }}</span>
+          <span class="user-org">LinkOn</span>
+        </div>
+        <div class="footer-meta-actions">
+          @if (canApplyConfig()) {
+          <button mat-icon-button class="apply-btn" (click)="openApplyDialog()"
+            [matTooltip]="'CONFIG.BTN_APPLY' | translate" matTooltipPosition="above">
+            <mat-icon>notifications</mat-icon>
+          </button>
+          }
+          <button mat-icon-button class="logout-btn" (click)="logout()"
+            [matTooltip]="'NAVBAR.LOGOUT' | translate" matTooltipPosition="above">
+            <mat-icon>logout</mat-icon>
+          </button>
+        </div>
+      </div>
+      } @else {
+      <mat-action-list class="footer-actions collapsed">
+        @if (canApplyConfig()) {
+        <button mat-list-item class="nav-item icon-only" (click)="openApplyDialog()"
+          [matTooltip]="'CONFIG.BTN_APPLY' | translate" matTooltipPosition="right">
+          <mat-icon matListItemIcon class="nav-icon">notifications</mat-icon>
+        </button>
+        }
+        <button mat-list-item class="nav-item icon-only" (click)="logout()"
+          [matTooltip]="('NAVBAR.LOGOUT' | translate) + ' (' + getUserDisplayName() + ')'" matTooltipPosition="right">
+          <div matListItemAvatar class="user-avatar mini">{{ getUserInitial() }}</div>
+        </button>
+      </mat-action-list>
+      }
+    </div>
+  </mat-sidenav>
+
+  <!-- Content Area -->
+  <mat-sidenav-content class="admin-main">
+    @if (isMobile()) {
+    <!-- Minimalist Mobile Toolbar (Angular Material Primitive) -->
+    <mat-toolbar class="mobile-toolbar">
+      <button mat-icon-button (click)="toggleSidebar()" [matTooltip]="'ACTIONS.TOGGLE_SIDEBAR' | translate">
+        <svg class="dock-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="9" y1="3" x2="9" y2="21"></line>
+        </svg>
+      </button>
+
+      <span class="mobile-brand">
+        <mat-icon class="brand-icon">shield</mat-icon>
+        <span class="brand-name" translate="NAVBAR.BRAND"></span>
+      </span>
+
+
+
+      <span class="toolbar-spacer"></span>
+
+      @if (canApplyConfig()) {
+      <button mat-icon-button (click)="openApplyDialog()" [matTooltip]="'CONFIG.BTN_APPLY' | translate">
+        <mat-icon>notifications</mat-icon>
+      </button>
+      }
+
+      <button mat-icon-button (click)="logout()" [matTooltip]="'NAVBAR.LOGOUT' | translate">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+    }
+
+    <!-- Page Content Container -->
+    <main class="admin-content">
+      <div class="page-container animate-in">
+        <router-outlet></router-outlet>
+      </div>
+
+      <footer class="admin-footer">
+        <span translate="NAVBAR.FOOTER_COPYRIGHT"></span>
+      </footer>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

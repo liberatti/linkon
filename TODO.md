@@ -1,0 +1,1 @@
+space_id, user_id, role

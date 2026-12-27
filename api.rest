@@ -1,0 +1,79 @@
+###
+# Global Variables
+###
+@baseUrl = http://localhost:5000/linkon/api
+@keycloakUrl = http://localhost:9000
+@realm = master
+@clientId = linkon-web
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NjA1NjY0NzgsImlhdCI6MTc2MDU2Mjg3OCwiaWQiOiIzZjViMmFkZS00MDNjLTQ4YTQtOTZkNS0wMDExNDM5NmYyYzEiLCJ1c2VybmFtZSI6InRlc3QifQ.7h079070wW0sH1uJ-0x6f5a3q3r3w1y0
+
+### 1. Get Public OIDC Configuration (Keycloak)
+GET {{baseUrl}}/oauth/config
+Accept: application/json
+###
+
+### 5. Get Authenticated User Profile (Direct Keycloak OIDC UserInfo)
+GET {{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/userinfo
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+###
+
+###############################################################################
+# SPACES (CRUD)
+###############################################################################
+
+### 1. List Spaces (Paginated)
+GET {{baseUrl}}/space?page=1&per_page=10
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+###
+
+### 2. Get Space by ID
+GET {{baseUrl}}/space/{{spaceId}}
+Authorization: Bearer {{authToken}}
+Accept: application/json
+
+###
+
+### 3. Create New Space
+# @name createSpace
+POST {{baseUrl}}/space
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Space Alpha",
+  "description": "Detailed description of Space Alpha"
+}
+
+###
+
+### 4. Update Space (Full - PUT)
+PUT {{baseUrl}}/space/{{spaceId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Space Alpha Updated",
+  "description": "Updated description of Space Alpha"
+}
+
+###
+
+### 5. Update Space (Partial - PATCH)
+PATCH {{baseUrl}}/space/{{spaceId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "description": "Updated description via patch"
+}
+
+###
+
+### 6. Delete Space
+DELETE {{baseUrl}}/space/{{spaceId}}
+Authorization: Bearer {{authToken}}
+Accept: application/json

@@ -1,0 +1,31 @@
+<h2 mat-dialog-title>
+  <span translate="CONFIG.APPLY_DIALOG.TITLE"></span>
+</h2>
+
+<mat-dialog-content class="apply-dialog-content">
+  @if (isApplying()) {
+    <div class="applying-state">
+      <mat-spinner diameter="32"></mat-spinner>
+      <span translate="CONFIG.APPLY_DIALOG.APPLYING"></span>
+    </div>
+  } @else if (success() === null) {
+    <p class="ready-desc" translate="CONFIG.APPLY_DIALOG.READY_DESC"></p>
+  } @else {
+    <div class="apply-status-banner" [class.error]="success() === false">
+      <mat-icon>{{ success() ? 'check_circle' : 'error_outline' }}</mat-icon>
+      <span [translate]="success() ? 'CONFIG.APPLY_DIALOG.SUCCESS' : 'CONFIG.APPLY_DIALOG.ERROR'"></span>
+    </div>
+
+    <pre class="apply-logs">{{ logs().join('\n') }}</pre>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="close()" [disabled]="isApplying()">
+    <span translate="ACTIONS.CLOSE"></span>
+  </button>
+  <button mat-flat-button color="primary" type="button" (click)="runApply()" [disabled]="isApplying()">
+    <mat-icon>play_arrow</mat-icon>
+    <span translate="CONFIG.APPLY_DIALOG.BTN_APPLY_NOW"></span>
+  </button>
+</mat-dialog-actions>

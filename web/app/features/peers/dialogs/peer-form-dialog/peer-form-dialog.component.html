@@ -1,0 +1,99 @@
+<h2 mat-dialog-title>
+  <span [translate]="isEditMode() ? 'PEERS.MANAGEMENT.FORM.TITLE_EDIT' : 'PEERS.MANAGEMENT.FORM.TITLE_NEW'"></span>
+</h2>
+
+<mat-dialog-content>
+  <p class="dialog-subtitle"
+    [translate]="isEditMode() ? 'PEERS.MANAGEMENT.FORM.SUBTITLE_EDIT' : 'PEERS.MANAGEMENT.FORM.SUBTITLE_NEW'">
+  </p>
+
+  <form [formGroup]="form" class="peer-form" id="peerForm" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="outline">
+      <mat-label translate="PEERS.MANAGEMENT.FORM.NAME_LABEL"></mat-label>
+      <mat-icon matPrefix>devices</mat-icon>
+      <input
+        matInput
+        formControlName="name"
+        [placeholder]="'PEERS.MANAGEMENT.FORM.NAME_PLACEHOLDER' | translate"
+      />
+      @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+        <mat-error translate="PEERS.MANAGEMENT.FORM.NAME_REQUIRED"></mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label translate="PEERS.MANAGEMENT.FORM.IP_LABEL"></mat-label>
+      <mat-icon matPrefix>lan</mat-icon>
+      <input
+        matInput
+        formControlName="local_ip"
+        readonly
+        class="font-mono"
+        [placeholder]="'PEERS.MANAGEMENT.FORM.IP_PLACEHOLDER' | translate"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label translate="PEERS.MANAGEMENT.FORM.TRANSPORT_MODE_LABEL"></mat-label>
+      <mat-icon matPrefix>swap_horiz</mat-icon>
+      <mat-select formControlName="transport_mode">
+        <mat-option value="direct">{{ 'PEERS.TRANSPORT_MODES.DIRECT' | translate }}</mat-option>
+        <mat-option value="wstunnel">{{ 'PEERS.TRANSPORT_MODES.WSTUNNEL' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (isEditMode()) {
+      <mat-form-field appearance="outline">
+        <mat-label translate="PEERS.MANAGEMENT.FORM.PUBLIC_KEY_LABEL"></mat-label>
+        <mat-icon matPrefix>vpn_key</mat-icon>
+        <input matInput formControlName="public_key" readonly class="font-mono" />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="regenerateKeys()"
+          [disabled]="isRegeneratingKeys() || isRegeneratingPsk() || isSubmitting()"
+          [matTooltip]="'PEERS.MANAGEMENT.FORM.REGENERATE_KEYS' | translate"
+          [attr.aria-label]="'PEERS.MANAGEMENT.FORM.REGENERATE_KEYS' | translate">
+          @if (isRegeneratingKeys()) {
+            <mat-spinner diameter="18"></mat-spinner>
+          } @else {
+            <mat-icon>refresh</mat-icon>
+          }
+        </button>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label translate="PEERS.MANAGEMENT.FORM.PRESHARED_KEY_LABEL"></mat-label>
+        <mat-icon matPrefix>enhanced_encryption</mat-icon>
+        <input matInput formControlName="preshared_key" readonly class="font-mono" />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="regeneratePresharedKey()"
+          [disabled]="isRegeneratingPsk() || isRegeneratingKeys() || isSubmitting()"
+          [matTooltip]="'PEERS.MANAGEMENT.FORM.REGENERATE_PSK' | translate"
+          [attr.aria-label]="'PEERS.MANAGEMENT.FORM.REGENERATE_PSK' | translate">
+          @if (isRegeneratingPsk()) {
+            <mat-spinner diameter="18"></mat-spinner>
+          } @else {
+            <mat-icon>refresh</mat-icon>
+          }
+        </button>
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSubmitting()">
+    <span translate="ACTIONS.CANCEL"></span>
+  </button>
+  <button mat-flat-button color="primary" type="submit" form="peerForm" [disabled]="isSubmitting()">
+    @if (isSubmitting()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    }
+    <span [translate]="isEditMode() ? 'PEERS.MANAGEMENT.FORM.SUBMIT_UPDATE' : 'PEERS.MANAGEMENT.FORM.SUBMIT_CREATE'"></span>
+  </button>
+</mat-dialog-actions>

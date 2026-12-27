@@ -1,0 +1,441 @@
+{
+  "NAVBAR": {
+    "BRAND": "Linkon",
+    "BRAND_SUBTITLE": "Ingress Público & Roteamento WireGuard®",
+    "DASHBOARD": "Painel de Controle",
+    "SPACES": "Espaços",
+    "PEERS": "Peers",
+    "RULES": "Regras de Acesso",
+    "USERS": "Usuários",
+    "CONFIG": "Configurações",
+    "RESOURCES": "Auditoria de Configuração",
+    "CONFIG_AUDIT": "Auditoria de Configuração",
+    "LOGOUT": "Sair",
+    "FOOTER_COPYRIGHT": "© 2026 Linkon · Ingress Público & Roteamento WireGuard®"
+  },
+  "DASHBOARD": {
+    "TITLE": "Painel de Controle",
+    "SUBTITLE": "Visão geral em tempo real de agentes, recursos e alterações de configuração",
+    "REFRESH": "Atualizar",
+    "LAST_UPDATE": "Última atualização: {{ time }}",
+    "CARDS": {
+      "AGENTS": "Agentes Monitorados",
+      "AGENTS_DESC": "Instâncias agentd conectadas (5 min)",
+      "SPACES": "Total de Espaços",
+      "SPACES_DESC": "Aplicações e tokens de acesso cadastrados",
+      "CONFIG_CHANGES": "Alterações Recentes",
+      "CONFIG_CHANGES_DESC": "Configurações alteradas nos últimos 5 min",
+      "RESOURCES_TOTAL": "Auditoria de Configuração",
+      "RESOURCES_TOTAL_DESC": "Serviços sob supervisão contínua"
+    },
+    "SECTIONS": {
+      "AGENTS_TABLE": "Status dos Agentes Conectados",
+      "AGENTS_TABLE_DESC": "Monitoramento de batimentos cardíacos (heartbeat) do daemon agentd",
+      "RECENT_CHANGES": "Últimas Alterações de Configuração",
+      "RECENT_CHANGES_DESC": "Alterações detectadas na janela recente de 5 minutos"
+    },
+    "TABLE": {
+      "SPACE_ID": "Agente / Espaço",
+      "SERVER": "Servidor / Host",
+      "STATUS": "Estado",
+      "STATUS_ONLINE": "Online",
+      "STATUS_OFFLINE": "Offline (> 5 min)",
+      "SERVICES_COUNT": "Serviços Coletados",
+      "LAST_HEARTBEAT": "Último Heartbeat",
+      "UPTIME": "Tempo Ativo",
+      "VERSION": "Versão",
+      "NO_AGENTS": "Nenhum agente registrado até o momento.",
+      "RESOURCE": "Recurso",
+      "VERSION_NUM": "Versão",
+      "AUTHOR": "Autor / Origem",
+      "REASON": "Motivo",
+      "TIMESTAMP": "Horário",
+      "NO_CHANGES": "Nenhuma alteração de configuração registrada nos últimos 5 minutos."
+    }
+  },
+  "AUTH": {
+    "LOGIN": {
+      "TITLE": "Linkon",
+      "SUBTITLE": "Ingress Público & Roteamento WireGuard®",
+      "SECURITY_BADGE": "Plataforma de Ingress & Roteamento WireGuard®",
+      "SYSTEM_STATUS": "Sistema Operacional · JWT Auth",
+      "SELECT_LANG": "Alternar Idioma",
+      "LANG_EN": "English",
+      "LANG_PT": "Português",
+      "EMAIL_LABEL": "Usuário / E-mail",
+      "EMAIL_PLACEHOLDER": "usuario ou email@exemplo.com",
+      "PASSWORD_LABEL": "Senha",
+      "PASSWORD_PLACEHOLDER": "Digite sua senha",
+      "PASSWORD_SHOW": "Mostrar senha",
+      "PASSWORD_HIDE": "Ocultar senha",
+      "BTN_LOGIN": "Entrar no Console",
+      "BTN_AUTHENTICATING": "Autenticando...",
+      "ERROR_REQUIRED_USERNAME": "O usuário ou e-mail é obrigatório",
+      "ERROR_INVALID_EMAIL": "Formato de e-mail inválido",
+      "ERROR_REQUIRED_PASSWORD": "A senha é obrigatória",
+      "FOOTER": "© {{ year }} Linkon - Ingress Público & Roteamento WireGuard®"
+    },
+    "REGISTER": {
+      "TITLE": "Criar Conta",
+      "SUBTITLE": "Cadastre-se para gerenciar túneis e espaços no Linkon",
+      "USERNAME_LABEL": "Usuário",
+      "USERNAME_PLACEHOLDER": "ex.: joao.silva",
+      "EMAIL_LABEL": "E-mail",
+      "EMAIL_PLACEHOLDER": "email@exemplo.com",
+      "FIRST_NAME_LABEL": "Nome",
+      "FIRST_NAME_PLACEHOLDER": "João",
+      "LAST_NAME_LABEL": "Sobrenome",
+      "LAST_NAME_PLACEHOLDER": "Silva",
+      "PASSWORD_PLACEHOLDER": "Mínimo de 6 caracteres",
+      "BTN_SUBMIT": "Criar Conta",
+      "BTN_REGISTERING": "Criando conta...",
+      "ERROR_REQUIRED_USERNAME": "O nome de usuário é obrigatório",
+      "ERROR_MIN_USERNAME": "O usuário deve ter no mínimo 3 caracteres",
+      "ERROR_REQUIRED_EMAIL": "O e-mail é obrigatório",
+      "ERROR_MIN_PASSWORD": "A senha deve ter no mínimo 6 caracteres",
+      "HAS_ACCOUNT": "Já possui uma conta?",
+      "LOGIN_LINK": "Entrar"
+    },
+    "ERRORS": {
+      "INVALID_CREDENTIALS": "Usuário/e-mail ou senha inválidos.",
+      "INACTIVE_ACCOUNT": "Esta conta está desativada.",
+      "CONFLICT": "Nome de usuário ou e-mail já cadastrado.",
+      "GENERIC": "Não foi possível autenticar. Tente novamente."
+    }
+  },
+  "ACTIONS": {
+    "CREATE": "Criar",
+    "EDIT": "Editar",
+    "DELETE": "Excluir",
+    "SEARCH": "Buscar",
+    "SAVE": "Salvar",
+    "CANCEL": "Cancelar",
+    "CONFIRM": "Confirmar",
+    "CLOSE": "Fechar",
+    "COLLAPSE": "Recolher",
+    "EXPAND": "Expandir",
+    "TOGGLE_SIDEBAR": "Alternar Menu Lateral"
+  },
+  "PAGINATOR": {
+    "ITEMS_PER_PAGE": "Itens por página:",
+    "NEXT_PAGE": "Próxima página",
+    "PREVIOUS_PAGE": "Página anterior",
+    "FIRST_PAGE": "Primeira página",
+    "LAST_PAGE": "Última página"
+  },
+  "DIALOGS": {
+    "CONFIRM_DELETE": {
+      "TITLE": "Confirmar Exclusão",
+      "MESSAGE": "Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita."
+    }
+  },
+  "NOTIFICATIONS": {
+    "SUCCESS_SAVE": "Salvo com sucesso",
+    "SUCCESS_DELETE": "Removido com sucesso",
+    "ERROR_GENERIC": "Ocorreu um erro ao processar a requisição"
+  },
+  "FORMAT": {
+    "DISPLAY": {
+      "DATETIME": "DD/MM/YYYY HH:mm:ss",
+      "DATE": "DD/MM/YYYY"
+    }
+  },
+  "SPACES": {
+    "SELECTOR": {
+      "LABEL": "Espaço",
+      "SELECT": "Selecionar Espaço",
+      "TOOLTIP": "Alternar espaço ativo"
+    },
+    "DIALOG": {
+      "TITLE": "Selecionar Espaço",
+      "SUBTITLE": "Escolha o espaço ativo para o seu ambiente",
+      "SEARCH_PLACEHOLDER": "Buscar espaço...",
+      "NO_SPACES": "Nenhum espaço encontrado.",
+      "ACTIVE_BADGE": "Ativo"
+    },
+    "MANAGEMENT": {
+      "TITLE": "Gerenciamento de Espaços",
+      "SUBTITLE": "Crie, edite e gerencie os espaços e ambientes da plataforma",
+      "BTN_NEW": "Novo Espaço",
+      "SEARCH_PLACEHOLDER": "Filtrar por nome ou descrição...",
+      "TOTAL_LABEL": "Total de Espaços",
+      "ACTIVE_LABEL": "Espaço Ativo",
+      "EMPTY_TITLE": "Nenhum espaço encontrado",
+      "EMPTY_DESC": "Não há espaços cadastrados ou correspondentes ao filtro de busca.",
+      "EMPTY_BTN": "Cadastrar Primeiro Espaço",
+      "ACTIVATE_TOOLTIP": "Definir como espaço ativo",
+      "ACTIVE_BADGE": "Ativo",
+      "FORM": {
+        "TITLE_NEW": "Novo Espaço",
+        "TITLE_EDIT": "Editar Espaço",
+        "SUBTITLE_NEW": "Preencha as informações para cadastrar um novo espaço",
+        "SUBTITLE_EDIT": "Atualize as informações do espaço",
+        "NAME_LABEL": "Nome do Espaço",
+        "NAME_PLACEHOLDER": "ex.: producao-br",
+        "NAME_REQUIRED": "O nome do espaço é obrigatório",
+        "NAME_MINLENGTH": "O nome deve ter no mínimo 3 caracteres",
+        "DESCRIPTION_LABEL": "Descrição",
+        "DESCRIPTION_PLACEHOLDER": "Breve descrição sobre a finalidade deste espaço",
+        "SUBMIT_CREATE": "Criar Espaço",
+        "SUBMIT_UPDATE": "Salvar Alterações"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Excluir Espaço",
+        "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o espaço \"{{ name }}\"? Esta ação não pode ser desfeita.",
+        "SUCCESS": "Espaço removido com sucesso",
+        "ERROR": "Falha ao remover o espaço"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Espaço criado com sucesso",
+        "UPDATE_SUCCESS": "Espaço atualizado com sucesso",
+        "ACTIVATED_SUCCESS": "Espaço \"{{ name }}\" definido como ativo"
+      },
+      "TABLE": {
+        "NAME": "Nome",
+        "DESCRIPTION": "Descrição",
+        "CREATED_AT": "Criado em",
+        "UPDATED_AT": "Atualizado em",
+        "ACTIONS": "Ações"
+      }
+    }
+  },
+  "USERS": {
+    "MANAGEMENT": {
+      "TITLE": "Gerenciamento de Usuários",
+      "SUBTITLE": "Crie, edite e gerencie usuários locais e permissões de acesso",
+      "BTN_NEW": "Novo Usuário",
+      "SEARCH_PLACEHOLDER": "Filtrar por usuário, e-mail ou nome...",
+      "TOTAL_LABEL": "Total de Usuários",
+      "ACTIVE_LABEL": "Usuários Ativos",
+      "EMPTY_TITLE": "Nenhum usuário encontrado",
+      "EMPTY_DESC": "Não há usuários cadastrados ou correspondentes ao filtro de busca.",
+      "STATUS_ACTIVE": "Ativo",
+      "STATUS_INACTIVE": "Inativo",
+      "ROLES": {
+        "SUPERUSER": "Superusuário",
+        "ADMIN": "Administrador",
+        "VIEWER": "Visualizador"
+      },
+      "FORM": {
+        "TITLE_NEW": "Novo Usuário",
+        "TITLE_EDIT": "Editar Usuário",
+        "SUBTITLE_NEW": "Preencha as informações para cadastrar um usuário local",
+        "SUBTITLE_EDIT": "Atualize as informações e permissões do usuário",
+        "USERNAME_LABEL": "Usuário",
+        "USERNAME_PLACEHOLDER": "ex.: joao.silva",
+        "EMAIL_LABEL": "E-mail",
+        "EMAIL_PLACEHOLDER": "email@exemplo.com",
+        "ROLE_LABEL": "Perfil",
+        "ACTIVE_LABEL": "Conta Ativa",
+        "PASSWORD_OPTIONAL_LABEL": "Nova Senha (opcional)",
+        "SUBMIT_CREATE": "Criar Usuário",
+        "SUBMIT_UPDATE": "Salvar Alterações"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Excluir Usuário",
+        "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o usuário \"{{ username }}\"? Esta ação não pode ser desfeita.",
+        "SUCCESS": "Usuário removido com sucesso",
+        "ERROR": "Falha ao remover o usuário"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Usuário criado com sucesso",
+        "UPDATE_SUCCESS": "Usuário atualizado com sucesso"
+      },
+      "TABLE": {
+        "USERNAME": "Usuário",
+        "EMAIL": "E-mail",
+        "NAME": "Nome",
+        "ROLE": "Perfil",
+        "STATUS": "Status",
+        "CREATED_AT": "Criado em",
+        "ACTIONS": "Ações"
+      }
+    }
+  },
+  "PEERS": {
+    "MANAGEMENT": {
+      "TITLE": "Gerenciamento de Peers",
+      "SUBTITLE": "Dispositivos WireGuard, chaves de túnel e certificados SSL vinculados ao espaço ativo",
+      "BTN_NEW": "Novo Peer",
+      "SEARCH_PLACEHOLDER": "Filtrar por nome, IP ou chave pública...",
+      "EMPTY_TITLE": "Nenhum peer encontrado",
+      "EMPTY_DESC": "Cadastre o primeiro peer WireGuard para este espaço.",
+      "STATUS_CONNECTED": "Connected",
+      "STATUS_DISCONNECTED": "Disconnected",
+      "DOWNLOAD_CONFIG": "Baixar configuração (.conf)",
+      "FORM": {
+        "TITLE_NEW": "Novo Peer",
+        "TITLE_EDIT": "Editar Peer",
+        "SUBTITLE_NEW": "Cadastre um peer e gere suas chaves WireGuard e certificado SSL",
+        "SUBTITLE_EDIT": "Atualize as configurações do peer",
+        "NAME_LABEL": "Nome do Peer",
+        "NAME_PLACEHOLDER": "ex.: user1-notebook",
+        "NAME_REQUIRED": "O nome do peer é obrigatório",
+        "IP_LABEL": "IP Overlay",
+        "IP_PLACEHOLDER": "ex.: 10.100.1.10",
+        "TRANSPORT_MODE_LABEL": "Modo de Transporte",
+        "PUBLIC_KEY_LABEL": "Chave Pública WireGuard",
+        "REGENERATE_KEYS": "Regerar par de chaves WireGuard",
+        "REGENERATE_KEYS_CONFIRM": "Regerar o par de chaves invalidará o arquivo .conf atual deste peer. Deseja continuar?",
+        "PRESHARED_KEY_LABEL": "PresharedKey (PSK)",
+        "REGENERATE_PSK": "Regerar PresharedKey",
+        "REGENERATE_PSK_CONFIRM": "Regerar a PresharedKey invalidará o arquivo .conf atual deste peer. Deseja continuar?",
+        "STATUS_LABEL": "Status",
+        "REMOTE_IP_LABEL": "IP de Origem",
+        "CONNECTION_TIME_LABEL": "Tempo de Conexão",
+        "SUBMIT_CREATE": "Criar Peer",
+        "SUBMIT_UPDATE": "Salvar Alterações"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Excluir Peer",
+        "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o peer \"{{ name }}\"? O certificado SSL associado será revogado.",
+        "SUCCESS": "Peer removido com sucesso",
+        "ERROR": "Falha ao remover o peer"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Peer criado com sucesso",
+        "UPDATE_SUCCESS": "Peer atualizado com sucesso",
+        "KEYS_REGENERATED": "Par de chaves WireGuard regerado com sucesso",
+        "PSK_REGENERATED": "PresharedKey regerada com sucesso",
+        "DOWNLOAD_ERROR": "Falha ao baixar o arquivo de configuração"
+      },
+      "TABLE": {
+        "NAME": "Nome",
+        "IP": "IP Overlay",
+        "LAST_CONNECTED_AT": "Última Conexão",
+        "STATUS": "Status",
+        "ACTIONS": "Ações"
+      }
+    },
+    "TRANSPORT_MODES": {
+      "DIRECT": "UDP Padrão",
+      "WSTUNNEL": "WebSocket (wstunnel)"
+    },
+    "CONFIG_DIALOG": {
+      "TITLE": "Configuração do Peer",
+      "WSTUNNEL_CMD_LABEL": "Comando do wstunnel client",
+      "COPY_CMD": "Copiar comando",
+      "COPY_CONF": "Copiar .conf",
+      "CMD_COPIED": "Comando wstunnel copiado para a área de transferência",
+      "CONF_COPIED": "Configuração copiada para a área de transferência",
+      "WSTUNNEL_DISABLED_WARN": "O wstunnel está desabilitado nas configurações globais. Habilite-o e aplique a configuração antes de conectar."
+    },
+    "SESSIONS": {
+      "TITLE": "Sessões e Histórico",
+      "BTN_TOOLTIP": "Sessão ativa e histórico de conexões",
+      "ACTIVE_TITLE": "Sessão Ativa",
+      "NO_ACTIVE": "Nenhuma sessão ativa no momento.",
+      "HISTORY_TITLE": "Histórico de Conexões",
+      "EMPTY_HISTORY": "Nenhuma sessão registrada para este peer.",
+      "BYTES_SENT": "Bytes Enviados",
+      "BYTES_RECEIVED": "Bytes Recebidos",
+      "TABLE": {
+        "CONNECTED_AT": "Data de Conexão",
+        "REMOTE_IP": "IP da Conexão",
+        "DURATION": "Tempo de Conexão",
+        "BYTES_SENT": "Enviados",
+        "BYTES_RECEIVED": "Recebidos",
+        "STATE": "Status"
+      }
+    }
+  },
+  "RULES": {
+    "MANAGEMENT": {
+      "TITLE": "Regras de Acesso",
+      "SUBTITLE": "Liberação granular de portas intra-Space entre peers (gerenciada pelo owner do espaço)",
+      "BTN_NEW": "Nova Regra",
+      "EMPTY_TITLE": "Nenhuma regra cadastrada",
+      "EMPTY_DESC": "Por padrão, todo tráfego entre peers deste espaço é bloqueado (DROP).",
+      "FORM": {
+        "TITLE_NEW": "Nova Regra de Acesso",
+        "TITLE_EDIT": "Editar Regra de Acesso",
+        "SUBTITLE_NEW": "Selecione o tipo de regra e os parâmetros de acesso",
+        "SUBTITLE_EDIT": "Atualize o tipo de regra ou os parâmetros de acesso",
+        "TYPE_LABEL": "Tipo",
+        "TYPE_ROUTING_HINT": "Liberação interna entre peers (peer <-> peer:porta)",
+        "TYPE_SERVICE_HINT": "Exposição externa via WireGuard (internet -> porta:wireguard -> peer:porta)",
+        "SRC_PEER_LABEL": "Peer de Origem",
+        "DST_PEER_LABEL": "Peer de Destino",
+        "PROTO_LABEL": "Protocolo",
+        "LISTEN_PORT_LABEL": "Porta no WireGuard",
+        "TARGET_PORT_LABEL": "Porta no Peer",
+        "PORT_LABEL": "Porta",
+        "SUBMIT_CREATE": "Criar Regra",
+        "SUBMIT_UPDATE": "Salvar Alterações"
+      },
+      "DELETE": {
+        "CONFIRM_TITLE": "Excluir Regra",
+        "CONFIRM_MESSAGE": "Deseja remover a liberação da porta {{ port }} ({{ proto }})?",
+        "SUCCESS": "Regra removida com sucesso",
+        "ERROR": "Falha ao remover a regra"
+      },
+      "NOTIFICATIONS": {
+        "CREATE_SUCCESS": "Regra criada com sucesso",
+        "UPDATE_SUCCESS": "Regra atualizada com sucesso"
+      },
+      "ERRORS": {
+        "SAME_PEER": "Os peers de origem e destino devem ser diferentes."
+      },
+      "TYPES": {
+        "ROUTING": "Routing",
+        "SERVICE": "Service"
+      },
+      "TABLE": {
+        "TYPE": "Tipo",
+        "INTERNET": "Internet",
+        "SRC_PEER": "Origem",
+        "DST_PEER": "Destino",
+        "PROTO": "Protocolo",
+        "PORT": "Porta",
+        "ACTIONS": "Ações"
+      }
+    }
+  },
+  "CONFIG": {
+    "TITLE": "Configurações WireGuard",
+    "SUBTITLE": "Parâmetros globais do servidor Hub e geração de arquivos .conf dos peers",
+    "BTN_APPLY": "Aplicar Configuração",
+    "BTN_EXPORT": "Exportar",
+    "BTN_IMPORT": "Importar",
+    "IMPORT_CONFIRM": "A importação removerá todos os dados atuais da base (usuários, espaços, peers, sessões, regras e configurações) e executará o seed do arquivo selecionado. Deseja continuar?",
+    "APPLY_DIALOG": {
+      "TITLE": "Aplicar Configuração",
+      "READY_DESC": "Clique em \"Aplicar Agora\" para gerar e sincronizar as configurações WireGuard e nftables sem derrubar conexões ativas.",
+      "BTN_APPLY_NOW": "Aplicar Agora",
+      "APPLYING": "Aplicando configurações WireGuard e nftables...",
+      "SUCCESS": "Configuração aplicada com sucesso",
+      "ERROR": "Falha ao aplicar configuração"
+    },
+    "FORM": {
+      "ENDPOINT_LABEL": "Endpoint Público (DNS ou IP)",
+      "ENDPOINT_PLACEHOLDER": "ex.: vpn.seudominio.com ou 192.168.63.2",
+      "ENDPOINT_HINT": "Nome DNS ou IP público utilizado pelos clientes no [Peer] Endpoint",
+      "ENDPOINT_REQUIRED": "O endpoint público é obrigatório",
+      "PUBLIC_PORT_LABEL": "Porta Pública UDP (Client)",
+      "PUBLIC_PORT_HINT": "Porta UDP externa usada pelos clientes (padrão: 51820)",
+      "LISTEN_PORT_LABEL": "Porta UDP (ListenPort)",
+      "SERVER_ADDRESS_LABEL": "Endereço Overlay do Servidor",
+      "DNS_LABEL": "DNS (opcional)",
+      "DNS_PLACEHOLDER": "ex.: 1.1.1.1",
+      "KEEPALIVE_LABEL": "PersistentKeepalive (segundos)",
+      "MTU_LABEL": "MTU",
+      "WSTUNNEL_SECTION_TITLE": "Túnel WebSocket (wstunnel)",
+      "WSTUNNEL_SECTION_DESC": "Encapsule o tráfego UDP do WireGuard em WebSocket (ws/wss) em paralelo ao modo UDP padrão",
+      "WSTUNNEL_ENABLED_LABEL": "Habilitar servidor wstunnel",
+      "WSTUNNEL_PORT_LABEL": "Porta TCP do wstunnel",
+      "WSTUNNEL_PORT_HINT": "Porta TCP no container para conexões WebSocket (padrão: 8080)",
+      "WSTUNNEL_URL_LABEL": "URL Pública do wstunnel",
+      "WSTUNNEL_URL_PLACEHOLDER": "ex.: wss://vpn.seudominio.com ou ws://host:8080",
+      "WSTUNNEL_URL_HINT": "URL pública ws:// ou wss:// usada pelos clientes wstunnel",
+      "WSTUNNEL_PATH_PREFIX_LABEL": "Prefixo de Path HTTP Upgrade (opcional)",
+      "WSTUNNEL_PATH_PREFIX_PLACEHOLDER": "ex.: wg"
+    },
+    "NOTIFICATIONS": {
+      "SAVE_SUCCESS": "Configurações salvas com sucesso",
+      "EXPORT_SUCCESS": "config.json exportado com sucesso",
+      "IMPORT_SUCCESS": "Base restaurada e seed executado com sucesso",
+      "IMPORT_ERROR": "Falha ao importar config.json",
+      "IMPORT_INVALID_FILE": "Arquivo config.json inválido"
+    }
+  }
+}

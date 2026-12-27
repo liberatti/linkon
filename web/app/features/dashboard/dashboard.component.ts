@@ -1,0 +1,121 @@
+import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatTableModule } from '@angular/material/table';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
+import moment from 'moment';
+import { HealthService } from 'app/services/health.service';
+import { DashboardMetrics } from 'app/models/health';
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    MatCardModule,
+    MatIconModule,
+    MatButtonModule,
+    MatChipsModule,
+    MatTableModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule,
+    TranslatePipe,
+    TranslateDirective
+  ],
+  templateUrl: './dashboard.component.html',
+  styleUrls: ['./dashboard.component.css']
+})
+export class DashboardComponent implements OnInit, OnDestroy {
+  private healthService = inject(HealthService);
+
+  readonly metrics = signal<DashboardMetrics | null>(null);
+  readonly loading = signal<boolean>(true);
+  readonly isRefreshing = signal<boolean>(false);
+  readonly error = signal<string | null>(null);
+  readonly lastUpdated = signal<string>('');
+
+  readonly agentColumns: string[] = [
+    'space_id',
+    'server',
+    'status',
+    'services_count',
+    'uptime_seconds',
+    'last_seen'
+  ];
+
+  readonly changesColumns: string[] = [
+    'identifier',
+    'version_num',
+    'created_by',
+    'created_at',
+    'reason'
+  ];
+
+  private pollInterval: any;
+
+  ngOnInit(): void {
+    this.fetchMetrics(true);
+    // Poll every 15 seconds to keep heartbeats and changes updated
+    this.pollInterval = setInterval(() => {
+      this.fetchMetrics(false);
+    }, 15000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.pollInterval) {
+      clearInterval(this.pollInterval);
+    }
+  }
+
+  fetchMetrics(isInitial: boolean = false): void {
+    if (isInitial) {
+      this.loading.set(true);
+    } else {
+      this.isRefreshing.set(true);
+    }
+    this.error.set(null);
+
+    // 300 seconds (5 min) for agent heartbeat timeout, 5 min for config changes
+    this.healthService.getDashboardMetrics(300, 5).subscribe({
+      next: (data: DashboardMetrics) => {
+        this.metrics.set(data);
+        this.lastUpdated.set(moment().format('HH:mm:ss'));
+        this.loading.set(false);
+        this.isRefreshing.set(false);
+      },
+      error: (err: any) => {
+        console.error('[Dashboard] Error fetching metrics:', err);
+        this.error.set(err?.message || 'Falha ao carregar dados do dashboard');
+        this.loading.set(false);
+        this.isRefreshing.set(false);
+      }
+    });
+  }
+
+  formatRelativeTime(isoDate: string): string {
+    if (!isoDate) return '-';
+    return moment(isoDate).fromNow();
+  }
+
+  formatUptime(seconds?: number): string {
+    if (seconds === undefined || seconds === null) return '-';
+    const duration = moment.duration(seconds, 'seconds');
+    const hours = Math.floor(duration.asHours());
+    const mins = duration.minutes();
+    const secs = duration.seconds();
+    if (hours > 0) {
+      return `${hours}h ${mins}m`;
+    }
+    if (mins > 0) {
+      return `${mins}m ${secs}s`;
+    }
+    return `${secs}s`;
+  }
+}

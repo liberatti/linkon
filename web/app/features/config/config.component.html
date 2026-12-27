@@ -1,0 +1,164 @@
+<div class="config-wrapper animate-in">
+  <header class="config-header">
+    <div class="header-titles">
+      <h1 class="page-title" translate="CONFIG.TITLE"></h1>
+      <p class="page-subtitle" translate="CONFIG.SUBTITLE"></p>
+    </div>
+    @if (canEdit()) {
+      <div class="header-actions">
+        <input
+          #importFileInput
+          type="file"
+          accept="application/json,.json"
+          hidden
+          (change)="onImportFileSelected($event)"
+        />
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="exportConfig()"
+          [disabled]="isExporting() || isImporting()">
+          <mat-icon>download</mat-icon>
+          <span translate="CONFIG.BTN_EXPORT"></span>
+        </button>
+        <button
+          mat-stroked-button
+          color="warn"
+          type="button"
+          (click)="importFileInput.click()"
+          [disabled]="isImporting() || isExporting()">
+          @if (isImporting()) {
+            <mat-spinner diameter="18"></mat-spinner>
+          } @else {
+            <mat-icon>upload</mat-icon>
+          }
+          <span translate="CONFIG.BTN_IMPORT"></span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <mat-card class="config-card glass-card">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="form" class="config-form" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label translate="CONFIG.FORM.ENDPOINT_LABEL"></mat-label>
+          <mat-icon matPrefix>dns</mat-icon>
+          <input
+            matInput
+            formControlName="endpoint"
+            [placeholder]="'CONFIG.FORM.ENDPOINT_PLACEHOLDER' | translate"
+          />
+          <mat-hint translate="CONFIG.FORM.ENDPOINT_HINT"></mat-hint>
+          @if (form.controls.endpoint.hasError('required') && form.controls.endpoint.touched) {
+            <mat-error translate="CONFIG.FORM.ENDPOINT_REQUIRED"></mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label translate="CONFIG.FORM.PUBLIC_PORT_LABEL"></mat-label>
+          <mat-icon matPrefix>vpn_key</mat-icon>
+          <input matInput type="number" min="1" max="65535" formControlName="public_port" />
+          <mat-hint translate="CONFIG.FORM.PUBLIC_PORT_HINT"></mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label translate="CONFIG.FORM.LISTEN_PORT_LABEL"></mat-label>
+          <mat-icon matPrefix>router</mat-icon>
+          <input matInput type="number" min="1" max="65535" formControlName="listen_port" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label translate="CONFIG.FORM.SERVER_ADDRESS_LABEL"></mat-label>
+          <mat-icon matPrefix>lan</mat-icon>
+          <input matInput formControlName="server_address" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label translate="CONFIG.FORM.DNS_LABEL"></mat-label>
+          <mat-icon matPrefix>public</mat-icon>
+          <input
+            matInput
+            formControlName="dns"
+            [placeholder]="'CONFIG.FORM.DNS_PLACEHOLDER' | translate"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label translate="CONFIG.FORM.KEEPALIVE_LABEL"></mat-label>
+          <mat-icon matPrefix>timer</mat-icon>
+          <input matInput type="number" min="0" max="65535" formControlName="persistent_keepalive" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label translate="CONFIG.FORM.MTU_LABEL"></mat-label>
+          <mat-icon matPrefix>settings_ethernet</mat-icon>
+          <input matInput type="number" min="576" max="9000" formControlName="mtu" />
+        </mat-form-field>
+
+        <div class="wstunnel-section full-span">
+          <div class="wstunnel-header">
+            <div>
+              <h3 class="section-title" translate="CONFIG.FORM.WSTUNNEL_SECTION_TITLE"></h3>
+              <p class="section-subtitle" translate="CONFIG.FORM.WSTUNNEL_SECTION_DESC"></p>
+            </div>
+            <mat-slide-toggle formControlName="wstunnel_enabled" color="primary">
+              <span translate="CONFIG.FORM.WSTUNNEL_ENABLED_LABEL"></span>
+            </mat-slide-toggle>
+          </div>
+
+          <div class="wstunnel-fields">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label translate="CONFIG.FORM.WSTUNNEL_PORT_LABEL"></mat-label>
+              <mat-icon matPrefix>hub</mat-icon>
+              <input matInput type="number" min="1" max="65535" formControlName="wstunnel_port" />
+              <mat-hint translate="CONFIG.FORM.WSTUNNEL_PORT_HINT"></mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label translate="CONFIG.FORM.WSTUNNEL_URL_LABEL"></mat-label>
+              <mat-icon matPrefix>link</mat-icon>
+              <input
+                matInput
+                formControlName="wstunnel_url"
+                [placeholder]="'CONFIG.FORM.WSTUNNEL_URL_PLACEHOLDER' | translate"
+              />
+              <mat-hint translate="CONFIG.FORM.WSTUNNEL_URL_HINT"></mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-span">
+              <mat-label translate="CONFIG.FORM.WSTUNNEL_PATH_PREFIX_LABEL"></mat-label>
+              <mat-icon matPrefix>route</mat-icon>
+              <input
+                matInput
+                formControlName="wstunnel_path_prefix"
+                [placeholder]="'CONFIG.FORM.WSTUNNEL_PATH_PREFIX_PLACEHOLDER' | translate"
+              />
+            </mat-form-field>
+          </div>
+        </div>
+
+        @if (canEdit()) {
+          <div class="form-actions full-span">
+            <button mat-stroked-button color="primary" type="button" (click)="openApplyDialog()" [disabled]="isSaving()">
+              <mat-icon>play_arrow</mat-icon>
+              <span translate="CONFIG.BTN_APPLY"></span>
+            </button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="isSaving() || form.invalid">
+              @if (isSaving()) {
+                <mat-spinner diameter="18"></mat-spinner>
+              } @else {
+                <mat-icon>save</mat-icon>
+              }
+              <span translate="ACTIONS.SAVE"></span>
+            </button>
+          </div>
+        }
+      </form>
+    }
+  </mat-card>
+</div>

@@ -1,0 +1,100 @@
+<h2 mat-dialog-title>
+  <span>{{ data.peer.name }} · {{ 'PEERS.SESSIONS.TITLE' | translate }}</span>
+</h2>
+
+<mat-dialog-content class="sessions-dialog-content">
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+  } @else {
+    <div class="active-session-card">
+      <div class="section-header">
+        <span class="section-title" translate="PEERS.SESSIONS.ACTIVE_TITLE"></span>
+        <span class="status-badge" [class.inactive]="!activeSession()?.connected">
+          {{ (activeSession()?.connected ? 'PEERS.MANAGEMENT.STATUS_CONNECTED' : 'PEERS.MANAGEMENT.STATUS_DISCONNECTED') | translate }}
+        </span>
+      </div>
+
+      @if (activeSession()?.connected) {
+        <div class="active-metrics-grid">
+          <div class="metric-item">
+            <span class="metric-label" translate="PEERS.MANAGEMENT.FORM.REMOTE_IP_LABEL"></span>
+            <span class="metric-value font-mono">{{ formatEndpoint(activeSession()?.remote_ip, activeSession()?.remote_port) }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" translate="PEERS.MANAGEMENT.FORM.CONNECTION_TIME_LABEL"></span>
+            <span class="metric-value font-mono">{{ formatDuration(activeSession()?.last_connected_at, 'activated') }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" translate="PEERS.SESSIONS.BYTES_SENT"></span>
+            <span class="metric-value font-mono">{{ formatBytes(activeSession()?.bytes_sent) }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label" translate="PEERS.SESSIONS.BYTES_RECEIVED"></span>
+            <span class="metric-value font-mono">{{ formatBytes(activeSession()?.bytes_received) }}</span>
+          </div>
+        </div>
+      } @else {
+        <p class="no-active-text" translate="PEERS.SESSIONS.NO_ACTIVE"></p>
+      }
+    </div>
+
+    <h3 class="history-title" translate="PEERS.SESSIONS.HISTORY_TITLE"></h3>
+
+    @if (history().length === 0) {
+      <p class="empty-history" translate="PEERS.SESSIONS.EMPTY_HISTORY"></p>
+    } @else {
+      <div class="history-scroll">
+        <table mat-table [dataSource]="history()" class="history-table">
+          <ng-container matColumnDef="created_at">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.SESSIONS.TABLE.CONNECTED_AT"></th>
+            <td mat-cell *matCellDef="let row">{{ formatDate(row.created_at) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="remote_ip">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.SESSIONS.TABLE.REMOTE_IP"></th>
+            <td mat-cell *matCellDef="let row" class="font-mono">{{ formatEndpoint(row.remote_ip, row.remote_port) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="duration">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.SESSIONS.TABLE.DURATION"></th>
+            <td mat-cell *matCellDef="let row" class="font-mono">{{ formatDuration(row.created_at, row.state) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="bytes_sent">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.SESSIONS.TABLE.BYTES_SENT"></th>
+            <td mat-cell *matCellDef="let row" class="font-mono">{{ formatBytes(row.bytes_sent) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="bytes_received">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.SESSIONS.TABLE.BYTES_RECEIVED"></th>
+            <td mat-cell *matCellDef="let row" class="font-mono">{{ formatBytes(row.bytes_received) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="state">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.SESSIONS.TABLE.STATE"></th>
+            <td mat-cell *matCellDef="let row">
+              <span class="status-badge" [class.inactive]="row.state !== 'activated'">
+                {{ (row.state === 'activated' ? 'PEERS.MANAGEMENT.STATUS_CONNECTED' : 'PEERS.MANAGEMENT.STATUS_DISCONNECTED') | translate }}
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="loadSessions()" [disabled]="isLoading()">
+    <mat-icon>refresh</mat-icon>
+    <span translate="DASHBOARD.REFRESH"></span>
+  </button>
+  <button mat-flat-button color="primary" type="button" (click)="close()">
+    <span translate="ACTIONS.CLOSE"></span>
+  </button>
+</mat-dialog-actions>

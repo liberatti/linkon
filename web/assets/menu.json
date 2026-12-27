@@ -1,0 +1,32 @@
+[
+  {
+    "id": "dashboard",
+    "routerLink": "/dashboard",
+    "icon": "home",
+    "labelKey": "NAVBAR.DASHBOARD"
+  },
+  {
+    "id": "peers",
+    "routerLink": "/peers",
+    "icon": "devices",
+    "labelKey": "NAVBAR.PEERS"
+  },
+  {
+    "id": "rules",
+    "routerLink": "/rules",
+    "icon": "security",
+    "labelKey": "NAVBAR.RULES"
+  },
+  {
+    "id": "users",
+    "routerLink": "/users",
+    "icon": "group",
+    "labelKey": "NAVBAR.USERS"
+  },
+  {
+    "id": "config",
+    "routerLink": "/config",
+    "icon": "settings",
+    "labelKey": "NAVBAR.CONFIG"
+  }
+]

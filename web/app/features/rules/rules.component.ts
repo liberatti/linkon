@@ -1,0 +1,197 @@
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTableModule } from '@angular/material/table';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AccessRule } from 'app/models/rule';
+import { Peer } from 'app/models/peer';
+import { RuleService } from 'app/services/rule.service';
+import { PeerService } from 'app/services/peer.service';
+import { SpaceService } from 'app/services/space.service';
+import { AuthService } from 'app/services/auth.service';
+import { NotificationService } from 'app/services/notification.service';
+import { ConfirmDialogComponent } from 'app/shared/components/confirm-dialog/confirm-dialog.component';
+import { RuleFormDialogComponent } from 'app/features/rules/dialogs/rule-form-dialog/rule-form-dialog.component';
+
+@Component({
+  selector: 'app-rules',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
+    MatTableModule,
+    MatProgressSpinnerModule,
+    MatDialogModule,
+    TranslateDirective,
+    TranslatePipe
+  ],
+  templateUrl: './rules.component.html',
+  styleUrls: ['./rules.component.css']
+})
+export class RulesComponent implements OnInit {
+  private ruleService = inject(RuleService);
+  private peerService = inject(PeerService);
+  private spaceService = inject(SpaceService);
+  private authService = inject(AuthService);
+  private notificationService = inject(NotificationService);
+  private translate = inject(TranslateService);
+  private dialog = inject(MatDialog);
+
+  readonly rules = signal<AccessRule[]>([]);
+  readonly peers = signal<Peer[]>([]);
+  readonly isLoading = signal<boolean>(true);
+  readonly selectedSpace = this.spaceService.selectedSpace;
+
+  readonly isSpaceOwner = computed(() => {
+    const space = this.selectedSpace();
+    const userId = this.authService.currentUser?.id;
+    return Boolean(space?.owner_id && userId && String(space.owner_id) === String(userId));
+  });
+
+  readonly displayedColumns: string[] = [
+    'rule_type',
+    'src_peer',
+    'dst_peer',
+    'proto',
+    'port',
+    'actions'
+  ];
+
+  private readonly peersById = computed(() => {
+    const map = new Map<string, Peer>();
+    this.peers().forEach((p) => map.set(p.id, p));
+    return map;
+  });
+
+  constructor() {
+    effect(() => {
+      const space = this.selectedSpace();
+      if (space?.id !== undefined) {
+        this.loadData();
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  loadData(): void {
+    const spaceId = this.selectedSpace()?.id;
+    if (spaceId === undefined) {
+      this.isLoading.set(false);
+      return;
+    }
+
+    this.isLoading.set(true);
+    this.peerService.getBySpace(spaceId).subscribe({
+      next: (res) => this.peers.set(res?.data || []),
+      error: () => {}
+    });
+
+    this.ruleService.listBySpace(spaceId).subscribe({
+      next: (list) => {
+        this.rules.set(list || []);
+        this.isLoading.set(false);
+      },
+      error: () => {
+        this.isLoading.set(false);
+        this.notificationService.error(
+          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
+        );
+      }
+    });
+  }
+
+  getPeerLabel(peerId?: string | null): string {
+    if (!peerId) return '-';
+    const peer = this.peersById().get(peerId);
+    return peer ? `${peer.name} (${peer.local_ip})` : peerId;
+  }
+
+  getSourceLabel(rule: AccessRule): string {
+    if (rule.rule_type === 'service') {
+      const internet = this.translate.instant('RULES.MANAGEMENT.TABLE.INTERNET');
+      return rule.listen_port ? `${internet}:${rule.listen_port}` : internet;
+    }
+    return this.getPeerLabel(rule.src_peer_id);
+  }
+
+  getPortLabel(rule: AccessRule): string {
+    if (rule.rule_type === 'service' && rule.listen_port && rule.listen_port !== rule.port) {
+      return `${rule.listen_port} → ${rule.port}`;
+    }
+    return String(rule.port);
+  }
+
+  openCreateDialog(): void {
+    const spaceId = this.selectedSpace()?.id;
+    if (spaceId === undefined || !this.isSpaceOwner()) return;
+
+    const dialogRef = this.dialog.open(RuleFormDialogComponent, {
+      width: '480px',
+      maxWidth: '92vw',
+      data: { spaceId, peers: this.peers() }
+    });
+
+    dialogRef.afterClosed().subscribe((created: AccessRule | undefined) => {
+      if (created) this.loadData();
+    });
+  }
+
+  openEditDialog(rule: AccessRule): void {
+    const spaceId = this.selectedSpace()?.id;
+    if (spaceId === undefined || !this.isSpaceOwner()) return;
+
+    const dialogRef = this.dialog.open(RuleFormDialogComponent, {
+      width: '480px',
+      maxWidth: '92vw',
+      data: { spaceId, peers: this.peers(), rule }
+    });
+
+    dialogRef.afterClosed().subscribe((updated: AccessRule | undefined) => {
+      if (updated) this.loadData();
+    });
+  }
+
+  deleteRule(rule: AccessRule): void {
+    const spaceId = this.selectedSpace()?.id;
+    if (spaceId === undefined || !this.isSpaceOwner()) return;
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        title: this.translate.instant('RULES.MANAGEMENT.DELETE.CONFIRM_TITLE'),
+        message: this.translate.instant('RULES.MANAGEMENT.DELETE.CONFIRM_MESSAGE', {
+          port: rule.port,
+          proto: rule.proto.toUpperCase()
+        })
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
+      this.ruleService.deleteRule(spaceId, rule.id).subscribe({
+        next: () => {
+          this.notificationService.success(
+            this.translate.instant('RULES.MANAGEMENT.DELETE.SUCCESS')
+          );
+          this.loadData();
+        },
+        error: () => {
+          this.notificationService.error(
+            this.translate.instant('RULES.MANAGEMENT.DELETE.ERROR')
+          );
+        }
+      });
+    });
+  }
+}

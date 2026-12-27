@@ -1,0 +1,109 @@
+<div class="peers-wrapper animate-in">
+  <header class="peers-header">
+    <div class="header-titles">
+      <div class="title-with-badge">
+        <h1 class="page-title" translate="PEERS.MANAGEMENT.TITLE"></h1>
+        <span class="count-badge">{{ filteredPeers().length }}</span>
+      </div>
+      <p class="page-subtitle" translate="PEERS.MANAGEMENT.SUBTITLE"></p>
+    </div>
+
+    <div class="header-actions">
+      <button mat-button class="refresh-button" (click)="loadPeers()" [disabled]="isLoading()"
+        [matTooltip]="'DASHBOARD.REFRESH' | translate">
+        <mat-icon [class.spin]="isLoading()">refresh</mat-icon>
+        <span class="btn-text" translate="DASHBOARD.REFRESH"></span>
+      </button>
+
+      <button mat-flat-button color="primary" (click)="openCreateDialog()" [disabled]="!selectedSpace()">
+        <mat-icon>add</mat-icon>
+        <span translate="PEERS.MANAGEMENT.BTN_NEW"></span>
+      </button>
+    </div>
+  </header>
+
+  <mat-card class="peers-table-card glass-card">
+    <div class="table-toolbar">
+      <div class="search-box">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input
+          type="text"
+          class="search-input"
+          [placeholder]="'PEERS.MANAGEMENT.SEARCH_PLACEHOLDER' | translate"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+        @if (searchQuery()) {
+          <button mat-icon-button class="clear-btn" (click)="searchQuery.set('')" [matTooltip]="'ACTIONS.CLOSE' | translate">
+            <mat-icon>clear</mat-icon>
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-state">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+    } @else if (filteredPeers().length === 0) {
+      <div class="empty-state">
+        <mat-icon class="empty-icon">devices_other</mat-icon>
+        <h3 translate="PEERS.MANAGEMENT.EMPTY_TITLE"></h3>
+        <p translate="PEERS.MANAGEMENT.EMPTY_DESC"></p>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table mat-table [dataSource]="filteredPeers()" class="peers-table">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.MANAGEMENT.TABLE.NAME"></th>
+            <td mat-cell *matCellDef="let peer">
+              <span class="peer-name">{{ peer.name }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="local_ip">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.MANAGEMENT.TABLE.IP"></th>
+            <td mat-cell *matCellDef="let peer" class="font-mono">{{ peer.local_ip }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="last_connected_at">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.MANAGEMENT.TABLE.LAST_CONNECTED_AT"></th>
+            <td mat-cell *matCellDef="let peer">{{ formatDate(peer.last_connected_at) }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef translate="PEERS.MANAGEMENT.TABLE.STATUS"></th>
+            <td mat-cell *matCellDef="let peer">
+              <button
+                type="button"
+                class="status-badge status-chip-btn"
+                [class.inactive]="!peer.connected"
+                (click)="openSessionsDialog(peer)"
+                [matTooltip]="'PEERS.SESSIONS.BTN_TOOLTIP' | translate">
+                {{ (peer.connected ? 'PEERS.MANAGEMENT.STATUS_CONNECTED' : 'PEERS.MANAGEMENT.STATUS_DISCONNECTED') | translate }}
+              </button>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="actions-header" translate="PEERS.MANAGEMENT.TABLE.ACTIONS"></th>
+            <td mat-cell *matCellDef="let peer" class="actions-cell">
+              <button mat-icon-button (click)="downloadConfig(peer)" [matTooltip]="'PEERS.MANAGEMENT.DOWNLOAD_CONFIG' | translate">
+                <mat-icon>download</mat-icon>
+              </button>
+              <button mat-icon-button (click)="openEditDialog(peer)" [matTooltip]="'ACTIONS.EDIT' | translate">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deletePeer(peer)" [matTooltip]="'ACTIONS.DELETE' | translate">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    }
+  </mat-card>
+</div>
