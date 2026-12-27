@@ -17,6 +17,7 @@ linkon/
 │   ├── services/               # Business logic (auth_service)
 │   ├── tools/                  # Operational tools (wireguard_tool, wstunnel_tool, virtual_wg_tool, pki_tool)
 │   ├── gunicorn_config.py      # Gunicorn worker lifecycle and 15s session sync scheduler
+│   ├── gunicorn_controller.py  # Root-owned Unix-socket daemon for WireGuard/nftables (WG_MODE=native)
 │   ├── routes.py               # Blueprint registration & SPA fallback
 │   └── tasks.py                # DB schema initialization, seeding, and peer session sync
 ├── engine/                     # WireGuard, nftables, and userspace runtime
@@ -32,7 +33,8 @@ linkon/
 │   ├── pages/                  # VitePress documentation site (GitHub Pages)
 │   ├── workflows/              # CI/CD pipelines (develop, release, main-checks, pages, cleanup)
 │   └── dependabot.yml          # Automated dependency updates
-├── Dockerfile                  # Multi-stage build (frontend, Go userspace-wg, Python + wstunnel)
+├── Dockerfile                  # Multi-stage build (frontend, Go userspace-wg, Python + wstunnel, USER 1000:1000)
+├── docker-entrypoint.sh        # Runs gunicorn_controller.py + drops to wguser when root; execs directly when non-root
 ├── docker-compose.yml          # Local development stack with live-mounted sources
 ├── api.rest                    # Ready-to-run REST Client requests
 ├── cli.py                      # CLI entrypoints
@@ -53,7 +55,7 @@ linkon/
 
 ### 1. Local Stack (`docker-compose.yml`)
 
-`docker-compose.yml` builds the image and mounts `api/`, `middleware/`, `engine/`, and `data/` for fast iteration:
+`docker-compose.yml` builds the image and mounts `api/`, `middleware/`, `engine/`, and `data/` for fast iteration. The image defaults to non-root (`USER 1000:1000`) for PaaS/`WG_MODE=virtual` compatibility; `docker-compose.yml` sets `user: "0:0"` for `WG_MODE=native` so `docker-entrypoint.sh` starts `gunicorn_controller.py` as `root` and drops Gunicorn to `wguser`:
 
 ```bash
 docker compose up -d --build

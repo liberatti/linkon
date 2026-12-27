@@ -105,6 +105,7 @@ Linkon supports two runtime modes via the `WG_MODE` environment variable and two
 | Aspect | `WG_MODE=native` (Default) | `WG_MODE=virtual` (Userspace) |
 |---|---|---|
 | **Engine** | Kernel `wg0` (`wg-quick`) + `nftables` | Go userspace Hub (`linkon-wg-userspace`, in-memory TUN + ACL) |
+| **Container User** | `user: "0:0"` (entrypoint drops Gunicorn to `wguser` / `1000:1000`) | **Non-root `1000:1000` (image default)** |
 | **Linux Capabilities** | Requires `NET_ADMIN`, `SYS_MODULE` | **None required** |
 | **Sysctls** | `net.ipv4.ip_forward=1`, `src_valid_mark=1` | **None required** |
 | **Direct UDP (`51820/udp`)** | Supported | Supported (if host exposes UDP) |
@@ -119,6 +120,7 @@ Linkon supports two runtime modes via the `WG_MODE` environment variable and two
 services:
   app:
     image: liberatti/linkon:latest
+    user: "0:0"
     environment:
       DATA_PATH: /data
       WG_MODE: native
@@ -140,7 +142,9 @@ services:
       - ./data:/data
 ```
 
-#### Example 2: `docker-compose.yml` for `WG_MODE=virtual` (No `NET_ADMIN` / `sysctls`)
+#### Example 2: `docker-compose.yml` for `WG_MODE=virtual` (Non-root, No `NET_ADMIN` / `sysctls`)
+
+Runs directly as the image's default non-root user (`1000:1000`), compatible with `runAsNonRoot` on Kubernetes and restricted PaaS platforms (such as Northflank Free):
 
 ```yaml
 services:

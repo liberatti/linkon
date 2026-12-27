@@ -66,6 +66,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# Go userspace WireGuard binary
+engine/userspace-wg/linkon-wg-userspace
+
 # IDE & OS
 .idea/
 .vscode/

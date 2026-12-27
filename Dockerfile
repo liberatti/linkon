@@ -10,7 +10,7 @@ COPY *.json /app/web/
 
 RUN npm run build
 
-FROM --platform=${BUILDPLATFORM:-linux/amd64} golang:1.24-alpine AS build_userspace
+FROM --platform=${BUILDPLATFORM:-linux/amd64} golang:1.26-alpine AS build_userspace
 ARG TARGETOS=linux
 ARG TARGETARCH=amd64
 
@@ -31,7 +31,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl git gcc ca-certificates \
     wireguard-tools nftables iproute2 procps openresolv \
-    && mkdir -p /data /app/run /etc/wireguard /etc/nftables.d \
+    && mkdir -p /data /app/data /app/run /etc/wireguard /etc/nftables.d \
     && touch /etc/nftables.conf \
     && ARCH=$(uname -m) \
     && case "$ARCH" in \
@@ -44,7 +44,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && tar -xzf /tmp/wstunnel.tar.gz -C /usr/local/bin wstunnel \
     && chmod +x /usr/local/bin/wstunnel \
     && rm -f /tmp/wstunnel.tar.gz \
-    && useradd -m -s /bin/bash wguser \
+    && groupadd -g 1000 wguser \
+    && useradd -m -u 1000 -g 1000 -s /bin/bash wguser \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
@@ -70,6 +71,8 @@ EXPOSE 51820/udp
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -f http://localhost:5000/ || exit 1
+
+USER 1000:1000
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["gunicorn", "-c", "api/gunicorn_config.py", "main:app"]

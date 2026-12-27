@@ -18,6 +18,7 @@ Linkon supports two runtime modes controlled by the `WG_MODE` environment variab
 | Aspect | `WG_MODE=native` (Default) | `WG_MODE=virtual` (Userspace) |
 |---|---|---|
 | **Engine** | Kernel `wg0` (`wg-quick`) + `nftables` | Go userspace Hub (`linkon-wg-userspace`, in-memory TUN + ACL) |
+| **Container User** | `user: "0:0"` (entrypoint drops Gunicorn to `wguser` / `1000:1000`) | **Non-root `1000:1000` (image default)** |
 | **Capabilities** | `NET_ADMIN`, `SYS_MODULE` | **None required** |
 | **Sysctls** | `net.ipv4.ip_forward=1`, `src_valid_mark=1` | **None required** |
 | **Direct UDP (`51820/udp`)** | Supported | Supported (when UDP is exposed) |
@@ -26,9 +27,9 @@ Linkon supports two runtime modes controlled by the `WG_MODE` environment variab
 | **External `service` Rules** | Supported via `nftables` | Not available |
 | **Target Environment** | VPS, bare metal, standard Docker | Restricted PaaS (e.g. Northflank Free) |
 
-### Deploying in `virtual` Mode (No `NET_ADMIN`)
+### Deploying in `virtual` Mode (Non-root, No `NET_ADMIN`)
 
-In restricted PaaS environments where `cap_add`, `sysctls`, and public UDP ports are blocked:
+The Docker image defaults to non-root (`USER 1000:1000`), so in restricted PaaS environments (such as Northflank Free or Kubernetes with `runAsNonRoot`) where `cap_add`, `sysctls`, and public UDP ports are blocked, you can run directly without overriding `user`:
 
 ```yaml
 environment:
@@ -40,6 +41,8 @@ ports:
   - "5000:5000"
   - "8080:8080"
 ```
+
+> For `WG_MODE=native` on VPS or standard Docker hosts, set `user: "0:0"` along with `cap_add: [NET_ADMIN, SYS_MODULE]` and the `sysctls` shown in `docker-compose.yml`. The entrypoint starts `gunicorn_controller.py` as `root` for WireGuard/`nftables` operations and drops Gunicorn to `wguser` (`1000:1000`).
 
 Then enable **WebSocket Tunnel (wstunnel)** in **Settings**, click **Apply Configuration**, and select **WebSocket (wstunnel)** in **Peers** to copy the `wstunnel client` command and download the peer's `-wstunnel.conf`.
 

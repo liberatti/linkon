@@ -18,6 +18,7 @@ O LinkOn suporta dois modos de execução controlados pela variável de ambiente
 | Aspecto | `WG_MODE=native` (Padrão) | `WG_MODE=virtual` (Userspace) |
 |---|---|---|
 | **Engine** | `wg0` no kernel (`wg-quick`) + `nftables` | Hub Go em userspace (`linkon-wg-userspace`, TUN + ACL em memória) |
+| **Usuário do Container** | `user: "0:0"` (entrypoint faz drop do Gunicorn para `wguser` / `1000:1000`) | **Não-root `1000:1000` (padrão da imagem)** |
 | **Capabilities** | `NET_ADMIN`, `SYS_MODULE` | **Nenhuma necessária** |
 | **Sysctls** | `net.ipv4.ip_forward=1`, `src_valid_mark=1` | **Nenhum necessário** |
 | **UDP Direto (`51820/udp`)** | Suportado | Suportado (se o host expuser UDP) |
@@ -26,9 +27,9 @@ O LinkOn suporta dois modos de execução controlados pela variável de ambiente
 | **Exposição Externa (`service`)** | Suportada via `nftables` | Indisponível |
 | **Ambiente Indicado** | VPS, bare metal, Docker completo | PaaS restrita (ex.: Northflank Free) |
 
-### Deploy em modo `virtual` (sem `NET_ADMIN`)
+### Deploy em modo `virtual` (Não-root, sem `NET_ADMIN`)
 
-Em plataformas PaaS onde `cap_add`, `sysctls` e portas UDP públicas são bloqueadas:
+A imagem Docker usa o usuário não-root (`USER 1000:1000`) por padrão. Em plataformas PaaS restritas (como Northflank Free ou Kubernetes com `runAsNonRoot`) onde `cap_add`, `sysctls` e portas UDP públicas são bloqueadas, basta executar sem sobrescrever `user`:
 
 ```yaml
 environment:
@@ -40,6 +41,8 @@ ports:
   - "5000:5000"
   - "8080:8080"
 ```
+
+> Para `WG_MODE=native` em VPS ou Docker completo, defina `user: "0:0"` junto com `cap_add: [NET_ADMIN, SYS_MODULE]` e os `sysctls` configurados no `docker-compose.yml`. O entrypoint sobe o `gunicorn_controller.py` como `root` para gerenciar WireGuard/`nftables` e faz o drop do Gunicorn para `wguser` (`1000:1000`).
 
 Em seguida, habilite o **Túnel WebSocket (wstunnel)** em **Configurações**, clique em **Aplicar Configuração** e selecione **WebSocket (wstunnel)** em **Peers** para copiar o comando `wstunnel client` e baixar o `.conf` do peer.
 

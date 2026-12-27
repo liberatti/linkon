@@ -37,6 +37,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Go userspace WireGuard local binary (built in build_userspace stage)
+engine/userspace-wg/linkon-wg-userspace
+
 # Database & Runtime data
 data
 *.duckdb
