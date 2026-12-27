@@ -7,12 +7,15 @@
 # Client overlay IP (/32 forces all Space traffic through the central Hub for nftables enforcement)
 Address = {{ client_ip }}/32
 PrivateKey = {{ client_private_key }}
+{% if mtu %}
+MTU = {{ mtu }}
+{% endif %}
 {% if dns %}
 DNS = {{ dns }}
 {% endif %}
 
 [Peer]
-# Central Hub public key and single UDP endpoint
+# Central Hub public key and endpoint ({{ transport_mode | default('direct') }})
 PublicKey = {{ server_public_key }}
 {% if preshared_key %}
 PresharedKey = {{ preshared_key }}

@@ -2,7 +2,7 @@ import { Injectable, Injector } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { APIService } from './api.service';
-import { Peer, PeerSessionsResponse } from 'app/models/peer';
+import { Peer, PeerConfigBundle, PeerSessionsResponse, PeerTransportMode } from 'app/models/peer';
 import { Page } from 'app/models/shared';
 
 @Injectable({
@@ -23,10 +23,23 @@ export class PeerService extends APIService<Peer, string> {
     return this.httpClient.get<{ local_ip: string }>(`${this.END_POINT}/next-ip`, { params });
   }
 
-  downloadConfig(peerId: string): Observable<Blob> {
+  downloadConfig(peerId: string, mode?: PeerTransportMode): Observable<Blob> {
+    let params = new HttpParams();
+    if (mode) {
+      params = params.set('mode', mode);
+    }
     return this.httpClient.get(`${this.END_POINT}/${peerId}/config`, {
+      params,
       responseType: 'blob'
     });
+  }
+
+  getConfigBundle(peerId: string, mode?: PeerTransportMode): Observable<PeerConfigBundle> {
+    let params = new HttpParams().set('format', 'json');
+    if (mode) {
+      params = params.set('mode', mode);
+    }
+    return this.httpClient.get<PeerConfigBundle>(`${this.END_POINT}/${peerId}/config`, { params });
   }
 
   getSessions(peerId: string): Observable<PeerSessionsResponse> {

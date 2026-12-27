@@ -12,7 +12,7 @@ do not migrate neighboring code just to adopt a newer style.
 
 | Path | Responsibility |
 |---|---|
-| `web/app/features/<domain>/` | Domain screens (`*.component.{ts,html,css}`) and feature-specific dialogs in `dialogs/` |
+| `web/app/features/<domain>/` | Domain screens (`*.component.{ts,html,css}`) and feature-specific dialogs in `dialogs/` (e.g., `peer-form-dialog`, `peer-config-dialog`, `peer-sessions-dialog`) |
 | `web/app/shared/components/` | Cross-feature and shell components/dialogs (`config-apply-dialog`, `confirm-dialog`, `multi-snackbar`, `space-dialog`, `space-form-dialog`, etc.) |
 | `web/app/layouts/` | Application shell layouts (`admin-layout`) |
 | `web/app/guards/` | Functional route guards (`auth.guard.ts`) |

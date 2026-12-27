@@ -6,11 +6,11 @@ trigger: always_on
 
 ## Technology
 
-- Domain: WireGuard® overlay routing, public ingress, automated SSL/TLS (ACME / Let's Encrypt), and DNS orchestration.
+- Domain: WireGuard® overlay routing, hybrid UDP + WebSocket (`wstunnel`) transport, nftables Space isolation, and automated SSL/TLS.
 - Backend: Python, Flask, Flask-RESTful, Marshmallow, and Flask-SocketIO.
 - Persistence & Auth: DuckDB (`DuckDAO` in `middleware/repository/duck_db.py`) and local JWT authentication (`JWTManager`).
 - Frontend: Angular standalone components, TypeScript, Angular Material (M3), RxJS, and `@ngx-translate/core`.
-- Engine & Packaging: `engine/` templates/renderers, Docker & Docker Compose (with `NET_ADMIN`/`SYS_MODULE` capabilities for WireGuard).
+- Engine, Docs & Packaging: `engine/` templates/renderers, `.github/pages/` (VitePress), Docker & Docker Compose (with `NET_ADMIN`/`SYS_MODULE` capabilities for WireGuard).
 
 Check the repository manifests for the versions and commands in use. Do not assume
 that a feature in the latest upstream release is supported by this project.
@@ -18,6 +18,7 @@ that a feature in the latest upstream release is supported by this project.
 ## Validation
 
 - For frontend changes, run `npm run build` from `web/`.
+- For documentation changes in `.github/pages/`, run `npm run build` from `.github/pages/`.
 - For backend changes, run relevant checks and tests that already exist. No Python
   test suite or lint command is currently configured in the repository.
 - For engine and packaging changes, validate the affected Docker stage when the

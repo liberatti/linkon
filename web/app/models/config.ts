@@ -7,6 +7,10 @@ export interface WireGuardConfig {
   dns?: string | null;
   persistent_keepalive: number;
   mtu?: number | null;
+  wstunnel_enabled?: boolean;
+  wstunnel_port?: number;
+  wstunnel_url?: string | null;
+  wstunnel_path_prefix?: string | null;
   updated_at?: string;
 }
 

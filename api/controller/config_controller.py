@@ -30,6 +30,10 @@ def _default_config() -> dict:
         "dns": None,
         "persistent_keepalive": 25,
         "mtu": 1420,
+        "wstunnel_enabled": False,
+        "wstunnel_port": int(os.environ.get("WSTUNNEL_PORT", 8080)),
+        "wstunnel_url": os.environ.get("WSTUNNEL_URL"),
+        "wstunnel_path_prefix": os.environ.get("WSTUNNEL_PATH_PREFIX"),
     }
 
 

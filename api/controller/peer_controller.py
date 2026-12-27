@@ -13,6 +13,7 @@ from api.repository.session_repository import SessionRepository
 from api.repository.space_repository import SpaceMembershipRepository, SpaceRepository
 from api.tools.pki_tool import PKITool
 from api.tools.wireguard_tool import WireGuardTool
+from api.tools.wstunnel_tool import WstunnelTool
 from engine.render import OVERLAY_SUPERNET, _get_jinja_env
 from middleware.base_controller import (
     get_pagination,
@@ -243,6 +244,7 @@ def save() -> Response:
                     "public_key": dto.get("public_key") or keypair["public_key"],
                     "private_key": keypair["private_key"],
                     "preshared_key": preshared_key,
+                    "transport_mode": dto.get("transport_mode", "direct"),
                     "is_active": dto.get("is_active", True),
                 }
             )
@@ -289,6 +291,8 @@ def update(peer_id: str) -> Response:
                 if other and str(other.get("id")) != str(peer_id):
                     return response_error("Overlay IP is already assigned", code=409)
                 update_data["local_ip"] = str(ip_obj)
+            if "transport_mode" in dto:
+                update_data["transport_mode"] = dto["transport_mode"]
             if "is_active" in dto:
                 update_data["is_active"] = dto["is_active"]
 
@@ -343,6 +347,10 @@ def download_config(peer_id: str) -> Response:
     with ConfigRepository() as cfg_repo:
         active_cfg = cfg_repo.get_active() or {}
 
+    mode = (request.args.get("mode") or peer.get("transport_mode") or "direct").strip().lower()
+    if mode not in ("direct", "wstunnel"):
+        return response_error("Invalid transport mode. Must be 'direct' or 'wstunnel'.", code=400)
+
     host = (request.host or "localhost").split(":")[0]
     server_address = active_cfg.get("server_address") or "10.100.0.1/16"
     listen_port = int(active_cfg.get("listen_port") or 51820)
@@ -352,7 +360,27 @@ def download_config(peer_id: str) -> Response:
         or os.environ.get("WG_ENDPOINT")
         or host
     )
-    endpoint = raw_endpoint if ":" in raw_endpoint else f"{raw_endpoint}:{public_port}"
+    cfg_mtu = active_cfg.get("mtu")
+    wstunnel_command = None
+
+    if mode == "wstunnel":
+        endpoint = f"127.0.0.1:{listen_port}"
+        mtu = min(int(cfg_mtu), 1280) if cfg_mtu else 1280
+        wstunnel_host = raw_endpoint.split(":")[0]
+        wstunnel_port = int(active_cfg.get("wstunnel_port") or 8080)
+        wstunnel_url = (
+            (active_cfg.get("wstunnel_url") or "").strip()
+            or f"ws://{wstunnel_host}:{wstunnel_port}"
+        )
+        wstunnel_command = WstunnelTool.build_client_command(
+            wstunnel_url=wstunnel_url,
+            local_udp_port=listen_port,
+            wg_listen_port=listen_port,
+            path_prefix=active_cfg.get("wstunnel_path_prefix"),
+        )
+    else:
+        endpoint = raw_endpoint if ":" in raw_endpoint else f"{raw_endpoint}:{public_port}"
+        mtu = cfg_mtu
 
     env = _get_jinja_env()
     content = env.get_template("wireguard_client.j2").render(
@@ -366,12 +394,25 @@ def download_config(peer_id: str) -> Response:
             "server_ip": server_address.split("/")[0],
             "preshared_key": peer.get("preshared_key"),
             "endpoint": endpoint,
+            "transport_mode": mode,
+            "mtu": mtu,
             "dns": active_cfg.get("dns"),
             "persistent_keepalive": active_cfg.get("persistent_keepalive") or 25,
         }
     )
 
-    filename = f"{peer['name']}.conf"
+    filename = f"{peer['name']}.conf" if mode == "direct" else f"{peer['name']}-wstunnel.conf"
+    if (request.args.get("format") or "").strip().lower() == "json":
+        return response_data(
+            {
+                "mode": mode,
+                "filename": filename,
+                "config_content": content,
+                "wstunnel_command": wstunnel_command,
+                "wstunnel_enabled": bool(active_cfg.get("wstunnel_enabled", False)),
+            }
+        )
+
     return Response(
         content,
         status=200,

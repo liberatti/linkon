@@ -273,6 +273,7 @@
         "NAME_REQUIRED": "O nome do peer é obrigatório",
         "IP_LABEL": "IP Overlay",
         "IP_PLACEHOLDER": "ex.: 10.100.1.10",
+        "TRANSPORT_MODE_LABEL": "Modo de Transporte",
         "PUBLIC_KEY_LABEL": "Chave Pública WireGuard",
         "REGENERATE_KEYS": "Regerar par de chaves WireGuard",
         "REGENERATE_KEYS_CONFIRM": "Regerar o par de chaves invalidará o arquivo .conf atual deste peer. Deseja continuar?",
@@ -305,6 +306,19 @@
         "STATUS": "Status",
         "ACTIONS": "Ações"
       }
+    },
+    "TRANSPORT_MODES": {
+      "DIRECT": "UDP Padrão",
+      "WSTUNNEL": "WebSocket (wstunnel)"
+    },
+    "CONFIG_DIALOG": {
+      "TITLE": "Configuração do Peer",
+      "WSTUNNEL_CMD_LABEL": "Comando do wstunnel client",
+      "COPY_CMD": "Copiar comando",
+      "COPY_CONF": "Copiar .conf",
+      "CMD_COPIED": "Comando wstunnel copiado para a área de transferência",
+      "CONF_COPIED": "Configuração copiada para a área de transferência",
+      "WSTUNNEL_DISABLED_WARN": "O wstunnel está desabilitado nas configurações globais. Habilite-o e aplique a configuração antes de conectar."
     },
     "SESSIONS": {
       "TITLE": "Sessões e Histórico",
@@ -404,7 +418,17 @@
       "DNS_LABEL": "DNS (opcional)",
       "DNS_PLACEHOLDER": "ex.: 1.1.1.1",
       "KEEPALIVE_LABEL": "PersistentKeepalive (segundos)",
-      "MTU_LABEL": "MTU"
+      "MTU_LABEL": "MTU",
+      "WSTUNNEL_SECTION_TITLE": "Túnel WebSocket (wstunnel)",
+      "WSTUNNEL_SECTION_DESC": "Encapsule o tráfego UDP do WireGuard em WebSocket (ws/wss) em paralelo ao modo UDP padrão",
+      "WSTUNNEL_ENABLED_LABEL": "Habilitar servidor wstunnel",
+      "WSTUNNEL_PORT_LABEL": "Porta TCP do wstunnel",
+      "WSTUNNEL_PORT_HINT": "Porta TCP no container para conexões WebSocket (padrão: 8080)",
+      "WSTUNNEL_URL_LABEL": "URL Pública do wstunnel",
+      "WSTUNNEL_URL_PLACEHOLDER": "ex.: wss://vpn.seudominio.com ou ws://host:8080",
+      "WSTUNNEL_URL_HINT": "URL pública ws:// ou wss:// usada pelos clientes wstunnel",
+      "WSTUNNEL_PATH_PREFIX_LABEL": "Prefixo de Path HTTP Upgrade (opcional)",
+      "WSTUNNEL_PATH_PREFIX_PLACEHOLDER": "ex.: wg"
     },
     "NOTIFICATIONS": {
       "SAVE_SUCCESS": "Configurações salvas com sucesso",

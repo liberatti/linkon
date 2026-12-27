@@ -273,6 +273,7 @@
         "NAME_REQUIRED": "Peer name is required",
         "IP_LABEL": "Overlay IP",
         "IP_PLACEHOLDER": "e.g. 10.100.1.10",
+        "TRANSPORT_MODE_LABEL": "Transport Mode",
         "PUBLIC_KEY_LABEL": "WireGuard Public Key",
         "REGENERATE_KEYS": "Regenerate WireGuard keypair",
         "REGENERATE_KEYS_CONFIRM": "Regenerating the keypair will invalidate this peer's current .conf file. Do you want to continue?",
@@ -305,6 +306,19 @@
         "STATUS": "Status",
         "ACTIONS": "Actions"
       }
+    },
+    "TRANSPORT_MODES": {
+      "DIRECT": "Standard UDP",
+      "WSTUNNEL": "WebSocket (wstunnel)"
+    },
+    "CONFIG_DIALOG": {
+      "TITLE": "Peer Configuration",
+      "WSTUNNEL_CMD_LABEL": "wstunnel client command",
+      "COPY_CMD": "Copy command",
+      "COPY_CONF": "Copy .conf",
+      "CMD_COPIED": "wstunnel command copied to clipboard",
+      "CONF_COPIED": "Configuration copied to clipboard",
+      "WSTUNNEL_DISABLED_WARN": "wstunnel is currently disabled in global settings. Enable it and apply the configuration before connecting."
     },
     "SESSIONS": {
       "TITLE": "Sessions & History",
@@ -404,7 +418,17 @@
       "DNS_LABEL": "DNS (optional)",
       "DNS_PLACEHOLDER": "e.g. 1.1.1.1",
       "KEEPALIVE_LABEL": "PersistentKeepalive (seconds)",
-      "MTU_LABEL": "MTU"
+      "MTU_LABEL": "MTU",
+      "WSTUNNEL_SECTION_TITLE": "WebSocket Tunnel (wstunnel)",
+      "WSTUNNEL_SECTION_DESC": "Encapsulate WireGuard UDP traffic over WebSocket (ws/wss) alongside standard UDP",
+      "WSTUNNEL_ENABLED_LABEL": "Enable wstunnel server",
+      "WSTUNNEL_PORT_LABEL": "wstunnel TCP Port",
+      "WSTUNNEL_PORT_HINT": "Local/container TCP port listening for WebSocket upgrades (default: 8080)",
+      "WSTUNNEL_URL_LABEL": "Public wstunnel URL",
+      "WSTUNNEL_URL_PLACEHOLDER": "e.g. wss://vpn.yourdomain.com or ws://host:8080",
+      "WSTUNNEL_URL_HINT": "Public ws:// or wss:// URL used by wstunnel clients",
+      "WSTUNNEL_PATH_PREFIX_LABEL": "HTTP Upgrade Path Prefix (optional)",
+      "WSTUNNEL_PATH_PREFIX_PLACEHOLDER": "e.g. wg"
     },
     "NOTIFICATIONS": {
       "SAVE_SUCCESS": "Settings saved successfully",

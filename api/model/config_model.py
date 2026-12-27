@@ -36,4 +36,20 @@ class ConfigSchema(Schema):
         dump_default=1420,
         validate=validate.Range(min=576, max=9000),
     )
+    wstunnel_enabled = fields.Boolean(load_default=False, dump_default=False)
+    wstunnel_port = fields.Integer(
+        load_default=8080,
+        dump_default=8080,
+        validate=validate.Range(min=1, max=65535),
+    )
+    wstunnel_url = fields.String(
+        allow_none=True,
+        load_default=None,
+        validate=validate.Length(max=255),
+    )
+    wstunnel_path_prefix = fields.String(
+        allow_none=True,
+        load_default=None,
+        validate=validate.Length(max=128),
+    )
     updated_at = fields.String(dump_only=True)

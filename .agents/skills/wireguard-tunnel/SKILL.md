@@ -10,9 +10,12 @@ description: Use when implementing or changing Linkon WireGuard tunnels, peer se
 2. Inspect the relevant `api/model/`, `api/repository/`, `api/services/`, `api/tools/`,
    and `engine/` files before editing.
 3. Keep WireGuard peer/session persistence in `api/repository/` (e.g.,
-   `SessionRepository`), tunnel/DNS/ACME orchestration in `api/services/` and
-   `api/tools/`, and proxy/config rendering in `engine/`.
+   `SessionRepository`, `PeerRepository`), tunnel/wstunnel orchestration in
+   `api/services/` and `api/tools/` (`WireGuardTool`, `WstunnelTool`), and
+   WireGuard/nftables config rendering in `engine/`.
 4. Never hardcode WireGuard private keys, ACME account keys, or DNS provider tokens;
    use environment-driven settings in `config.py`.
-5. Validate Python syntax (`python3 -m py_compile`), verify affected `docker-compose.yml`
+5. Preserve both `direct` (standard UDP) and `wstunnel` (WebSocket) peer transport
+   modes when modifying peer configuration generation or `wireguard_client.j2`.
+6. Validate Python syntax (`python3 -m py_compile`), verify affected `docker-compose.yml`
    or `engine/` templates if modified, and report what was validated.

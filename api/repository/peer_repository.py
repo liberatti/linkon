@@ -34,6 +34,7 @@ class PeerRepository(DuckDAO):
                 public_key VARCHAR(128),
                 private_key VARCHAR(128),
                 preshared_key VARCHAR(128),
+                transport_mode VARCHAR(32) DEFAULT 'direct',
                 is_active BOOLEAN DEFAULT TRUE,
                 created_at TIMESTAMP,
                 updated_at TIMESTAMP
@@ -43,6 +44,12 @@ class PeerRepository(DuckDAO):
         self.ddl(
             f"CREATE UNIQUE INDEX IF NOT EXISTS peers_pk ON {self.table_name}(_id)"
         )
+        try:
+            self.ddl(
+                f"ALTER TABLE {self.table_name} ADD COLUMN transport_mode VARCHAR(32) DEFAULT 'direct'"
+            )
+        except Exception:
+            pass
 
     def from_dict(self, vo: Dict[str, Any]) -> Dict[str, Any]:
         """Prepare peer dictionary before persisting."""

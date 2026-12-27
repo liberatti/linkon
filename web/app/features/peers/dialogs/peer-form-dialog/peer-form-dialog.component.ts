@@ -10,7 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Peer } from 'app/models/peer';
+import { Peer, PeerTransportMode } from 'app/models/peer';
 import { PeerService } from 'app/services/peer.service';
 import { NotificationService } from 'app/services/notification.service';
 
@@ -53,6 +53,7 @@ export class PeerFormDialogComponent implements OnInit {
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     local_ip: [''],
+    transport_mode: ['direct' as PeerTransportMode],
     public_key: [''],
     preshared_key: ['']
   });
@@ -70,6 +71,7 @@ export class PeerFormDialogComponent implements OnInit {
       this.form.patchValue({
         name: this.data.peer.name,
         local_ip: this.data.peer.local_ip,
+        transport_mode: this.data.peer.transport_mode || 'direct',
         public_key: this.data.peer.public_key || '',
         preshared_key: this.data.peer.preshared_key || ''
       });
@@ -159,7 +161,8 @@ export class PeerFormDialogComponent implements OnInit {
     if (this.isEditMode() && this.data.peer?.id) {
       this.peerService
         .update(this.data.peer.id, {
-          name: raw.name.trim()
+          name: raw.name.trim(),
+          transport_mode: raw.transport_mode
         })
         .subscribe({
           next: (updated) => {
@@ -176,7 +179,8 @@ export class PeerFormDialogComponent implements OnInit {
     } else {
       const payload = {
         space_id: this.data.spaceId,
-        name: raw.name.trim()
+        name: raw.name.trim(),
+        transport_mode: raw.transport_mode
       };
 
       this.peerService.save(payload).subscribe({

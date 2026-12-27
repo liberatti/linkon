@@ -20,6 +20,7 @@ from api.repository.space_repository import (
 from api.repository.user_repository import UserRepository
 from api.services.auth_service import AuthService
 from api.tools.pki_tool import PKITool
+from api.tools.wstunnel_tool import WstunnelTool
 from engine.admin import sync_nftables_ports
 from engine.render import render_from_db, render_nftables_ports
 from middleware.common_utils import gen_random_string
@@ -431,6 +432,14 @@ class WireGuardTool:
             ok_msg = f"[wireguard] Interface {interface} started"
             logger.info(ok_msg)
             logs.append(ok_msg)
+            logs.extend(
+                WstunnelTool.sync_server(
+                    enabled=bool(active_cfg.get("wstunnel_enabled", False)),
+                    listen_port=int(active_cfg.get("wstunnel_port") or 8080),
+                    wg_listen_port=listen_port,
+                    path_prefix=active_cfg.get("wstunnel_path_prefix"),
+                )
+            )
             return {"success": True, "logs": logs, "rendered": rendered}
 
         strip_res = subprocess.run(
@@ -501,6 +510,14 @@ class WireGuardTool:
                 return {"success": False, "logs": logs, "rendered": rendered}
             logs.append("[nftables] Applied /etc/nftables.conf and /etc/nftables.d/linkon_ports.nft")
 
+        logs.extend(
+            WstunnelTool.sync_server(
+                enabled=bool(active_cfg.get("wstunnel_enabled", False)),
+                listen_port=int(active_cfg.get("wstunnel_port") or 8080),
+                wg_listen_port=listen_port,
+                path_prefix=active_cfg.get("wstunnel_path_prefix"),
+            )
+        )
         logger.info(f"Synchronized WireGuard interface {interface} without downtime")
         return {"success": True, "logs": logs, "rendered": rendered}
 

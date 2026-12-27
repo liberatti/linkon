@@ -17,6 +17,7 @@ services:
       - net.ipv4.conf.all.src_valid_mark=1
     ports:
       - "5000:5000"
+      - "8080:8080"
       - "51820:51820/udp"
     volumes:
       - ./api:/app/api

@@ -1,3 +1,5 @@
+export type PeerTransportMode = 'direct' | 'wstunnel';
+
 export interface Peer {
   id: string;
   user_id?: string | null;
@@ -6,6 +8,7 @@ export interface Peer {
   local_ip: string;
   public_key: string;
   preshared_key?: string | null;
+  transport_mode?: PeerTransportMode;
   is_active: boolean;
   connected?: boolean;
   remote_ip?: string | null;
@@ -19,7 +22,16 @@ export interface PeerCreateRequest {
   space_id: number;
   name: string;
   local_ip?: string;
+  transport_mode?: PeerTransportMode;
   is_active?: boolean;
+}
+
+export interface PeerConfigBundle {
+  mode: PeerTransportMode;
+  filename: string;
+  config_content: string;
+  wstunnel_command?: string | null;
+  wstunnel_enabled: boolean;
 }
 
 export interface PeerSession {

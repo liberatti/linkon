@@ -2,8 +2,8 @@
 
 ## WireGuard & Ingress
 
-- Linkon provisions WireGuard® tunnels (default UDP port `51820`) and publishes private endpoints to public HTTPS URLs via reverse proxy, DNS orchestration, and automated ACME / Let's Encrypt TLS certificates.
-- Keep tunnel/peer state, IP allocation, and proxy/DNS rendering cleanly separated between `api/services/`, `api/tools/`, and `engine/`.
+- Linkon provisions WireGuard® tunnels (default UDP port `51820`), supports hybrid `direct` (UDP) and `wstunnel` (WebSocket on TCP port `8080` by default) transport modes per peer, and enforces Space isolation via `nftables`.
+- Keep tunnel/peer state, IP allocation, `wstunnel` process orchestration (`api/tools/wstunnel_tool.py`), and template rendering cleanly separated between `api/services/`, `api/tools/`, and `engine/`.
 - Containerized WireGuard operations require `NET_ADMIN` and `SYS_MODULE` capabilities and `net.ipv4.ip_forward=1` / `net.ipv4.conf.all.src_valid_mark=1` (as configured in `docker-compose.yml`).
 
 ## JWT Authentication & RBAC

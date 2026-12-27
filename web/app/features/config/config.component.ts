@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfigService } from 'app/services/config.service';
@@ -26,6 +27,7 @@ import { ConfigApplyDialogComponent } from 'app/shared/components/config-apply-d
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    MatSlideToggleModule,
     MatDialogModule,
     TranslateDirective,
     TranslatePipe
@@ -54,7 +56,11 @@ export class ConfigComponent implements OnInit {
     server_address: ['10.100.0.1/16', [Validators.required]],
     dns: [''],
     persistent_keepalive: [25, [Validators.required, Validators.min(0), Validators.max(65535)]],
-    mtu: [1420, [Validators.min(576), Validators.max(9000)]]
+    mtu: [1420, [Validators.min(576), Validators.max(9000)]],
+    wstunnel_enabled: [false],
+    wstunnel_port: [8080, [Validators.required, Validators.min(1), Validators.max(65535)]],
+    wstunnel_url: [''],
+    wstunnel_path_prefix: ['']
   });
 
   ngOnInit(): void {
@@ -72,7 +78,11 @@ export class ConfigComponent implements OnInit {
           server_address: cfg.server_address || '10.100.0.1/16',
           dns: cfg.dns || '',
           persistent_keepalive: cfg.persistent_keepalive ?? 25,
-          mtu: cfg.mtu ?? 1420
+          mtu: cfg.mtu ?? 1420,
+          wstunnel_enabled: cfg.wstunnel_enabled ?? false,
+          wstunnel_port: cfg.wstunnel_port ?? 8080,
+          wstunnel_url: cfg.wstunnel_url || '',
+          wstunnel_path_prefix: cfg.wstunnel_path_prefix || ''
         });
         if (!this.canEdit()) {
           this.form.disable();
@@ -104,7 +114,11 @@ export class ConfigComponent implements OnInit {
         server_address: raw.server_address.trim(),
         dns: raw.dns.trim() || null,
         persistent_keepalive: Number(raw.persistent_keepalive),
-        mtu: raw.mtu ? Number(raw.mtu) : null
+        mtu: raw.mtu ? Number(raw.mtu) : null,
+        wstunnel_enabled: Boolean(raw.wstunnel_enabled),
+        wstunnel_port: Number(raw.wstunnel_port),
+        wstunnel_url: raw.wstunnel_url.trim() || null,
+        wstunnel_path_prefix: raw.wstunnel_path_prefix.trim() || null
       })
       .subscribe({
         next: () => {

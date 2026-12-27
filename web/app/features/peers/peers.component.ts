@@ -17,6 +17,7 @@ import { NotificationService } from 'app/services/notification.service';
 import { ConfirmDialogComponent } from 'app/shared/components/confirm-dialog/confirm-dialog.component';
 import { PeerFormDialogComponent } from 'app/features/peers/dialogs/peer-form-dialog/peer-form-dialog.component';
 import { PeerSessionsDialogComponent } from 'app/features/peers/dialogs/peer-sessions-dialog/peer-sessions-dialog.component';
+import { PeerConfigDialogComponent } from 'app/features/peers/dialogs/peer-config-dialog/peer-config-dialog.component';
 
 @Component({
   selector: 'app-peers',
@@ -186,26 +187,10 @@ export class PeersComponent implements OnInit, OnDestroy {
   }
 
   downloadConfig(peer: Peer): void {
-    this.peerService.downloadConfig(peer.id).subscribe({
-      next: (blob) => {
-        if (blob.type && blob.type.includes('text/html')) {
-          this.notificationService.error(
-            this.translate.instant('PEERS.MANAGEMENT.NOTIFICATIONS.DOWNLOAD_ERROR')
-          );
-          return;
-        }
-        const url = window.URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = `${peer.name}.conf`;
-        anchor.click();
-        window.URL.revokeObjectURL(url);
-      },
-      error: () => {
-        this.notificationService.error(
-          this.translate.instant('PEERS.MANAGEMENT.NOTIFICATIONS.DOWNLOAD_ERROR')
-        );
-      }
+    this.dialog.open(PeerConfigDialogComponent, {
+      width: '680px',
+      maxWidth: '95vw',
+      data: { peer }
     });
   }
 }

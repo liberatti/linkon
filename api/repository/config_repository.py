@@ -35,6 +35,10 @@ class ConfigRepository(DuckDAO):
                 dns VARCHAR(255),
                 persistent_keepalive INTEGER DEFAULT 25,
                 mtu INTEGER DEFAULT 1420,
+                wstunnel_enabled BOOLEAN DEFAULT FALSE,
+                wstunnel_port INTEGER DEFAULT 8080,
+                wstunnel_url VARCHAR(255),
+                wstunnel_path_prefix VARCHAR(128),
                 updated_at TIMESTAMP
             );
             """
@@ -42,12 +46,17 @@ class ConfigRepository(DuckDAO):
         self.ddl(
             f"CREATE UNIQUE INDEX IF NOT EXISTS config_pk ON {self.table_name}(_id)"
         )
-        try:
-            self.ddl(
-                f"ALTER TABLE {self.table_name} ADD COLUMN public_port INTEGER DEFAULT 51820"
-            )
-        except Exception:
-            pass
+        for alter_stmt in (
+            f"ALTER TABLE {self.table_name} ADD COLUMN public_port INTEGER DEFAULT 51820",
+            f"ALTER TABLE {self.table_name} ADD COLUMN wstunnel_enabled BOOLEAN DEFAULT FALSE",
+            f"ALTER TABLE {self.table_name} ADD COLUMN wstunnel_port INTEGER DEFAULT 8080",
+            f"ALTER TABLE {self.table_name} ADD COLUMN wstunnel_url VARCHAR(255)",
+            f"ALTER TABLE {self.table_name} ADD COLUMN wstunnel_path_prefix VARCHAR(128)",
+        ):
+            try:
+                self.ddl(alter_stmt)
+            except Exception:
+                pass
 
     def from_dict(self, vo: Dict[str, Any]) -> Dict[str, Any]:
         """Prepare config dictionary before persisting."""
