@@ -1,10 +1,8 @@
 """Operational tasks and initial database installation/seeding for LinkON."""
 
-import os
 from datetime import datetime, timezone
 from typing import Any, Dict, Tuple
 
-import config
 from api.repository.config_repository import ConfigRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository

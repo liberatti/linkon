@@ -19,7 +19,6 @@ from middleware.base_controller import (
     get_pagination,
     has_any_authority,
     response_data,
-    response_data_list,
     response_data_removed,
     response_error,
     response_error_404,
@@ -123,7 +122,6 @@ def _get_peer_session_status() -> dict[str, dict]:
 def search() -> Response:
     """List WireGuard peers filtered by space_id or user_id."""
     space_id = request.args.get("space_id", type=int)
-    user_id = request.args.get("user_id")
     current_user_id = getattr(g, "upk", None)
     session_status = _get_peer_session_status()
     live_wg = WireGuardTool.read_wg_dump()

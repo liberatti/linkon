@@ -1,11 +1,7 @@
-import os
 import traceback
 from functools import wraps
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
-from flask import g
-
-import jwt
-from flask import jsonify, request, Response
+from flask import g, jsonify, request, Response
 
 import config as base_config
 from api.services.auth_service import AuthException, AuthService

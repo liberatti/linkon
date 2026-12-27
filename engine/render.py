@@ -207,7 +207,6 @@ def render_from_db(
     spaces_by_id = {s["id"]: s for s in spaces_raw if s.get("id") is not None}
     peers_by_id = {p["id"]: p for p in peers_raw if p.get("id") is not None}
 
-    pki_dir = os.path.join(wg_dir, "pki")
     clients_dir = os.path.join(wg_dir, "clients")
     server_peers: List[Dict[str, Any]] = []
     client_files: List[str] = []

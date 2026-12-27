@@ -11,7 +11,6 @@ from flask_cors import CORS
 from flask_marshmallow import Marshmallow
 from flask_restful import Api
 
-import config
 from api.routes import register as register_api_routes
 from middleware.base_controller import response_error_404, response_error_500
 
