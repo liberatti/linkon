@@ -21,6 +21,7 @@ from api.repository.space_repository import (
 from api.repository.user_repository import UserRepository
 from api.services.auth_service import AuthService
 from api.tools.pki_tool import PKITool
+from api.tools.virtual_wg_tool import VirtualWgTool
 from api.tools.wstunnel_tool import WstunnelTool
 from engine.admin import sync_nftables_ports
 from engine.render import render_from_db, render_nftables_ports
@@ -45,7 +46,10 @@ class WireGuardTool:
 
     @staticmethod
     def apply_nftables_rules(nft_rules: List[Dict[str, Any]]) -> None:
-        """Apply intra-Space nftables rules or render fallback file when nft is absent."""
+        """Apply intra-Space nftables rules or sync virtual userspace ACL when WG_MODE=virtual."""
+        if config.WG_MODE == "virtual":
+            WireGuardTool.apply_server_config()
+            return
         if not nft_rules:
             return
         ports_conf_path = os.environ.get(
@@ -302,6 +306,9 @@ class WireGuardTool:
         interface: str = "wg0", handshake_ttl_seconds: int = 180
     ) -> Dict[str, Dict[str, Any]]:
         """Read live peer handshake and transfer state via `wg show <interface> dump`."""
+        if config.WG_MODE == "virtual":
+            return VirtualWgTool.read_dump(handshake_ttl_seconds=handshake_ttl_seconds)
+
         wg_bin = shutil.which("wg")
         if not wg_bin:
             return {}
@@ -374,6 +381,24 @@ class WireGuardTool:
         raw_endpoint = active_cfg.get("endpoint") or os.environ.get("WG_ENDPOINT") or "localhost"
         endpoint = raw_endpoint if ":" in raw_endpoint else f"{raw_endpoint}:{public_port}"
 
+        if config.WG_MODE == "virtual":
+            logs.append(f"[virtual-wg] Operating in userspace mode (WG_MODE=virtual, listen_port={listen_port})")
+            virtual_res = VirtualWgTool.sync_from_db(
+                server_private_key=server_keys["private_key"],
+                listen_port=listen_port,
+                mtu=int(active_cfg.get("mtu") or 1280),
+            )
+            logs.extend(virtual_res.get("logs", []))
+            logs.extend(
+                WstunnelTool.sync_server(
+                    enabled=bool(active_cfg.get("wstunnel_enabled", False)),
+                    listen_port=int(active_cfg.get("wstunnel_port") or 8080),
+                    wg_listen_port=listen_port,
+                    path_prefix=active_cfg.get("wstunnel_path_prefix"),
+                )
+            )
+            return {"success": bool(virtual_res.get("success", True)), "logs": logs}
+
         logs.append(f"[render] Generating WireGuard ({interface}) & nftables configs (endpoint={endpoint})")
         rendered = render_from_db(
             wg_dir="/etc/wireguard",
@@ -389,6 +414,9 @@ class WireGuardTool:
         logs.append(f"[render] nftables={rendered['nftables']}, ports={rendered['nftables_ports']}")
 
         wg_quick_bin = shutil.which("wg-quick")
+        if config.WG_MODE == "virtual":
+            return VirtualWgTool.read_dump(handshake_ttl_seconds=handshake_ttl_seconds)
+
         wg_bin = shutil.which("wg")
         if not wg_quick_bin or not wg_bin:
             msg = "[wireguard] wg/wg-quick binary not found; skipping interface reload"

@@ -21,6 +21,9 @@ BASE_PATH = "/app"
 DB_PATH = os.environ.get("DATA_PATH", os.environ.get("DB_PATH", "/app/data"))
 
 LOGLEVEL = os.environ.get("LOGLEVEL", "INFO").upper()
+WG_MODE = os.environ.get("WG_MODE", "native").strip().lower()
+if WG_MODE not in ("native", "virtual"):
+    WG_MODE = "native"
 
 # JWT Auth Config
 JWT_SECRET_KEY = os.environ.get(

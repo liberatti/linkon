@@ -5,6 +5,8 @@ services:
       dockerfile: Dockerfile
     environment:
       DATA_PATH: /data
+      # WG_MODE: "native" (kernel wg0 + nftables, requires NET_ADMIN) or "virtual" (userspace, no NET_ADMIN)
+      WG_MODE: "${WG_MODE:-native}"
       JWT_SECRET_KEY: "${JWT_SECRET_KEY:-linkon-dev-secret-change-in-production}"
       JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
       JWT_AUD: "${JWT_AUD:-linkon}"

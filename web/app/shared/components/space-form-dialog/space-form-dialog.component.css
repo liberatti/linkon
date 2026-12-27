@@ -10,7 +10,9 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 4px 16px 4px;
+  padding: 6px 4px 12px 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .header-icon-box {
@@ -40,7 +42,8 @@
 .dialog-title {
   margin: 0 !important;
   padding: 0 !important;
-  font-size: 1.15rem !important;
+  border-bottom: none !important;
+  font-size: 1.125rem !important;
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.3;

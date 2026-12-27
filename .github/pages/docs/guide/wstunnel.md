@@ -2,6 +2,9 @@
 
 LinkOn supports running `wstunnel server` inside the container alongside the standard WireGuard UDP listener (`51820/udp`).
 
+> [!TIP]
+> On restricted PaaS environments without `NET_ADMIN` or public UDP (e.g., Northflank Free), set `WG_MODE=virtual` and enable `wstunnel` so peer-to-peer overlay traffic runs over WebSocket (`ws://` / `wss://`) entirely in userspace.
+
 ## Server Setup
 
 1. Go to **Settings** -> **WebSocket Tunnel (wstunnel)**.

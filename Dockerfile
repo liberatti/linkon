@@ -10,6 +10,16 @@ COPY *.json /app/web/
 
 RUN npm run build
 
+FROM --platform=${BUILDPLATFORM:-linux/amd64} golang:1.24-alpine AS build_userspace
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
+
+WORKDIR /src/userspace-wg
+COPY engine/userspace-wg/go.mod engine/userspace-wg/go.sum* ./
+RUN go mod download
+COPY engine/userspace-wg/*.go ./
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -ldflags="-s -w" -o /out/linkon-wg-userspace .
+
 FROM python:3.14-slim AS main
 
 WORKDIR /app
@@ -43,6 +53,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=build_frontend /app/web/dist /app/static
 COPY --from=build_frontend /app/web/dist/index.html /app/templates/index.html
 COPY --from=build_frontend /app/web/package.json /app/web/package.json
+COPY --from=build_userspace /out/linkon-wg-userspace /usr/local/bin/linkon-wg-userspace
 
 COPY . .
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

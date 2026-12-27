@@ -1,35 +1,35 @@
-# Linkon 🌐
+# LinkOn 🌐
 
 <p align="center">
-  <strong>Fast, secure public ingress and automated routing for WireGuard® endpoints.</strong>
+  <strong>Hub-and-Spoke WireGuard® overlay routing, Space isolation with nftables, and hybrid UDP + WebSocket (wstunnel) connectivity.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/liberatti/linkon/releases"><img src="https://img.shields.io/badge/release-v0.1.0-blue.svg?style=flat-square" alt="Release"></a>
+  <a href="https://liberatti.github.io/linkon/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-0ea5e9.svg?style=flat-square" alt="Documentation"></a>
   <a href="https://www.wireguard.com/"><img src="https://img.shields.io/badge/WireGuard-compatible-88171a.svg?style=flat-square" alt="WireGuard"></a>
   <a href="https://duckdb.org/"><img src="https://img.shields.io/badge/DuckDB-embedded-FFF000.svg?style=flat-square&logo=duckdb&logoColor=black" alt="DuckDB"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-green.svg?style=flat-square" alt="License"></a>
-  <a href="https://github.com/liberatti/linkon/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square" alt="PRs Welcome"></a>
+  <a href="README-DEV.md"><img src="https://img.shields.io/badge/guide-Developer%20Docs-6366f1.svg?style=flat-square" alt="Developer Guide"></a>
 </p>
 
 ---
 
 ## 📖 Overview
 
-**Linkon** is an open-source overlay routing and public ingress platform. It connects distributed endpoints and private services across secure **WireGuard®** tunnels and publishes them to public web URLs with automated SSL/TLS termination, zero-trust controls, and DNS management.
+**LinkOn** is an open-source WireGuard® Hub-and-Spoke overlay routing platform. It groups peers into isolated **Spaces** (`/24` subnets with default-`DROP` policies and granular TCP/UDP port allowlists) and supports both **standard direct UDP** and **WebSocket (`wstunnel`)** transports in a single container.
 
-Whether you need to expose local development servers, private home-lab resources, or edge workloads without opening firewall ports, Linkon provisions secure tunnels and delivers public URLs in seconds.
+For internal architecture, local development, and CI/CD details, see the [Developer Guide (README-DEV.md)](README-DEV.md) or the [online documentation](https://liberatti.github.io/linkon/).
 
 ---
 
 ## ✨ Key Features
 
-- 🔒 **WireGuard® Tunnels & Public Ingress**: Provision secure peer-to-peer tunnels and publish private endpoints to custom, public HTTPS domains.
-- 📜 **Automated SSL/TLS (ACME / Let's Encrypt)**: Automatic zero-touch certificate issuance, verification, and renewals.
-- ⚡ **Lightweight & High-Performance Core**: Python/Flask REST backend backed by embedded **DuckDB** persistence.
-- 🎨 **Modern Futuristic UI**: Angular Material (M3) dark-themed dashboard for real-time monitoring and tunnel orchestration.
-- 🧭 **DNS & Traffic Orchestration**: Dynamic DNS record creation and routing for published endpoints.
-- 📊 **Audit & Observability**: Integrated log rotation, connection metrics, and compatibility with OpenSearch / ElasticSearch.
+- 🔒 **Hub-and-Spoke WireGuard®**: Automated keypair & PresharedKey generation, IP allocation, and zero-downtime `wg syncconf` updates.
+- 🛡️ **Space Isolation & `nftables`**: Strict per-Space `/24` segmentation with default-`DROP` forwarding and granular `routing` / `service` port rules.
+- 🌐 **Hybrid UDP + WebSocket (`wstunnel`)**: Standard UDP (`51820/udp`) and `wstunnel` (`8080/tcp`, `ws://`/`wss://`) peers coexist on the same overlay.
+- ☁️ **Native & Virtual Modes (`WG_MODE`)**: Run with kernel `wg0` + `nftables` (`native`) on VPS/Docker hosts, or 100% in userspace (`virtual`) without `NET_ADMIN`/`sysctls` on restricted PaaS platforms.
+- ⚡ **Lightweight Core**: Python/Flask REST backend with embedded **DuckDB** persistence and real-time session tracking.
+- 🎨 **Modern Angular 22 UI**: Angular Material (M3) dark-themed dashboard with full English (`en_US`) and Portuguese (`pt_BR`) localization.
 
 ---
 
@@ -37,31 +37,23 @@ Whether you need to expose local development servers, private home-lab resources
 
 ```mermaid
 flowchart LR
-    subgraph Private["🔒 Private Network / Edge"]
-        Endpoint["Private Endpoint\n(Local Service)"]
-        WGAgent["WireGuard Client"]
-        Endpoint <--> WGAgent
+    subgraph Peers["🔒 WireGuard Peers (Spokes)"]
+        PeerUDP["Peer (Standard UDP)"]
+        PeerWS["Peer (wstunnel client)"]
     end
 
-    subgraph Linkon["⚡ Linkon Platform"]
-        Gateway["WireGuard Ingress Gateway"]
-        API["Linkon API & Controller\n(Flask + DuckDB)"]
-        ACME["ACME / SSL Engine"]
-        Proxy["Reverse Proxy & Router"]
-        
-        Gateway <--> Proxy
-        API --> ACME
-        API --> Proxy
+    subgraph LinkOn["⚡ LinkOn Container"]
+        WST["wstunnel server (:8080/tcp)"]
+        WG["WireGuard Hub (:51820/udp)\nWG_MODE=native (wg0 + nftables)\nOR WG_MODE=virtual (Go userspace)"]
+        API["Flask API + DuckDB (:5000/tcp)"]
+
+        WST -->|"127.0.0.1:51820/udp"| WG
+        API -->|"apply / sync / dump"| WG
+        API -->|"start / stop"| WST
     end
 
-    subgraph Public["🌐 Public Internet"]
-        User["Client Browser / App"]
-        DNS["Public DNS"]
-    end
-
-    WGAgent <-- "Encrypted WireGuard Tunnel" --> Gateway
-    User <-- "HTTPS (Public URL)" --> Proxy
-    Proxy --- DNS
+    PeerUDP <-->|"UDP :51820"| WG
+    PeerWS <-->|"ws:// or wss:// :8080"| WST
 ```
 
 ### Backend Architecture (`api/`)
@@ -104,7 +96,73 @@ api/
    ```
 
 4. **Access the Dashboard:**
-   Open `http://localhost:4200` (or your configured domain) in your browser.
+   Open `http://localhost:5000` (or your configured domain) in your browser.
+
+### Runtime & Transport Modes (`WG_MODE` & `wstunnel`)
+
+Linkon supports two runtime modes via the `WG_MODE` environment variable and two per-peer transport modes:
+
+| Aspect | `WG_MODE=native` (Default) | `WG_MODE=virtual` (Userspace) |
+|---|---|---|
+| **Engine** | Kernel `wg0` (`wg-quick`) + `nftables` | Go userspace Hub (`linkon-wg-userspace`, in-memory TUN + ACL) |
+| **Linux Capabilities** | Requires `NET_ADMIN`, `SYS_MODULE` | **None required** |
+| **Sysctls** | `net.ipv4.ip_forward=1`, `src_valid_mark=1` | **None required** |
+| **Direct UDP (`51820/udp`)** | Supported | Supported (if host exposes UDP) |
+| **WebSocket (`wstunnel`, `8080/tcp`)** | Supported | **Recommended** (works over HTTP/WebSocket-only ingress) |
+| **Peer-to-Peer Space Isolation** | Kernel `nftables` (`routing` rules) | Userspace ACL + conntrack (`routing` rules) |
+| **External `service` Port Exposure** | Supported via `nftables` DNAT | Not available without host kernel routing |
+| **Best suited for** | VPS, bare metal, full Docker hosts | Restricted PaaS (e.g. Northflank Free, container sandboxes) |
+
+#### Example 1: `docker-compose.yml` for `WG_MODE=native` (VPS / Full Docker)
+
+```yaml
+services:
+  app:
+    image: liberatti/linkon:latest
+    environment:
+      DATA_PATH: /data
+      WG_MODE: native
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-linkon-dev-secret-change-in-production}"
+      JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
+      JWT_AUD: "${JWT_AUD:-linkon}"
+      JWT_EXPIRE: "${JWT_EXPIRE:-3600}"
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    ports:
+      - "5000:5000"
+      - "8080:8080"
+      - "51820:51820/udp"
+    volumes:
+      - ./data:/data
+```
+
+#### Example 2: `docker-compose.yml` for `WG_MODE=virtual` (No `NET_ADMIN` / `sysctls`)
+
+```yaml
+services:
+  app:
+    image: liberatti/linkon:latest
+    environment:
+      DATA_PATH: /data
+      WG_MODE: virtual
+      WSTUNNEL_PORT: "8080"
+      WSTUNNEL_URL: "${WSTUNNEL_URL:-wss://your-app.example.com}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-linkon-dev-secret-change-in-production}"
+      JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
+      JWT_AUD: "${JWT_AUD:-linkon}"
+      JWT_EXPIRE: "${JWT_EXPIRE:-3600}"
+    ports:
+      - "5000:5000"
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+```
+
+Inside the Web UI, enable **WebSocket Tunnel (`wstunnel`)** in **Settings**, click **Apply Configuration**, and select **WebSocket (wstunnel)** when generating a peer's `.conf` to get both the `-wstunnel.conf` file and the `wstunnel client` command.
 
 ---
 
@@ -129,44 +187,9 @@ Endpoints exposed under `/api/auth`:
 
 ---
 
-## 🛠️ Development Setup
+## 🛠️ Development
 
-### Backend (API)
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python main.py
-```
-
-### Frontend (UI)
-```bash
-cd web
-npm install
-npm start
-```
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Multi-region mesh routing
-- [x] JWT Authentication & RBAC
-- [ ] Native macOS, Windows & Linux CLI agents
-- [ ] Prometheus & OpenTelemetry metric exporters
-- [ ] Custom domain CNAME mapping with automatic HTTP challenges
-
----
-
-## 🤝 Contributing
-
-Contributions are warmly welcomed! Please read our contributing guidelines and feel free to open issues or submit pull requests.
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+For repository layout, local frontend/backend/Go development, VitePress documentation builds, and CI/CD release workflows, see [README-DEV.md](README-DEV.md).
 
 ---
 
