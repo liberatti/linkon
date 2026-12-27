@@ -5,21 +5,18 @@ import shutil
 import subprocess
 from typing import Any, Dict, List
 
+from api.gunicorn_controller import run_ctl_action
 from engine.render import render_nftables_ports, validate_same_space
 from middleware.logging_manager import logger
 
 
-def _run_nft(args: List[str]) -> subprocess.CompletedProcess:
-    """Execute an nft command and return the completed process."""
-    cmd = ["nft", *args]
-    if os.geteuid() != 0 and shutil.which("sudo"):
-        cmd = ["sudo", "-n", *cmd]
-    return subprocess.run(
-        cmd,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+def _run_nft(args: List[str]):
+    """Execute an nft command via gunicorn-ctl.sock or directly without sudo."""
+    if len(args) >= 3 and args[0] == "-c" and args[1] == "-f":
+        return run_ctl_action("nft_check", {"path": args[2]}, fallback_cmd=["nft", *args])
+    if len(args) >= 2 and args[0] == "-f":
+        return run_ctl_action("nft_apply", {"path": args[1]}, fallback_cmd=["nft", *args])
+    return subprocess.run(["nft", *args], capture_output=True, text=True, check=False)
 
 
 def sync_nftables_ports(

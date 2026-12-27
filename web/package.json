@@ -46,6 +46,10 @@
     "karma-jasmine-html-reporter": "~2.3.0",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "terser": ">=5.51.4",
+    "http-proxy-middleware": ">=4.2.2"
+  },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,
     "esbuild@0.28.2": true,

@@ -11,6 +11,6 @@
   },
   "devDependencies": {
     "medium-zoom": "^1.1.0",
-    "vitepress": "^1.6.3"
+    "vitepress": "^2.0.0-alpha.21"
   }
 }

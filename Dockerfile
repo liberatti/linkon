@@ -19,9 +19,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DATA_PATH=/app/data
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl git gcc sudo ca-certificates \
+    curl git gcc ca-certificates \
     wireguard-tools nftables iproute2 procps openresolv \
-    && mkdir -p /data /etc/wireguard /etc/nftables.d \
+    && mkdir -p /data /app/run /etc/wireguard /etc/nftables.d \
     && touch /etc/nftables.conf \
     && ARCH=$(uname -m) \
     && case "$ARCH" in \
@@ -35,9 +35,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && chmod +x /usr/local/bin/wstunnel \
     && rm -f /tmp/wstunnel.tar.gz \
     && useradd -m -s /bin/bash wguser \
-    && echo 'wguser ALL=(ALL) NOPASSWD: /usr/bin/wg, /usr/bin/wg-quick, /usr/sbin/nft, /usr/sbin/ip, /usr/bin/ip, /usr/sbin/sysctl' > /etc/sudoers.d/wguser \
-    && chmod 0440 /etc/sudoers.d/wguser \
-    && visudo -cf /etc/sudoers.d/wguser \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
@@ -48,10 +45,11 @@ COPY --from=build_frontend /app/web/dist/index.html /app/templates/index.html
 COPY --from=build_frontend /app/web/package.json /app/web/package.json
 
 COPY . .
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
-RUN chown -R wguser:wguser /app /data /etc/wireguard /etc/nftables.d /etc/nftables.conf
-
-USER wguser
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+    && chown -R wguser:wguser /app /data /etc/wireguard /etc/nftables.d /etc/nftables.conf \
+    && chown root:wguser /app/run
 
 VOLUME ["/data"]
 
@@ -62,4 +60,5 @@ EXPOSE 51820/udp
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -f http://localhost:5000/ || exit 1
 
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["gunicorn", "-c", "api/gunicorn_config.py", "main:app"]

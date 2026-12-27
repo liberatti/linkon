@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import config
+from api.gunicorn_controller import run_ctl_action
 from api.model.config_model import ConfigSchema
 from api.repository.config_repository import ConfigRepository
 from api.repository.peer_repository import PeerRepository
@@ -31,13 +32,6 @@ class WireGuardTool:
     """Utility class for WireGuard seed loading, provisioning, and nftables sync."""
 
     @staticmethod
-    def _privileged_cmd(cmd: List[str]) -> List[str]:
-        """Prefix command with `sudo -n` when running as non-root."""
-        if os.geteuid() != 0 and shutil.which("sudo"):
-            return ["sudo", "-n", *cmd]
-        return cmd
-
-    @staticmethod
     def resolve_seed_path() -> Optional[str]:
         """Resolve the seed config.json path, checking /data/config.json and DB_PATH."""
         candidates = [
@@ -58,13 +52,9 @@ class WireGuardTool:
             "NFTABLES_PORTS_PATH", "/etc/nftables.d/linkon_ports.nft"
         )
         if shutil.which("nft"):
-            table_check = subprocess.run(
-                WireGuardTool._privileged_cmd(
-                    ["nft", "list", "table", "inet", "linkon_wg"]
-                ),
-                capture_output=True,
-                text=True,
-                check=False,
+            table_check = run_ctl_action(
+                "nft_list_table",
+                fallback_cmd=["nft", "list", "table", "inet", "linkon_wg"],
             )
             if table_check.returncode == 0:
                 sync_nftables_ports(nft_rules, ports_conf_path=ports_conf_path)
@@ -316,11 +306,10 @@ class WireGuardTool:
         if not wg_bin:
             return {}
 
-        res = subprocess.run(
-            WireGuardTool._privileged_cmd([wg_bin, "show", interface, "dump"]),
-            capture_output=True,
-            text=True,
-            check=False,
+        res = run_ctl_action(
+            "wg_show_dump",
+            {"interface": interface},
+            fallback_cmd=[wg_bin, "show", interface, "dump"],
         )
         if res.returncode != 0 or not res.stdout.strip():
             return {}
@@ -407,18 +396,16 @@ class WireGuardTool:
             logs.append(msg)
             return {"success": False, "logs": logs, "rendered": rendered}
 
-        check_iface = subprocess.run(
-            cls._privileged_cmd([wg_bin, "show", interface]),
-            capture_output=True,
-            text=True,
-            check=False,
+        check_iface = run_ctl_action(
+            "wg_show",
+            {"interface": interface},
+            fallback_cmd=[wg_bin, "show", interface],
         )
         if check_iface.returncode != 0:
-            up_res = subprocess.run(
-                cls._privileged_cmd([wg_quick_bin, "up", interface]),
-                capture_output=True,
-                text=True,
-                check=False,
+            up_res = run_ctl_action(
+                "wg_quick_up",
+                {"interface": interface},
+                fallback_cmd=[wg_quick_bin, "up", interface],
             )
             if up_res.stdout.strip():
                 logs.append(up_res.stdout.strip())
@@ -442,11 +429,10 @@ class WireGuardTool:
             )
             return {"success": True, "logs": logs, "rendered": rendered}
 
-        strip_res = subprocess.run(
-            cls._privileged_cmd([wg_quick_bin, "strip", interface]),
-            capture_output=True,
-            text=True,
-            check=False,
+        strip_res = run_ctl_action(
+            "wg_quick_strip",
+            {"interface": interface},
+            fallback_cmd=[wg_quick_bin, "strip", interface],
         )
         if strip_res.returncode != 0:
             err_msg = f"[wireguard] wg-quick strip failed: {strip_res.stderr.strip()}"
@@ -454,12 +440,11 @@ class WireGuardTool:
             logs.append(err_msg)
             return {"success": False, "logs": logs, "rendered": rendered}
 
-        sync_res = subprocess.run(
-            cls._privileged_cmd([wg_bin, "syncconf", interface, "/dev/stdin"]),
-            input=strip_res.stdout,
-            capture_output=True,
-            text=True,
-            check=False,
+        sync_res = run_ctl_action(
+            "wg_syncconf",
+            {"interface": interface},
+            fallback_cmd=[wg_bin, "syncconf", interface, "/dev/stdin"],
+            stdin_data=strip_res.stdout,
         )
         if sync_res.returncode != 0:
             err_msg = f"[wireguard] wg syncconf failed: {sync_res.stderr.strip()}"
@@ -472,24 +457,20 @@ class WireGuardTool:
         server_addrs = rendered.get("server_addresses") or []
         if ip_bin and server_addrs:
             for addr in server_addrs:
-                subprocess.run(
-                    cls._privileged_cmd(
-                        [ip_bin, "addr", "replace", addr, "dev", interface]
-                    ),
-                    capture_output=True,
-                    text=True,
-                    check=False,
+                run_ctl_action(
+                    "ip_addr_replace",
+                    {"interface": interface, "addr": addr},
+                    fallback_cmd=[ip_bin, "addr", "replace", addr, "dev", interface],
                 )
             logs.append(
                 f"[wireguard] Synced {interface} addresses: {', '.join(server_addrs)}"
             )
 
         if shutil.which("nft"):
-            nft_check = subprocess.run(
-                cls._privileged_cmd(["nft", "-c", "-f", "/etc/nftables.conf"]),
-                capture_output=True,
-                text=True,
-                check=False,
+            nft_check = run_ctl_action(
+                "nft_check",
+                {"path": "/etc/nftables.conf"},
+                fallback_cmd=["nft", "-c", "-f", "/etc/nftables.conf"],
             )
             if nft_check.returncode != 0:
                 err_msg = f"[nftables] Syntax check failed: {nft_check.stderr.strip()}"
@@ -497,11 +478,10 @@ class WireGuardTool:
                 logs.append(err_msg)
                 return {"success": False, "logs": logs, "rendered": rendered}
 
-            nft_apply = subprocess.run(
-                cls._privileged_cmd(["nft", "-f", "/etc/nftables.conf"]),
-                capture_output=True,
-                text=True,
-                check=False,
+            nft_apply = run_ctl_action(
+                "nft_apply",
+                {"path": "/etc/nftables.conf"},
+                fallback_cmd=["nft", "-f", "/etc/nftables.conf"],
             )
             if nft_apply.returncode != 0:
                 err_msg = f"[nftables] Apply failed: {nft_apply.stderr.strip()}"
