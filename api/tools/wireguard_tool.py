@@ -81,6 +81,53 @@ class WireGuardTool:
         cls.seed_from_data(seed_data, source=seed_path)
 
     @classmethod
+    def seed_default(cls) -> None:
+        """Seed DuckDB with default config, admin superuser, and default space when no config.json exists."""
+        admin_username = (os.environ.get("ADMIN_USERNAME") or "admin").strip()
+        admin_email = (os.environ.get("ADMIN_EMAIL") or "admin@linkon.local").strip().lower()
+        admin_password = os.environ.get("ADMIN_PASSWORD") or "admin"
+        wstunnel_url = (os.environ.get("WSTUNNEL_URL") or "").strip() or None
+        raw_wstunnel_port = (os.environ.get("WSTUNNEL_PORT") or "8080").strip()
+        wstunnel_port = int(raw_wstunnel_port) if raw_wstunnel_port.isdigit() else 8080
+
+        default_data: Dict[str, Any] = {
+            "config": {
+                "endpoint": (os.environ.get("WG_ENDPOINT") or "localhost").strip(),
+                "public_port": 51820,
+                "listen_port": 51820,
+                "server_address": "10.100.0.1/16",
+                "dns": None,
+                "persistent_keepalive": 25,
+                "mtu": 1420,
+                "wstunnel_enabled": config.WG_MODE == "virtual" or bool(wstunnel_url),
+                "wstunnel_port": wstunnel_port,
+                "wstunnel_url": wstunnel_url,
+            },
+            "users": [
+                {
+                    "username": admin_username,
+                    "email": admin_email,
+                    "password": admin_password,
+                    "first_name": "Admin",
+                    "last_name": "Linkon",
+                    "role": "superuser",
+                    "authorities": ["superuser", "admin", "viewer"],
+                    "is_active": True,
+                }
+            ],
+            "spaces": [
+                {
+                    "name": "default",
+                    "description": "Default Linkon Space",
+                    "subnet": "10.100.1.0/24",
+                    "owner": admin_username,
+                    "members": [],
+                }
+            ],
+        }
+        cls.seed_from_data(default_data, source="default install")
+
+    @classmethod
     def seed_from_data(cls, seed_data: Dict[str, Any], source: str = "config.json") -> None:
         """Seed DuckDB tables and server WireGuard keys from a config.json dictionary."""
         seed_cfg = seed_data.get("config")

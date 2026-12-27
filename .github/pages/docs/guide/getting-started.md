@@ -49,6 +49,7 @@ Then enable **WebSocket Tunnel (wstunnel)** in **Settings**, click **Apply Confi
 ## Initial Configuration
 
 1. Open the Web UI (`http://localhost:5000`).
-2. Create an account and configure your **Public Endpoint** in **Settings**.
-3. Create a **Space** and register your **Peers**.
-4. Apply the configuration to start `wg0` and `nftables`.
+2. Sign in with the default administrator account created when no `/data/config.json` is present (`admin` / `admin`, email `admin@linkon.local`; customizable via `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`) and change the password in production.
+3. Configure your **Public Endpoint** in **Settings**.
+4. Use the `default` **Space** (or create a new one) and register your **Peers**.
+5. Apply the configuration to start `wg0` and `nftables`.

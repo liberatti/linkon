@@ -49,6 +49,7 @@ Em seguida, habilite o **Túnel WebSocket (wstunnel)** em **Configurações**, c
 ## Configuração Inicial
 
 1. Acesse a interface web (`http://localhost:5000`).
-2. Crie sua conta e defina o **Endpoint Público** em **Configurações**.
-3. Crie um **Space** e cadastre seus **Peers**.
-4. Clique em **Aplicar Configuração** para subir a interface `wg0` e as regras `nftables`.
+2. Faça login com a conta administradora padrão criada quando não há `/data/config.json` (`admin` / `admin`, e-mail `admin@linkon.local`; configurável via `ADMIN_USERNAME`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`) e altere a senha em produção.
+3. Defina o **Endpoint Público** em **Configurações**.
+4. Use o **Space** `default` (ou crie um novo) e cadastre seus **Peers**.
+5. Clique em **Aplicar Configuração** para subir a interface `wg0` e as regras `nftables`.

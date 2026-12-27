@@ -96,7 +96,7 @@ api/
    ```
 
 4. **Access the Dashboard:**
-   Open `http://localhost:5000` (or your configured domain) in your browser.
+   Open `http://localhost:5000` (or your configured domain) and sign in with the default administrator account (`admin` / `admin`). Change the default password immediately in production.
 
 ### Runtime & Transport Modes (`WG_MODE` & `wstunnel`)
 
@@ -173,6 +173,16 @@ Inside the Web UI, enable **WebSocket Tunnel (`wstunnel`)** in **Settings**, cli
 ## 🔐 JWT Authentication & RBAC
 
 Linkon uses built-in **JWT** authentication (`JWTManager` + `bcrypt` password hashing) and role-based access control (`authorities`: `superuser`, `admin`, `viewer`).
+
+### Default Administrator Account
+
+When starting with an empty database and no `/data/config.json` seed file, Linkon automatically provisions a default configuration, a `default` Space (`10.100.1.0/24`), and a `superuser` account:
+
+- **Username:** `admin` (override with `ADMIN_USERNAME`)
+- **Email:** `admin@linkon.local` (override with `ADMIN_EMAIL`)
+- **Password:** `admin` (override with `ADMIN_PASSWORD`)
+
+> Change the default administrator password immediately after first login in any non-local environment.
 
 Configure the JWT parameters via environment variables (or `docker-compose.yml`):
 

@@ -47,7 +47,8 @@ def install() -> None:
         logger.info(f"DuckDB database created; seeding from {seed_path}")
         WireGuardTool.seed_from_config(seed_path)
     else:
-        logger.info("No /data/config.json seed file found; skipping initial seed")
+        logger.info("No /data/config.json seed file found; applying default install")
+        WireGuardTool.seed_default()
 
     WireGuardTool.start_server()
 
