@@ -24,27 +24,29 @@
 </div>
 
 <mat-dialog-content class="config-dialog-content">
-  <div class="selector-row" [class.single-column]="!wstunnelEnabled()">
-    @if (wstunnelEnabled()) {
+  <div
+    class="selector-row"
+    [class.single-column]="selectedClient() === 'linkon'">
+    <mat-form-field appearance="outline" class="selector-field" subscriptSizing="dynamic">
+      <mat-label translate="PEERS.CONFIG_DIALOG.CLIENT_LABEL"></mat-label>
+      <mat-icon matPrefix>devices</mat-icon>
+      <mat-select [value]="selectedClient()" (selectionChange)="onClientChange($event.value)">
+        <mat-option value="linkon">{{ 'PEERS.CONFIG_DIALOG.CLIENT.LINKON' | translate }}</mat-option>
+        <mat-option value="wireguard">{{ 'PEERS.CONFIG_DIALOG.CLIENT.WIREGUARD' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (selectedClient() === 'wireguard') {
       <mat-form-field appearance="outline" class="selector-field" subscriptSizing="dynamic">
-        <mat-label translate="PEERS.MANAGEMENT.FORM.TRANSPORT_MODE_LABEL"></mat-label>
-        <mat-icon matPrefix>swap_horiz</mat-icon>
-        <mat-select [value]="selectedMode()" (selectionChange)="onModeChange($event.value)">
-          <mat-option value="direct">{{ 'PEERS.TRANSPORT_MODES.DIRECT' | translate }}</mat-option>
-          <mat-option value="wstunnel">{{ 'PEERS.TRANSPORT_MODES.WSTUNNEL' | translate }}</mat-option>
+        <mat-label translate="PEERS.CONFIG_DIALOG.OS_LABEL"></mat-label>
+        <mat-icon matPrefix>computer</mat-icon>
+        <mat-select [value]="selectedOs()" (selectionChange)="onOsChange($event.value)">
+          <mat-option value="linux">{{ 'PEERS.CONFIG_DIALOG.OS.LINUX' | translate }}</mat-option>
+          <mat-option value="macos">{{ 'PEERS.CONFIG_DIALOG.OS.MACOS' | translate }}</mat-option>
+          <mat-option value="windows">{{ 'PEERS.CONFIG_DIALOG.OS.WINDOWS' | translate }}</mat-option>
         </mat-select>
       </mat-form-field>
     }
-
-    <mat-form-field appearance="outline" class="selector-field" subscriptSizing="dynamic">
-      <mat-label translate="PEERS.CONFIG_DIALOG.OS_LABEL"></mat-label>
-      <mat-icon matPrefix>computer</mat-icon>
-      <mat-select [value]="selectedOs()" (selectionChange)="onOsChange($event.value)">
-        <mat-option value="linux">{{ 'PEERS.CONFIG_DIALOG.OS.LINUX' | translate }}</mat-option>
-        <mat-option value="macos">{{ 'PEERS.CONFIG_DIALOG.OS.MACOS' | translate }}</mat-option>
-        <mat-option value="windows">{{ 'PEERS.CONFIG_DIALOG.OS.WINDOWS' | translate }}</mat-option>
-      </mat-select>
-    </mat-form-field>
   </div>
 
   @if (isLoading()) {
@@ -59,71 +61,83 @@
       </div>
       <ol class="guide-steps">
         @for (stepKey of guideStepKeys(); track stepKey) {
-          <li>{{ stepKey | translate:{ filename: cfg.filename } }}</li>
+          <li>{{ stepKey | translate:{ filename: selectedClient() === 'linkon' ? linkonJsonFilename() : cfg.filename } }}</li>
         }
       </ol>
     </div>
 
-    @if (wstunnelEnabled() && selectedMode() === 'wstunnel' && formattedWstunnelCommand(); as wstCmd) {
+    @if (selectedClient() === 'linkon') {
       <div class="code-card">
         <div class="code-card-header">
           <div class="header-label-group">
-            <mat-icon class="header-icon">terminal</mat-icon>
-            <span class="section-label" translate="PEERS.CONFIG_DIALOG.WSTUNNEL_CMD_LABEL"></span>
+            <mat-icon class="header-icon">data_object</mat-icon>
+            <span class="section-label">{{ linkonJsonFilename() }}</span>
+          </div>
+          <div class="code-card-actions">
+            <button
+              mat-icon-button
+              type="button"
+              class="action-icon-btn"
+              [class.copied]="copiedTarget() === 'json'"
+              [matTooltip]="'PEERS.CONFIG_DIALOG.COPY_JSON' | translate"
+              [attr.aria-label]="'PEERS.CONFIG_DIALOG.COPY_JSON' | translate"
+              (click)="copyText(linkonJsonContent(), 'PEERS.CONFIG_DIALOG.JSON_COPIED', 'json')">
+              <mat-icon>{{ copiedTarget() === 'json' ? 'check' : 'content_copy' }}</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="action-icon-btn"
+              [matTooltip]="'PEERS.CONFIG_DIALOG.DOWNLOAD_JSON' | translate"
+              [attr.aria-label]="'PEERS.CONFIG_DIALOG.DOWNLOAD_JSON' | translate"
+              (click)="downloadFile()">
+              <mat-icon>download</mat-icon>
+            </button>
+          </div>
+        </div>
+        <pre class="code-block conf-block"><code>{{ linkonJsonContent() }}</code></pre>
+      </div>
+    } @else {
+      @if (linuxWgQuickCommand(); as wgCmd) {
+        <div class="code-card">
+          <div class="code-card-header">
+            <div class="header-label-group">
+              <mat-icon class="header-icon">play_arrow</mat-icon>
+              <span class="section-label" translate="PEERS.CONFIG_DIALOG.WG_QUICK_CMD_LABEL"></span>
+            </div>
+            <button
+              mat-stroked-button
+              type="button"
+              class="copy-btn"
+              [class.copied]="copiedTarget() === 'wg'"
+              (click)="copyText(wgCmd, 'PEERS.CONFIG_DIALOG.WG_CMD_COPIED', 'wg')">
+              <mat-icon>{{ copiedTarget() === 'wg' ? 'check' : 'content_copy' }}</mat-icon>
+              <span translate="PEERS.CONFIG_DIALOG.COPY_CMD"></span>
+            </button>
+          </div>
+          <pre class="code-block command-block"><code>{{ wgCmd }}</code></pre>
+        </div>
+      }
+
+      <div class="code-card">
+        <div class="code-card-header">
+          <div class="header-label-group">
+            <mat-icon class="header-icon">description</mat-icon>
+            <span class="section-label">{{ cfg.filename }}</span>
           </div>
           <button
             mat-stroked-button
             type="button"
             class="copy-btn"
-            [class.copied]="copiedTarget() === 'cmd'"
-            (click)="copyText(wstCmd, 'PEERS.CONFIG_DIALOG.CMD_COPIED', 'cmd')">
-            <mat-icon>{{ copiedTarget() === 'cmd' ? 'check' : 'content_copy' }}</mat-icon>
-            <span translate="PEERS.CONFIG_DIALOG.COPY_CMD"></span>
+            [class.copied]="copiedTarget() === 'conf'"
+            (click)="copyText(cfg.config_content, 'PEERS.CONFIG_DIALOG.CONF_COPIED', 'conf')">
+            <mat-icon>{{ copiedTarget() === 'conf' ? 'check' : 'content_copy' }}</mat-icon>
+            <span translate="PEERS.CONFIG_DIALOG.COPY_CONF"></span>
           </button>
         </div>
-        <pre class="code-block command-block"><code>{{ wstCmd }}</code></pre>
+        <pre class="code-block conf-block"><code>{{ cfg.config_content }}</code></pre>
       </div>
     }
-
-    @if (linuxWgQuickCommand(); as wgCmd) {
-      <div class="code-card">
-        <div class="code-card-header">
-          <div class="header-label-group">
-            <mat-icon class="header-icon">play_arrow</mat-icon>
-            <span class="section-label" translate="PEERS.CONFIG_DIALOG.WG_QUICK_CMD_LABEL"></span>
-          </div>
-          <button
-            mat-stroked-button
-            type="button"
-            class="copy-btn"
-            [class.copied]="copiedTarget() === 'wg'"
-            (click)="copyText(wgCmd, 'PEERS.CONFIG_DIALOG.WG_CMD_COPIED', 'wg')">
-            <mat-icon>{{ copiedTarget() === 'wg' ? 'check' : 'content_copy' }}</mat-icon>
-            <span translate="PEERS.CONFIG_DIALOG.COPY_CMD"></span>
-          </button>
-        </div>
-        <pre class="code-block command-block"><code>{{ wgCmd }}</code></pre>
-      </div>
-    }
-
-    <div class="code-card">
-      <div class="code-card-header">
-        <div class="header-label-group">
-          <mat-icon class="header-icon">description</mat-icon>
-          <span class="section-label">{{ cfg.filename }}</span>
-        </div>
-        <button
-          mat-stroked-button
-          type="button"
-          class="copy-btn"
-          [class.copied]="copiedTarget() === 'conf'"
-          (click)="copyText(cfg.config_content, 'PEERS.CONFIG_DIALOG.CONF_COPIED', 'conf')">
-          <mat-icon>{{ copiedTarget() === 'conf' ? 'check' : 'content_copy' }}</mat-icon>
-          <span translate="PEERS.CONFIG_DIALOG.COPY_CONF"></span>
-        </button>
-      </div>
-      <pre class="code-block conf-block"><code>{{ cfg.config_content }}</code></pre>
-    </div>
   }
 </mat-dialog-content>
 
@@ -133,6 +147,10 @@
   </button>
   <button mat-flat-button color="primary" type="button" (click)="downloadFile()" [disabled]="isLoading() || !bundle()">
     <mat-icon>download</mat-icon>
-    <span translate="PEERS.MANAGEMENT.DOWNLOAD_CONFIG"></span>
+    @if (selectedClient() === 'linkon') {
+      <span translate="PEERS.CONFIG_DIALOG.DOWNLOAD_JSON"></span>
+    } @else {
+      <span translate="PEERS.MANAGEMENT.DOWNLOAD_CONFIG"></span>
+    }
   </button>
 </mat-dialog-actions>

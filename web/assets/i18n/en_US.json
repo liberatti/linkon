@@ -325,6 +325,11 @@
     },
     "CONFIG_DIALOG": {
       "TITLE": "Peer Configuration",
+      "CLIENT_LABEL": "Client",
+      "CLIENT": {
+        "LINKON": "LinkOn Client",
+        "WIREGUARD": "Native WireGuard"
+      },
       "OS_LABEL": "Operating System",
       "OS": {
         "LINUX": "Linux",
@@ -333,6 +338,10 @@
       },
       "HOW_TO_CONNECT": "How to connect",
       "GUIDE": {
+        "LINKON": {
+          "STEP_1": "Download {{ filename }} to your machine.",
+          "STEP_2": "Open LinkOn Client, click \"Import Profile\", select {{ filename }}, and toggle it on to connect."
+        },
         "DIRECT": {
           "LINUX": {
             "STEP_1": "Download {{ filename }} to your machine (requires wireguard-tools).",
@@ -366,9 +375,12 @@
       "WG_QUICK_CMD_LABEL": "WireGuard activation command (Linux)",
       "COPY_CMD": "Copy command",
       "COPY_CONF": "Copy .conf",
+      "COPY_JSON": "Copy JSON",
+      "DOWNLOAD_JSON": "Export JSON (LinkOn)",
       "CMD_COPIED": "wstunnel command copied to clipboard",
       "WG_CMD_COPIED": "wg-quick command copied to clipboard",
-      "CONF_COPIED": "Configuration copied to clipboard"
+      "CONF_COPIED": "Configuration copied to clipboard",
+      "JSON_COPIED": "JSON copied to clipboard"
     },
     "SESSIONS": {
       "TITLE": "Sessions & History",

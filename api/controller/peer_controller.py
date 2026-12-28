@@ -2,6 +2,7 @@
 
 import ipaddress
 import os
+from urllib.parse import urlparse, urlunparse
 
 from flask import Blueprint, Response, g, request
 from marshmallow import ValidationError
@@ -9,6 +10,7 @@ from marshmallow import ValidationError
 from api.model.peer_model import PeerCreateSchema, PeerUpdateSchema
 from api.repository.config_repository import ConfigRepository
 from api.repository.peer_repository import PeerRepository
+from api.repository.rule_repository import RuleRepository
 from api.repository.session_repository import SessionRepository
 from api.repository.space_repository import SpaceMembershipRepository, SpaceRepository
 from api.tools.pki_tool import PKITool
@@ -308,14 +310,20 @@ def update(peer_id: str) -> Response:
 @routes.route("/<peer_id>", methods=["DELETE"])
 @has_any_authority()
 def delete(peer_id: str) -> Response:
-    """Delete a WireGuard peer and revoke its SSL certificate."""
+    """Delete a WireGuard peer along with its sessions and access rules."""
     current_user_id = getattr(g, "upk", None)
-    with PeerRepository() as dao:
+    with (
+        PeerRepository() as dao,
+        RuleRepository() as rule_repo,
+        SessionRepository() as session_repo,
+    ):
         existing = dao.get_by_id(peer_id)
         if not existing:
             return response_error_404()
         if not _can_access_peer(existing, current_user_id):
             return response_error("Forbidden", code=403)
+        rule_repo.delete_by_peer_id(peer_id)
+        session_repo.delete_by_peer_id(peer_id)
         dao.delete_by_id(peer_id)
         return response_data_removed(peer_id)
 
@@ -359,25 +367,51 @@ def download_config(peer_id: str) -> Response:
         or host
     )
     cfg_mtu = active_cfg.get("mtu")
+    wstunnel_enabled = bool(active_cfg.get("wstunnel_enabled", False))
+    direct_endpoint = raw_endpoint if ":" in raw_endpoint else f"{raw_endpoint}:{public_port}"
     wstunnel_command = None
+    wstunnel_url_resolved = None
+    wstunnel_port = int(active_cfg.get("wstunnel_port") or 8080)
+    wstunnel_path_prefix = (active_cfg.get("wstunnel_path_prefix") or "").strip().strip("/")
+
+    if wstunnel_enabled or mode == "wstunnel":
+        wstunnel_host = raw_endpoint.split(":")[0]
+        raw_ws_url = (active_cfg.get("wstunnel_url") or "").strip()
+        if not raw_ws_url:
+            wstunnel_url_resolved = f"ws://{wstunnel_host}:{wstunnel_port}"
+        else:
+            if "://" not in raw_ws_url:
+                raw_ws_url = f"ws://{raw_ws_url}"
+            parsed_ws = urlparse(raw_ws_url)
+            scheme = parsed_ws.scheme.lower()
+            if scheme == "http":
+                scheme = "ws"
+            elif scheme == "https":
+                scheme = "wss"
+            netloc = parsed_ws.netloc
+            if parsed_ws.port is None and scheme == "ws" and wstunnel_port and wstunnel_port != 80:
+                netloc = f"{parsed_ws.hostname}:{wstunnel_port}"
+            wstunnel_url_resolved = urlunparse((
+                scheme,
+                netloc,
+                parsed_ws.path.rstrip("/"),
+                "",
+                "",
+                "",
+            ))
+
+        wstunnel_command = WstunnelTool.build_client_command(
+            wstunnel_url=wstunnel_url_resolved,
+            local_udp_port=listen_port,
+            wg_listen_port=listen_port,
+            path_prefix=wstunnel_path_prefix,
+        )
 
     if mode == "wstunnel":
         endpoint = f"127.0.0.1:{listen_port}"
         mtu = min(int(cfg_mtu), 1280) if cfg_mtu else 1280
-        wstunnel_host = raw_endpoint.split(":")[0]
-        wstunnel_port = int(active_cfg.get("wstunnel_port") or 8080)
-        wstunnel_url = (
-            (active_cfg.get("wstunnel_url") or "").strip()
-            or f"ws://{wstunnel_host}:{wstunnel_port}"
-        )
-        wstunnel_command = WstunnelTool.build_client_command(
-            wstunnel_url=wstunnel_url,
-            local_udp_port=listen_port,
-            wg_listen_port=listen_port,
-            path_prefix=active_cfg.get("wstunnel_path_prefix"),
-        )
     else:
-        endpoint = raw_endpoint if ":" in raw_endpoint else f"{raw_endpoint}:{public_port}"
+        endpoint = direct_endpoint
         mtu = cfg_mtu
 
     env = _get_jinja_env()
@@ -399,15 +433,21 @@ def download_config(peer_id: str) -> Response:
         }
     )
 
+    preferred_mode = "wstunnel" if (mode == "wstunnel" and wstunnel_enabled) else "direct"
     filename = f"{peer['name']}.conf" if mode == "direct" else f"{peer['name']}-wstunnel.conf"
     if (request.args.get("format") or "").strip().lower() == "json":
         return response_data(
             {
                 "mode": mode,
+                "preferred_mode": preferred_mode,
                 "filename": filename,
                 "config_content": content,
-                "wstunnel_command": wstunnel_command,
-                "wstunnel_enabled": bool(active_cfg.get("wstunnel_enabled", False)),
+                "direct_endpoint": direct_endpoint,
+                "wstunnel_enabled": wstunnel_enabled,
+                "wstunnel_url": wstunnel_url_resolved if wstunnel_enabled else None,
+                "wstunnel_port": wstunnel_port if wstunnel_enabled else None,
+                "wstunnel_path_prefix": wstunnel_path_prefix if wstunnel_enabled else None,
+                "wstunnel_command": wstunnel_command if wstunnel_enabled else None,
             }
         )
 

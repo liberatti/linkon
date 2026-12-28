@@ -18,6 +18,7 @@ export interface PeerConfigDialogData {
 }
 
 export type PeerClientOs = 'linux' | 'macos' | 'windows';
+export type PeerClientType = 'wireguard' | 'linkon';
 
 @Component({
   selector: 'app-peer-config-dialog',
@@ -45,18 +46,38 @@ export class PeerConfigDialogComponent implements OnInit {
 
   readonly isLoading = signal<boolean>(true);
   readonly wstunnelEnabled = signal<boolean>(false);
-  readonly selectedMode = signal<PeerTransportMode>('direct');
+  readonly selectedClient = signal<PeerClientType>('linkon');
   readonly selectedOs = signal<PeerClientOs>(this.detectClientOs());
   readonly bundle = signal<PeerConfigBundle | null>(null);
-  readonly copiedTarget = signal<'cmd' | 'wg' | 'conf' | null>(null);
+  readonly copiedTarget = signal<'wg' | 'conf' | 'json' | null>(null);
 
-  readonly formattedWstunnelCommand = computed<string | null>(() => {
-    const raw = this.bundle()?.wstunnel_command;
-    if (!raw) return null;
-    if (this.selectedOs() === 'windows') {
-      return raw.replace(/^wstunnel\b/, 'wstunnel.exe');
-    }
-    return raw;
+  readonly linkonJsonFilename = computed<string>(() => {
+    return `${this.data.peer.name}.json`;
+  });
+
+  readonly linkonJsonContent = computed<string>(() => {
+    const current = this.bundle();
+    if (!current) return '';
+    const preferredMode: PeerTransportMode =
+      current.wstunnel_enabled && (current.preferred_mode ?? current.mode) === 'wstunnel'
+        ? 'wstunnel'
+        : 'direct';
+    return JSON.stringify(
+      {
+        mode: current.mode,
+        preferred_mode: preferredMode,
+        filename: current.filename,
+        config_content: current.config_content,
+        direct_endpoint: current.direct_endpoint ?? null,
+        wstunnel_enabled: current.wstunnel_enabled,
+        wstunnel_url: current.wstunnel_enabled ? (current.wstunnel_url ?? null) : null,
+        wstunnel_port: current.wstunnel_enabled ? (current.wstunnel_port ?? null) : null,
+        wstunnel_path_prefix: current.wstunnel_enabled ? (current.wstunnel_path_prefix ?? null) : null,
+        wstunnel_command: current.wstunnel_enabled ? (current.wstunnel_command ?? null) : null
+      },
+      null,
+      2
+    );
   });
 
   readonly linuxWgQuickCommand = computed<string | null>(() => {
@@ -66,11 +87,16 @@ export class PeerConfigDialogComponent implements OnInit {
   });
 
   readonly guideStepKeys = computed<string[]>(() => {
-    const mode = this.selectedMode().toUpperCase();
+    if (this.selectedClient() === 'linkon') {
+      return [
+        'PEERS.CONFIG_DIALOG.GUIDE.LINKON.STEP_1',
+        'PEERS.CONFIG_DIALOG.GUIDE.LINKON.STEP_2'
+      ];
+    }
     const os = this.selectedOs().toUpperCase();
     return [
-      `PEERS.CONFIG_DIALOG.GUIDE.${mode}.${os}.STEP_1`,
-      `PEERS.CONFIG_DIALOG.GUIDE.${mode}.${os}.STEP_2`
+      `PEERS.CONFIG_DIALOG.GUIDE.DIRECT.${os}.STEP_1`,
+      `PEERS.CONFIG_DIALOG.GUIDE.DIRECT.${os}.STEP_2`
     ];
   });
 
@@ -86,22 +112,30 @@ export class PeerConfigDialogComponent implements OnInit {
       next: (status) => {
         const enabled = Boolean(status?.services?.wstunnel?.enabled);
         this.wstunnelEnabled.set(enabled);
-        const initialMode: PeerTransportMode =
-          enabled && this.data.peer.transport_mode === 'wstunnel' ? 'wstunnel' : 'direct';
-        this.selectedMode.set(initialMode);
-        this.loadBundle(initialMode);
+        this.loadBundle(this.resolveModeForClient(this.selectedClient()));
       },
       error: () => {
         this.wstunnelEnabled.set(false);
-        this.selectedMode.set('direct');
         this.loadBundle('direct');
       }
     });
   }
 
-  onModeChange(mode: PeerTransportMode): void {
-    this.selectedMode.set(mode);
-    this.loadBundle(mode);
+  private resolveModeForClient(client: PeerClientType): PeerTransportMode {
+    if (client === 'wireguard') {
+      return 'direct';
+    }
+    return this.wstunnelEnabled() && this.data.peer.transport_mode === 'wstunnel'
+      ? 'wstunnel'
+      : 'direct';
+  }
+
+  onClientChange(client: PeerClientType): void {
+    this.selectedClient.set(client);
+    const neededMode = this.resolveModeForClient(client);
+    if (this.bundle()?.mode !== neededMode) {
+      this.loadBundle(neededMode);
+    }
   }
 
   onOsChange(os: PeerClientOs): void {
@@ -134,7 +168,7 @@ export class PeerConfigDialogComponent implements OnInit {
   copyText(
     text: string | null | undefined,
     successKey: string,
-    target: 'cmd' | 'wg' | 'conf'
+    target: 'wg' | 'conf' | 'json'
   ): void {
     if (!text) return;
     navigator.clipboard?.writeText(text).then(
@@ -155,11 +189,16 @@ export class PeerConfigDialogComponent implements OnInit {
   downloadFile(): void {
     const current = this.bundle();
     if (!current) return;
-    const blob = new Blob([current.config_content], { type: 'text/plain;charset=utf-8' });
+    const isLinkon = this.selectedClient() === 'linkon';
+    const content = isLinkon ? this.linkonJsonContent() : current.config_content;
+    const mime = isLinkon ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8';
+    const filename = isLinkon ? this.linkonJsonFilename() : current.filename;
+
+    const blob = new Blob([content], { type: mime });
     const url = window.URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = current.filename;
+    anchor.download = filename;
     anchor.click();
     window.URL.revokeObjectURL(url);
   }

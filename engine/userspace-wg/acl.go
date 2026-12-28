@@ -89,6 +89,14 @@ func (a *ACLEngine) Update(peerSpaces map[string]int, rules []RuleSpec) {
 	a.mu.Unlock()
 }
 
+// IsPeer reports whether ip belongs to an active registered peer.
+func (a *ACLEngine) IsPeer(ip [4]byte) bool {
+	a.mu.RLock()
+	_, ok := a.peerSpace[ip]
+	a.mu.RUnlock()
+	return ok
+}
+
 // AllowPacket inspects an IPv4 packet and enforces Space isolation + allowlist rules.
 func (a *ACLEngine) AllowPacket(pkt []byte) bool {
 	if len(pkt) < 20 || (pkt[0]>>4) != 4 {

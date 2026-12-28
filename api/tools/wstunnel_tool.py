@@ -4,6 +4,7 @@ import os
 import shutil
 import signal
 import subprocess
+import threading
 from typing import List, Optional
 
 from middleware.logging_manager import logger
@@ -66,6 +67,7 @@ class WstunnelTool:
         cmd = [
             wstunnel_bin,
             "server",
+            "--websocket-mask-frame",
             "--restrict-to",
             f"127.0.0.1:{int(wg_listen_port)}",
         ]
@@ -78,10 +80,28 @@ class WstunnelTool:
             log_fh = open(LOG_FILE, "a", encoding="utf-8")
             proc = subprocess.Popen(
                 cmd,
-                stdout=log_fh,
-                stderr=log_fh,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
                 start_new_session=True,
             )
+
+            def _forward_logs() -> None:
+                try:
+                    assert proc.stdout is not None
+                    for line in proc.stdout:
+                        cleaned = line.rstrip()
+                        if cleaned:
+                            logger.info(f"[wstunnel] {cleaned}")
+                            log_fh.write(cleaned + "\n")
+                            log_fh.flush()
+                except Exception:
+                    pass
+                finally:
+                    log_fh.close()
+
+            threading.Thread(target=_forward_logs, daemon=True).start()
             with open(PID_FILE, "w", encoding="utf-8") as fh:
                 fh.write(str(proc.pid))
             msg = (

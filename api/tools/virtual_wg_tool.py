@@ -6,6 +6,7 @@ import os
 import shutil
 import socket
 import subprocess
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List
@@ -82,10 +83,28 @@ class VirtualWgTool:
         log_fh = open(LOG_FILE, "a", encoding="utf-8")
         proc = subprocess.Popen(
             [bin_path, "--sock", SOCK_PATH, "--mtu", str(int(mtu or 1280))],
-            stdout=log_fh,
-            stderr=log_fh,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
             start_new_session=True,
         )
+
+        def _forward_logs() -> None:
+            try:
+                assert proc.stdout is not None
+                for line in proc.stdout:
+                    cleaned = line.rstrip()
+                    if cleaned:
+                        logger.info(cleaned)
+                        log_fh.write(cleaned + "\n")
+                        log_fh.flush()
+            except Exception:
+                pass
+            finally:
+                log_fh.close()
+
+        threading.Thread(target=_forward_logs, daemon=True).start()
         with open(PID_FILE, "w", encoding="utf-8") as fh:
             fh.write(str(proc.pid))
 

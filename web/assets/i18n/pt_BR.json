@@ -325,6 +325,11 @@
     },
     "CONFIG_DIALOG": {
       "TITLE": "Configuração do Peer",
+      "CLIENT_LABEL": "Cliente",
+      "CLIENT": {
+        "LINKON": "Client LinkOn",
+        "WIREGUARD": "WireGuard Nativo"
+      },
       "OS_LABEL": "Sistema Operacional",
       "OS": {
         "LINUX": "Linux",
@@ -333,6 +338,10 @@
       },
       "HOW_TO_CONNECT": "Como conectar",
       "GUIDE": {
+        "LINKON": {
+          "STEP_1": "Baixe o arquivo {{ filename }} para a sua máquina.",
+          "STEP_2": "Abra o LinkOn Client, clique em \"Importar Perfil\", selecione {{ filename }} e ative o switch para conectar."
+        },
         "DIRECT": {
           "LINUX": {
             "STEP_1": "Baixe o arquivo {{ filename }} para a sua máquina (requer wireguard-tools).",
@@ -366,9 +375,12 @@
       "WG_QUICK_CMD_LABEL": "Comando de ativação WireGuard (Linux)",
       "COPY_CMD": "Copiar comando",
       "COPY_CONF": "Copiar .conf",
+      "COPY_JSON": "Copiar JSON",
+      "DOWNLOAD_JSON": "Exportar JSON (LinkOn)",
       "CMD_COPIED": "Comando wstunnel copiado para a área de transferência",
       "WG_CMD_COPIED": "Comando wg-quick copiado para a área de transferência",
-      "CONF_COPIED": "Configuração copiada para a área de transferência"
+      "CONF_COPIED": "Configuração copiada para a área de transferência",
+      "JSON_COPIED": "JSON copiado para a área de transferência"
     },
     "SESSIONS": {
       "TITLE": "Sessões e Histórico",

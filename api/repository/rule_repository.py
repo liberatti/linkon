@@ -83,3 +83,7 @@ class RuleRepository(DuckDAO):
     def delete_by_space_id(self, space_id: int) -> bool:
         """Delete all access rules belonging to a Space."""
         return self.delete("space_id = ?", (space_id,))
+
+    def delete_by_peer_id(self, peer_id: str) -> bool:
+        """Delete all access rules referencing a peer as source or destination."""
+        return self.delete("src_peer_id = ? OR dst_peer_id = ?", (peer_id, peer_id))

@@ -80,6 +80,18 @@ export class RuleFormDialogComponent implements OnInit {
       this.form.controls.src_peer_id.updateValueAndValidity();
       this.form.controls.listen_port.updateValueAndValidity();
     });
+
+    this.form.controls.src_peer_id.valueChanges.subscribe((srcId) => {
+      if (!this.isServiceRule && srcId && srcId === this.form.controls.dst_peer_id.value) {
+        this.form.controls.dst_peer_id.setValue('');
+      }
+    });
+
+    this.form.controls.dst_peer_id.valueChanges.subscribe((dstId) => {
+      if (!this.isServiceRule && dstId && dstId === this.form.controls.src_peer_id.value) {
+        this.form.controls.src_peer_id.setValue('');
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -99,6 +111,13 @@ export class RuleFormDialogComponent implements OnInit {
 
   get isServiceRule(): boolean {
     return this.form.controls.rule_type.value === 'service';
+  }
+
+  get hasSamePeer(): boolean {
+    if (this.isServiceRule) return false;
+    const src = this.form.controls.src_peer_id.value;
+    const dst = this.form.controls.dst_peer_id.value;
+    return Boolean(src && dst && src === dst);
   }
 
   onCancel(): void {

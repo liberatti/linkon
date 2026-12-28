@@ -93,12 +93,17 @@
   gap: 12px;
 }
 
+.selector-row.three-columns {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .selector-row.single-column {
   grid-template-columns: 1fr;
 }
 
 @media (max-width: 600px) {
-  .selector-row {
+  .selector-row,
+  .selector-row.three-columns {
     grid-template-columns: 1fr;
   }
 }
@@ -200,6 +205,24 @@
   line-height: 32px;
   font-size: 12px;
   flex-shrink: 0;
+}
+
+.code-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.action-icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  color: var(--text-secondary);
+}
+
+.action-icon-btn.copied {
+  color: #10b981;
 }
 
 .copy-btn.copied {
