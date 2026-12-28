@@ -1,7 +1,7 @@
 .vmware-login-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 440px 1fr;
+  grid-template-columns: 420px 1fr;
   background: #002538;
 }
 
@@ -22,10 +22,10 @@
 }
 
 .login-panel-inner {
-  padding: 48px 40px 32px;
+  padding: 36px 36px 24px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 22px;
   margin-top: auto;
   margin-bottom: auto;
 }
@@ -114,7 +114,7 @@
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .form-actions {
@@ -125,14 +125,14 @@
 
 .submit-btn {
   width: 100%;
-  height: 44px;
-  border-radius: 6px;
+  height: 40px;
+  border-radius: var(--btn-radius, 8px);
   background-color: #0072a3;
   color: #ffffff;
   font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: 0.01em;
-  font-size: 0.875rem;
+  font-size: var(--font-size-base, 0.875rem);
   gap: 8px;
 }
 
