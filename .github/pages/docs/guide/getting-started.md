@@ -3,7 +3,7 @@
 ## Running with Docker Compose
 
 ```bash
-docker compose up -d --build
+ADMIN_USERNAME=admin ADMIN_PASSWORD=change-me docker compose up -d --build
 ```
 
 Default exposed ports:
@@ -35,6 +35,8 @@ The Docker image defaults to non-root (`USER 1000:1000`), so in restricted PaaS 
 environment:
   DATA_PATH: /data
   WG_MODE: virtual
+  ADMIN_USERNAME: "${ADMIN_USERNAME:-}"
+  ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
   WSTUNNEL_PORT: "8080"
   WSTUNNEL_URL: "wss://your-app.example.com"
 ports:
@@ -44,7 +46,7 @@ ports:
 
 > For `WG_MODE=native` on VPS or standard Docker hosts, set `user: "0:0"` along with `cap_add: [NET_ADMIN, SYS_MODULE]` and the `sysctls` shown in `docker-compose.yml`. The entrypoint starts `gunicorn_controller.py` as `root` for WireGuard/`nftables` operations and drops Gunicorn to `wguser` (`1000:1000`).
 
-Then enable **WebSocket Tunnel (wstunnel)** in **Settings**, click **Apply Configuration**, and select **WebSocket (wstunnel)** in **Peers** to copy the `wstunnel client` command and download the peer's `-wstunnel.conf`.
+Then enable **WebSocket Tunnel (wstunnel)** in **Settings**, click **Apply Configuration**, and open a peer's **Configuration** dialog in **Peers** to copy or download the **LinkOn Client** `.json` bundle or standard **WireGuard** `.conf` file.
 
 ## Initial Configuration
 

@@ -3,7 +3,7 @@
 ## Executando com Docker Compose
 
 ```bash
-docker compose up -d --build
+ADMIN_USERNAME=admin ADMIN_PASSWORD=sua-senha docker compose up -d --build
 ```
 
 Portas expostas por padrão:
@@ -35,6 +35,8 @@ A imagem Docker usa o usuário não-root (`USER 1000:1000`) por padrão. Em plat
 environment:
   DATA_PATH: /data
   WG_MODE: virtual
+  ADMIN_USERNAME: "${ADMIN_USERNAME:-}"
+  ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
   WSTUNNEL_PORT: "8080"
   WSTUNNEL_URL: "wss://sua-app.exemplo.com"
 ports:
@@ -44,7 +46,7 @@ ports:
 
 > Para `WG_MODE=native` em VPS ou Docker completo, defina `user: "0:0"` junto com `cap_add: [NET_ADMIN, SYS_MODULE]` e os `sysctls` configurados no `docker-compose.yml`. O entrypoint sobe o `gunicorn_controller.py` como `root` para gerenciar WireGuard/`nftables` e faz o drop do Gunicorn para `wguser` (`1000:1000`).
 
-Em seguida, habilite o **Túnel WebSocket (wstunnel)** em **Configurações**, clique em **Aplicar Configuração** e selecione **WebSocket (wstunnel)** em **Peers** para copiar o comando `wstunnel client` e baixar o `.conf` do peer.
+Em seguida, habilite o **Túnel WebSocket (wstunnel)** em **Configurações**, clique em **Aplicar Configuração** e abra o diálogo de **Configuração do Peer** em **Peers** para copiar ou baixar o bundle `.json` do **LinkOn Client** ou o arquivo `.conf` do **WireGuard**.
 
 ## Configuração Inicial
 

@@ -14,7 +14,6 @@ O LinkOn suporta executar o `wstunnel server` dentro do próprio container em pa
 
 ## Configuração no Cliente
 
-1. Acesse **Peers** e clique no botão de configuração do peer.
-2. Selecione o modo **WebSocket (wstunnel)**.
-3. Copie e execute o comando `wstunnel client` exibido no dispositivo.
-4. Importe e ative o arquivo `-wstunnel.conf` no cliente WireGuard (`Endpoint = 127.0.0.1:51820`, `MTU = 1280`).
+1. Acesse **Peers**, garanta que o modo de transporte do peer esteja em **WebSocket (wstunnel)** e abra o diálogo **Configuração do Peer**.
+2. **LinkOn Client**: copie ou baixe o bundle `.json` gerado (contém `mode`, `config_content`, `direct_endpoint`, `wstunnel_url` e `wstunnel_command`).
+3. **Cliente WireGuard padrão**: alterne o seletor de cliente para **WireGuard** para copiar ou baixar o arquivo `.conf` (no Linux, o comando `wg-quick` também é exibido).

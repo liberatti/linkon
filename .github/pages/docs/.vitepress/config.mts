@@ -118,14 +118,15 @@ export default defineConfig({
       description: 'WireGuard Hub-and-Spoke Overlay Routing & wstunnel Documentation',
       themeConfig: {
         nav: [
-          { text: 'Guide', link: '/guide/getting-started' },
-          { text: 'wstunnel', link: '/guide/wstunnel' }
+          { text: 'User Guide', link: '/guide/getting-started' },
+          { text: 'Releases', link: 'https://github.com/liberatti/linkon/releases' }
         ],
         sidebar: [
           {
             text: 'Documentation',
             items: [
               { text: 'Getting Started', link: '/guide/getting-started' },
+              { text: 'User Guide', link: '/guide/user-guide' },
               { text: 'WebSocket (wstunnel)', link: '/guide/wstunnel' }
             ]
           }
@@ -139,14 +140,15 @@ export default defineConfig({
       description: 'Documentação de Roteamento Overlay WireGuard e wstunnel',
       themeConfig: {
         nav: [
-          { text: 'Guia', link: '/pt/guide/getting-started' },
-          { text: 'wstunnel', link: '/pt/guide/wstunnel' }
+          { text: 'Guia do Usuário', link: '/pt/guide/getting-started' },
+          { text: 'Releases', link: 'https://github.com/liberatti/linkon/releases' }
         ],
         sidebar: [
           {
             text: 'Documentação',
             items: [
               { text: 'Primeiros Passos', link: '/pt/guide/getting-started' },
+              { text: 'Guia do Usuário', link: '/pt/guide/user-guide' },
               { text: 'WebSocket (wstunnel)', link: '/pt/guide/wstunnel' }
             ]
           }
