@@ -58,14 +58,9 @@ export class PeerConfigDialogComponent implements OnInit {
   readonly linkonJsonContent = computed<string>(() => {
     const current = this.bundle();
     if (!current) return '';
-    const preferredMode: PeerTransportMode =
-      current.wstunnel_enabled && (current.preferred_mode ?? current.mode) === 'wstunnel'
-        ? 'wstunnel'
-        : 'direct';
     return JSON.stringify(
       {
         mode: current.mode,
-        preferred_mode: preferredMode,
         filename: current.filename,
         config_content: current.config_content,
         direct_endpoint: current.direct_endpoint ?? null,

@@ -59,12 +59,10 @@ export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
     return next(authReq);
   }
 
-  function isAPIErrorResponse(error: any): error is APIErrorResponse {
+  function isAPIErrorResponse(error: any): boolean {
     return (
       typeof error?.error?.code === 'number' &&
-      typeof error?.error?.message === 'string' &&
-      typeof error?.error?.method === 'string' &&
-      typeof error?.error?.url === 'string'
+      typeof error?.error?.message === 'string'
     );
   }
 
@@ -115,9 +113,19 @@ export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
         }
 
         if (isAPIErrorResponse(err)) {
-          notificationService.openSnackBar(`[${err.error.code}] ${err.error.message}`);
+          notificationService.openErrorSnackBar({
+            ...err.error,
+            method: err.error.method || req.method,
+            url: err.error.url || req.url
+          });
         } else {
-          console.error('Unknown error:', { status: err.status, message: err.message });
+          notificationService.openErrorSnackBar({
+            code: err.status || 500,
+            message: err.statusText || 'Error',
+            method: req.method,
+            url: req.url,
+            details: err.error || err.message
+          });
         }
       } else {
         console.error('An error occurred:', err);

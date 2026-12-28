@@ -10,10 +10,10 @@ export interface APIOperations<T, ID> {
 }
 export interface APIErrorResponse {
     code: number;
-    details: string;
+    details?: any;
     message: string;
-    method: string;
-    url: string;
+    method?: string;
+    url?: string;
 }
 
 export interface Language {

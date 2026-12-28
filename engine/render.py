@@ -88,12 +88,30 @@ def render_nftables(
 def render_nftables_ports(
     rules: List[Dict[str, Any]],
     output_path: str = "/etc/nftables.d/linkon_ports.nft",
+    spaces: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     """Validate intra-Space rules and render the modular nftables port allowlist."""
     tcp_rules: List[Dict[str, Any]] = []
     udp_rules: List[Dict[str, Any]] = []
     service_rules: List[Dict[str, Any]] = []
     grouped: Dict[Any, Dict[str, Any]] = {}
+
+    if spaces:
+        for space in spaces:
+            space_id = space.get("id")
+            if space_id is None:
+                continue
+            grouped[space_id] = {
+                "space_id": space_id,
+                "space_name": space.get("name") or f"space_{space_id}",
+                "space_cidr": str(
+                    space.get("cidr")
+                    or space.get("subnet")
+                    or f"10.100.{space_id}.0/24"
+                ),
+                "tcp_rules": [],
+                "udp_rules": [],
+            }
 
     for rule in rules:
         rule_type = str(rule.get("rule_type") or "routing").strip().lower()
@@ -329,7 +347,11 @@ def render_from_db(
             }
         )
 
-    render_nftables_ports(nft_rules, output_path=ports_conf_path)
+    render_nftables_ports(
+        nft_rules,
+        output_path=ports_conf_path,
+        spaces=nft_spaces,
+    )
 
     return {
         "wg0": wg0_path,

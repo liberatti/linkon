@@ -552,8 +552,12 @@ class WireGuardTool:
             if up_res.stderr.strip():
                 logs.append(up_res.stderr.strip())
             if up_res.returncode != 0:
+                detail = (up_res.stderr or up_res.stdout or "").strip()
                 err_msg = f"[wireguard] Failed to start {interface} (exit={up_res.returncode})"
-                logger.error(err_msg)
+                if detail:
+                    logger.error(f"{err_msg}: {detail}")
+                else:
+                    logger.error(err_msg)
                 logs.append(err_msg)
                 return {"success": False, "logs": logs, "rendered": rendered}
             ok_msg = f"[wireguard] Interface {interface} started"

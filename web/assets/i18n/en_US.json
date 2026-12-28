@@ -499,5 +499,35 @@
       "IMPORT_ERROR": "Failed to import config.json",
       "IMPORT_INVALID_FILE": "Invalid config.json file"
     }
+  },
+  "ERROR_DIALOG": {
+    "TITLE_BLOCKED": "Request Blocked",
+    "TITLE_VALIDATION": "Validation Error",
+    "TITLE_FORBIDDEN": "Access Denied",
+    "TITLE_NOT_FOUND": "Resource Not Found",
+    "TITLE_SERVER": "Server Error",
+    "TITLE_REQUEST": "Request Error",
+    "SUBTITLE_SECURITY": "Blocked by security enforcement before reaching the application",
+    "SUBTITLE_VALIDATION": "One or more submitted fields failed validation",
+    "SUBTITLE_GENERIC": "The server could not complete this request",
+    "DESC_BLOCKED_WAF": "This request matched an active Web Application Firewall rule and was blocked.",
+    "DESC_BLOCKED_SENSOR": "This request was blocked by a security sensor policy.",
+    "DESC_BLOCKED_UPSTREAM": "The request passed gateway inspection, but the upstream service rejected it with an HTTP 403 response.",
+    "DESC_BLOCKED_GENERIC": "This request was blocked by security controls.",
+    "DESC_FORBIDDEN": "You do not have permission to perform this action.",
+    "DESC_NOT_FOUND": "The requested resource does not exist or may have been removed.",
+    "DESC_SERVER": "An unexpected error occurred on the server while processing the request.",
+    "DESC_GENERIC": "Review the request details below or try again.",
+    "LABEL_BLOCKED_BY": "Blocked By",
+    "LABEL_HTTP_STATUS": "HTTP Status",
+    "LABEL_REQUEST_ID": "Request ID",
+    "LABEL_MESSAGE": "Message",
+    "VALIDATION_FIELDS": "Invalid Fields",
+    "FIELD_COUNT": "{{ count }} field(s)",
+    "RAW_JSON": "Technical Details (JSON)",
+    "BTN_DETAILS": "Details",
+    "BTN_COPY_ID": "Copy Request ID",
+    "BTN_COPY_JSON": "Copy JSON",
+    "BTN_COPIED": "Copied"
   }
 }

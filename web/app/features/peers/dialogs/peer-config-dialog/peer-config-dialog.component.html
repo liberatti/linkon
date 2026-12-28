@@ -125,15 +125,27 @@
             <mat-icon class="header-icon">description</mat-icon>
             <span class="section-label">{{ cfg.filename }}</span>
           </div>
-          <button
-            mat-stroked-button
-            type="button"
-            class="copy-btn"
-            [class.copied]="copiedTarget() === 'conf'"
-            (click)="copyText(cfg.config_content, 'PEERS.CONFIG_DIALOG.CONF_COPIED', 'conf')">
-            <mat-icon>{{ copiedTarget() === 'conf' ? 'check' : 'content_copy' }}</mat-icon>
-            <span translate="PEERS.CONFIG_DIALOG.COPY_CONF"></span>
-          </button>
+          <div class="code-card-actions">
+            <button
+              mat-icon-button
+              type="button"
+              class="action-icon-btn"
+              [class.copied]="copiedTarget() === 'conf'"
+              [matTooltip]="'PEERS.CONFIG_DIALOG.COPY_CONF' | translate"
+              [attr.aria-label]="'PEERS.CONFIG_DIALOG.COPY_CONF' | translate"
+              (click)="copyText(cfg.config_content, 'PEERS.CONFIG_DIALOG.CONF_COPIED', 'conf')">
+              <mat-icon>{{ copiedTarget() === 'conf' ? 'check' : 'content_copy' }}</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              class="action-icon-btn"
+              [matTooltip]="'PEERS.MANAGEMENT.DOWNLOAD_CONFIG' | translate"
+              [attr.aria-label]="'PEERS.MANAGEMENT.DOWNLOAD_CONFIG' | translate"
+              (click)="downloadFile()">
+              <mat-icon>download</mat-icon>
+            </button>
+          </div>
         </div>
         <pre class="code-block conf-block"><code>{{ cfg.config_content }}</code></pre>
       </div>
@@ -144,13 +156,5 @@
 <mat-dialog-actions align="end" class="dialog-actions">
   <button mat-button type="button" (click)="close()">
     <span translate="ACTIONS.CLOSE"></span>
-  </button>
-  <button mat-flat-button color="primary" type="button" (click)="downloadFile()" [disabled]="isLoading() || !bundle()">
-    <mat-icon>download</mat-icon>
-    @if (selectedClient() === 'linkon') {
-      <span translate="PEERS.CONFIG_DIALOG.DOWNLOAD_JSON"></span>
-    } @else {
-      <span translate="PEERS.MANAGEMENT.DOWNLOAD_CONFIG"></span>
-    }
   </button>
 </mat-dialog-actions>

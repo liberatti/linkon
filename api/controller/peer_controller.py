@@ -433,13 +433,11 @@ def download_config(peer_id: str) -> Response:
         }
     )
 
-    preferred_mode = "wstunnel" if (mode == "wstunnel" and wstunnel_enabled) else "direct"
     filename = f"{peer['name']}.conf" if mode == "direct" else f"{peer['name']}-wstunnel.conf"
     if (request.args.get("format") or "").strip().lower() == "json":
         return response_data(
             {
                 "mode": mode,
-                "preferred_mode": preferred_mode,
                 "filename": filename,
                 "config_content": content,
                 "direct_endpoint": direct_endpoint,

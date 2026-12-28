@@ -28,7 +28,6 @@ export interface PeerCreateRequest {
 
 export interface PeerConfigBundle {
   mode: PeerTransportMode;
-  preferred_mode?: PeerTransportMode;
   filename: string;
   config_content: string;
   direct_endpoint?: string;

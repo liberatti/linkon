@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { APIErrorResponse } from 'app/models/shared';
 import { MultiSnackbarComponent } from 'app/shared/components/multi-snackbar/multi-snackbar.component';
 
 @Injectable({
@@ -20,8 +21,21 @@ export class NotificationService {
 
     public error(message: string | string[], duration = 5000) {
         if (Array.isArray(message)) {
+            const detailsObj: Record<string, string[]> = {};
+            message.forEach((msg, idx) => {
+                const parts = msg.trim().split('on ');
+                const fieldName = parts.length > 1 ? parts[1].trim() : `error_${idx + 1}`;
+                detailsObj[fieldName] = [msg.trim()];
+            });
             this.snackBar.openFromComponent(MultiSnackbarComponent, {
-                data: { messages: message },
+                data: {
+                    messages: message,
+                    errorData: {
+                        code: 400,
+                        message: 'Validation Error',
+                        details: detailsObj
+                    }
+                },
                 duration,
                 panelClass: 'snackbar-error',
                 verticalPosition: 'bottom',
@@ -35,6 +49,17 @@ export class NotificationService {
                 horizontalPosition: 'center'
             });
         }
+    }
+
+    public openErrorSnackBar(error: APIErrorResponse, duration = 8000) {
+        const title = `[${error.code || 400}] ${error.message || 'Validation Error'}`;
+        this.snackBar.openFromComponent(MultiSnackbarComponent, {
+            data: { message: title, errorData: error },
+            duration,
+            panelClass: 'snackbar-error',
+            verticalPosition: 'bottom',
+            horizontalPosition: 'center'
+        });
     }
 
     public warning(message: string, duration = 4500) {
