@@ -13,9 +13,6 @@ hero:
     - theme: brand
       text: Primeiros Passos
       link: /pt/guide/getting-started
-    - theme: alt
-      text: WebSocket (wstunnel)
-      link: /pt/guide/wstunnel
 
 features:
   - title: Modo Nativo e Virtual (WG_MODE)

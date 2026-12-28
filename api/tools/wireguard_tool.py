@@ -264,6 +264,7 @@ class WireGuardTool:
                             "public_key": peer.get("public_key") or keypair["public_key"],
                             "private_key": peer.get("private_key") or keypair["private_key"],
                             "preshared_key": peer.get("preshared_key") or PKITool.generate_preshared_key(),
+                            "transport_mode": peer.get("transport_mode") or "direct",
                             "is_active": peer.get("is_active", True),
                         }
                     )
@@ -646,18 +647,48 @@ class WireGuardTool:
         return {"success": True, "logs": logs, "rendered": rendered}
 
     @classmethod
-    def export_to_config(cls) -> Dict[str, Any]:
-        """Export global config, server/peer keys, users, spaces, and rules as config.json."""
+    def export_to_config(cls, scope: str = "full") -> Dict[str, Any]:
+        """Export global config (basic) or full database backup (full) as config.json."""
+        normalized_scope = (scope or "full").strip().lower()
+        if normalized_scope not in ("basic", "full"):
+            raise ValueError("Invalid export scope. Must be 'basic' or 'full'.")
+
+        with ConfigRepository() as cfg_repo:
+            active_cfg = cfg_repo.get_active() or {}
+
+        config_section: Dict[str, Any] = {
+            "endpoint": active_cfg.get("endpoint") or os.environ.get("WG_ENDPOINT") or "localhost",
+            "public_port": int(active_cfg.get("public_port") or 51820),
+            "listen_port": int(active_cfg.get("listen_port") or 51820),
+            "server_address": active_cfg.get("server_address") or "10.100.0.1/16",
+            "dns": active_cfg.get("dns"),
+            "persistent_keepalive": int(active_cfg.get("persistent_keepalive") or 25),
+            "mtu": active_cfg.get("mtu") if active_cfg.get("mtu") is not None else 1420,
+            "wstunnel_enabled": bool(active_cfg.get("wstunnel_enabled", False)),
+            "wstunnel_port": int(active_cfg.get("wstunnel_port") or 8080),
+            "wstunnel_url": active_cfg.get("wstunnel_url"),
+            "wstunnel_path_prefix": active_cfg.get("wstunnel_path_prefix"),
+        }
+
+        if normalized_scope == "basic":
+            return {
+                "scope": "basic",
+                "config": config_section,
+            }
+
         server_keys = PKITool.ensure_server_wireguard_keypair()
+        config_section["server_keys"] = {
+            "private_key": server_keys["private_key"],
+            "public_key": server_keys["public_key"],
+        }
+
         with (
-            ConfigRepository() as cfg_repo,
             UserRepository() as user_repo,
             SpaceRepository() as space_repo,
             SpaceMembershipRepository() as spm_repo,
             PeerRepository() as peer_repo,
             RuleRepository() as rule_repo,
         ):
-            active_cfg = cfg_repo.get_active() or {}
             users_raw = user_repo.get_all()["data"]
             spaces_raw = space_repo.get_all()["data"]
             memberships_raw = spm_repo.get_all()["data"]
@@ -666,20 +697,6 @@ class WireGuardTool:
 
         users_by_id = {str(u["id"]): u for u in users_raw}
         peers_by_id = {str(p["id"]): p for p in peers_raw}
-
-        config_section = {
-            "endpoint": active_cfg.get("endpoint") or os.environ.get("WG_ENDPOINT") or "localhost",
-            "public_port": int(active_cfg.get("public_port") or 51820),
-            "listen_port": int(active_cfg.get("listen_port") or 51820),
-            "server_address": active_cfg.get("server_address") or "10.100.0.1/16",
-            "dns": active_cfg.get("dns"),
-            "persistent_keepalive": int(active_cfg.get("persistent_keepalive") or 25),
-            "mtu": active_cfg.get("mtu") if active_cfg.get("mtu") is not None else 1420,
-            "server_keys": {
-                "private_key": server_keys["private_key"],
-                "public_key": server_keys["public_key"],
-            },
-        }
 
         users_export = [
             {
@@ -717,6 +734,7 @@ class WireGuardTool:
                     "local_ip": p.get("local_ip"),
                     "public_key": p.get("public_key"),
                     "private_key": p.get("private_key"),
+                    "transport_mode": p.get("transport_mode") or "direct",
                     "is_active": p.get("is_active", True),
                 }
                 if p.get("preshared_key"):
@@ -768,16 +786,51 @@ class WireGuardTool:
             )
 
         return {
+            "scope": "full",
             "config": config_section,
             "users": users_export,
             "spaces": spaces_export,
         }
 
     @classmethod
-    def import_from_config(cls, seed_data: Dict[str, Any]) -> None:
-        """Clear all database tables and re-seed from an imported config.json payload."""
+    def import_from_config(cls, seed_data: Dict[str, Any]) -> str:
+        """Import basic global config or clear and re-seed all tables from a full config.json."""
         if not isinstance(seed_data, dict):
             raise ValueError("Invalid config.json payload")
+
+        explicit_scope = str(seed_data.get("scope") or "").strip().lower()
+        has_entities = any(
+            key in seed_data for key in ("users", "spaces", "peers", "rules")
+        )
+        resolved_scope = (
+            "basic"
+            if explicit_scope == "basic" or (not explicit_scope and not has_entities)
+            else "full"
+        )
+
+        if resolved_scope == "basic":
+            seed_cfg = seed_data.get("config")
+            if not isinstance(seed_cfg, dict):
+                raise ValueError("Missing 'config' object in basic config.json payload")
+
+            server_keys = seed_cfg.get("server_keys")
+            if (
+                isinstance(server_keys, dict)
+                and server_keys.get("private_key")
+                and server_keys.get("public_key")
+            ):
+                PKITool.set_server_wireguard_keypair(
+                    server_keys["private_key"], server_keys["public_key"]
+                )
+
+            cfg_payload = ConfigSchema().load(seed_cfg)
+            with ConfigRepository() as cfg_repo:
+                cfg_repo.save_active(cfg_payload)
+
+            PKITool.ensure_server_wireguard_keypair()
+            cls.start_server()
+            logger.info("Imported basic global configuration without altering existing entities")
+            return "basic"
 
         for repo_cls in (
             SessionRepository,
@@ -794,6 +847,7 @@ class WireGuardTool:
         cls.seed_from_data(seed_data, source="import")
         PKITool.ensure_server_wireguard_keypair()
         cls.start_server()
+        return "full"
 
     @classmethod
     def start_server(cls, interface: str = "wg0") -> bool:

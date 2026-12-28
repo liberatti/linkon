@@ -13,9 +13,6 @@ hero:
     - theme: brand
       text: Getting Started
       link: /guide/getting-started
-    - theme: alt
-      text: WebSocket (wstunnel)
-      link: /guide/wstunnel
 
 features:
   - title: Native & Virtual Modes (WG_MODE)

@@ -89,15 +89,23 @@ def apply_config() -> Response:
 @routes.route("/export", methods=["GET"])
 @has_any_authority(authorities=["superuser"])
 def export_config() -> Response:
-    """Export full Linkon configuration, keys, users, spaces, peers, and rules as config.json."""
+    """Export basic global config or full Linkon backup as config.json."""
     try:
-        payload = WireGuardTool.export_to_config()
+        scope = (request.args.get("scope") or "full").strip().lower()
+        if scope not in ("basic", "full"):
+            return response_error(
+                msg="Invalid export scope. Must be 'basic' or 'full'.", code=400
+            )
+        payload = WireGuardTool.export_to_config(scope=scope)
+        filename = "config-basic.json" if scope == "basic" else "config.json"
         return Response(
             json.dumps(payload, indent=2),
             status=200,
             mimetype="application/json",
-            headers={"Content-Disposition": 'attachment; filename="config.json"'},
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
+    except ValueError as err:
+        return response_error(msg=str(err), code=400)
     except Exception as err:
         return response_error(msg=str(err), code=500)
 
@@ -105,7 +113,7 @@ def export_config() -> Response:
 @routes.route("/import", methods=["POST"])
 @has_any_authority(authorities=["superuser"])
 def import_config() -> Response:
-    """Clear database records and re-seed from an uploaded config.json payload."""
+    """Import basic global config or clear and re-seed from a full config.json payload."""
     try:
         seed_data = None
         if "file" in request.files:
@@ -117,8 +125,10 @@ def import_config() -> Response:
         if not isinstance(seed_data, dict):
             return response_error(msg="Invalid config.json payload", code=400)
 
-        WireGuardTool.import_from_config(seed_data)
-        return response_data({"success": True})
+        imported_scope = WireGuardTool.import_from_config(seed_data)
+        return response_data({"success": True, "scope": imported_scope})
+    except ValidationError as err:
+        return response_error_parse(err)
     except (ValueError, json.JSONDecodeError) as err:
         return response_error(msg=str(err), code=400)
     except Exception as err:

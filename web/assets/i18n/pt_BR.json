@@ -460,6 +460,33 @@
     "BTN_EXPORT": "Exportar",
     "BTN_IMPORT": "Importar",
     "IMPORT_CONFIRM": "A importação removerá todos os dados atuais da base (usuários, espaços, peers, sessões, regras e configurações) e executará o seed do arquivo selecionado. Deseja continuar?",
+    "EXPORT_DIALOG": {
+      "TITLE": "Exportar Configuração",
+      "SUBTITLE": "Escolha o que incluir no arquivo JSON exportado",
+      "BASIC_TITLE": "Básico (Apenas configurações)",
+      "BASIC_DESC": "Exporta somente os parâmetros globais de WireGuard e wstunnel (endpoint, portas, MTU, DNS e WebSocket), sem usuários, espaços, peers ou chaves.",
+      "FULL_TITLE": "Completo (Backup integral)",
+      "FULL_DESC": "Exporta configurações globais, chaves do servidor e dos peers, usuários, espaços, peers e regras de acesso para restauração completa.",
+      "BTN_CONFIRM": "Exportar"
+    },
+    "IMPORT_DIALOG": {
+      "TITLE": "Importar Configuração",
+      "SUBTITLE": "Restaure apenas as configurações globais ou toda a base a partir de um JSON",
+      "BASIC_INFO": "Configuração básica detectada: apenas os parâmetros globais de WireGuard e wstunnel serão atualizados. Usuários, espaços, peers e regras existentes serão preservados.",
+      "DROPZONE_TITLE": "Clique para selecionar ou arraste um arquivo config.json aqui",
+      "DROPZONE_HINT": "Formato aceito: JSON (.json)",
+      "CHANGE_FILE": "Trocar arquivo",
+      "PREVIEW_LABEL": "Resumo do backup",
+      "SCOPE_BASIC": "Básico",
+      "SCOPE_FULL": "Completo",
+      "GLOBAL_CONFIG": "Configurações Globais",
+      "COUNT_USERS": "{{ count }} usuário(s)",
+      "COUNT_SPACES": "{{ count }} espaço(s)",
+      "COUNT_PEERS": "{{ count }} peer(s)",
+      "COUNT_RULES": "{{ count }} regra(s)",
+      "BTN_CONFIRM": "Importar e Substituir",
+      "BTN_CONFIRM_BASIC": "Importar Configurações"
+    },
     "APPLY_DIALOG": {
       "TITLE": "Aplicar Configuração",
       "READY_DESC": "Clique em \"Aplicar Agora\" para gerar e sincronizar as configurações WireGuard e nftables sem derrubar conexões ativas.",
@@ -496,6 +523,7 @@
       "SAVE_SUCCESS": "Configurações salvas com sucesso",
       "EXPORT_SUCCESS": "config.json exportado com sucesso",
       "IMPORT_SUCCESS": "Base restaurada e seed executado com sucesso",
+      "IMPORT_BASIC_SUCCESS": "Configurações globais importadas e aplicadas com sucesso",
       "IMPORT_ERROR": "Falha ao importar config.json",
       "IMPORT_INVALID_FILE": "Arquivo config.json inválido"
     }

@@ -460,6 +460,33 @@
     "BTN_EXPORT": "Export",
     "BTN_IMPORT": "Import",
     "IMPORT_CONFIRM": "Importing will delete all current database records (users, spaces, peers, sessions, rules, and settings) and re-seed from the selected file. Do you want to continue?",
+    "EXPORT_DIALOG": {
+      "TITLE": "Export Configuration",
+      "SUBTITLE": "Choose what to include in the exported JSON file",
+      "BASIC_TITLE": "Basic (Settings only)",
+      "BASIC_DESC": "Exports only global WireGuard and wstunnel parameters (endpoint, ports, MTU, DNS, and WebSocket settings) without users, spaces, peers, or keys.",
+      "FULL_TITLE": "Complete (Full backup)",
+      "FULL_DESC": "Exports global settings, server and peer keys, users, spaces, peers, and access rules for full restoration.",
+      "BTN_CONFIRM": "Export"
+    },
+    "IMPORT_DIALOG": {
+      "TITLE": "Import Configuration",
+      "SUBTITLE": "Restore settings or full database state from a JSON backup",
+      "BASIC_INFO": "Basic configuration detected: only global WireGuard and wstunnel settings will be updated. Existing users, spaces, peers, and rules will be preserved.",
+      "DROPZONE_TITLE": "Click to select or drag a config.json file here",
+      "DROPZONE_HINT": "Accepted format: JSON (.json)",
+      "CHANGE_FILE": "Change file",
+      "PREVIEW_LABEL": "Backup summary",
+      "SCOPE_BASIC": "Basic",
+      "SCOPE_FULL": "Complete",
+      "GLOBAL_CONFIG": "Global Settings",
+      "COUNT_USERS": "{{ count }} user(s)",
+      "COUNT_SPACES": "{{ count }} space(s)",
+      "COUNT_PEERS": "{{ count }} peer(s)",
+      "COUNT_RULES": "{{ count }} rule(s)",
+      "BTN_CONFIRM": "Import and Replace",
+      "BTN_CONFIRM_BASIC": "Import Settings"
+    },
     "APPLY_DIALOG": {
       "TITLE": "Apply Configuration",
       "READY_DESC": "Click \"Apply Now\" to generate and sync WireGuard and nftables configurations without dropping active connections.",
@@ -496,6 +523,7 @@
       "SAVE_SUCCESS": "Settings saved successfully",
       "EXPORT_SUCCESS": "config.json exported successfully",
       "IMPORT_SUCCESS": "Database cleared and seeded successfully",
+      "IMPORT_BASIC_SUCCESS": "Global settings imported and applied successfully",
       "IMPORT_ERROR": "Failed to import config.json",
       "IMPORT_INVALID_FILE": "Invalid config.json file"
     }

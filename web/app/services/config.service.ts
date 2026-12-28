@@ -8,6 +8,8 @@ import {
   WireGuardConfig
 } from 'app/models/config';
 
+export type ConfigExportScope = 'basic' | 'full';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -31,13 +33,17 @@ export class ConfigService {
     return this.http.post<ConfigApplyResult>(`${this.baseUrl}/api/config/apply`, {});
   }
 
-  exportConfig(): Observable<Blob> {
+  exportConfig(scope: ConfigExportScope = 'full'): Observable<Blob> {
     return this.http.get(`${this.baseUrl}/api/config/export`, {
+      params: { scope },
       responseType: 'blob'
     });
   }
 
-  importConfig(payload: unknown): Observable<{ success: boolean }> {
-    return this.http.post<{ success: boolean }>(`${this.baseUrl}/api/config/import`, payload);
+  importConfig(payload: unknown): Observable<{ success: boolean; scope?: ConfigExportScope }> {
+    return this.http.post<{ success: boolean; scope?: ConfigExportScope }>(
+      `${this.baseUrl}/api/config/import`,
+      payload
+    );
   }
 }

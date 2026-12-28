@@ -1,0 +1,88 @@
+<div class="export-dialog-shell">
+  <div class="export-dialog-header">
+    <div class="header-left">
+      <span class="header-badge">
+        <mat-icon>download</mat-icon>
+      </span>
+      <div class="header-titles">
+        <h2 class="dialog-title" translate="CONFIG.EXPORT_DIALOG.TITLE"></h2>
+        <p class="dialog-subtitle" translate="CONFIG.EXPORT_DIALOG.SUBTITLE"></p>
+      </div>
+    </div>
+    <button
+      mat-icon-button
+      type="button"
+      class="close-icon-btn"
+      [disabled]="isExporting()"
+      (click)="close()"
+      [attr.aria-label]="'ACTIONS.CLOSE' | translate"
+      [matTooltip]="'ACTIONS.CLOSE' | translate">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <div class="scope-options" role="radiogroup" [attr.aria-label]="'CONFIG.EXPORT_DIALOG.TITLE' | translate">
+      <button
+        type="button"
+        role="radio"
+        class="scope-card"
+        [class.selected]="selectedScope() === 'basic'"
+        [attr.aria-checked]="selectedScope() === 'basic'"
+        [disabled]="isExporting()"
+        (click)="selectScope('basic')">
+        <div class="scope-card-header">
+          <div class="scope-title-group">
+            <mat-icon class="scope-icon">tune</mat-icon>
+            <span class="scope-title" translate="CONFIG.EXPORT_DIALOG.BASIC_TITLE"></span>
+          </div>
+          <mat-icon class="radio-icon">
+            {{ selectedScope() === 'basic' ? 'radio_button_checked' : 'radio_button_unchecked' }}
+          </mat-icon>
+        </div>
+        <p class="scope-desc" translate="CONFIG.EXPORT_DIALOG.BASIC_DESC"></p>
+        <span class="scope-filename">config-basic.json</span>
+      </button>
+
+      <button
+        type="button"
+        role="radio"
+        class="scope-card"
+        [class.selected]="selectedScope() === 'full'"
+        [attr.aria-checked]="selectedScope() === 'full'"
+        [disabled]="isExporting()"
+        (click)="selectScope('full')">
+        <div class="scope-card-header">
+          <div class="scope-title-group">
+            <mat-icon class="scope-icon">inventory_2</mat-icon>
+            <span class="scope-title" translate="CONFIG.EXPORT_DIALOG.FULL_TITLE"></span>
+          </div>
+          <mat-icon class="radio-icon">
+            {{ selectedScope() === 'full' ? 'radio_button_checked' : 'radio_button_unchecked' }}
+          </mat-icon>
+        </div>
+        <p class="scope-desc" translate="CONFIG.EXPORT_DIALOG.FULL_DESC"></p>
+        <span class="scope-filename">config.json</span>
+      </button>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-footer">
+    <button mat-button type="button" [disabled]="isExporting()" (click)="close()">
+      <span translate="ACTIONS.CANCEL"></span>
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      [disabled]="isExporting()"
+      (click)="confirmExport()">
+      @if (isExporting()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <mat-icon>download</mat-icon>
+      }
+      <span translate="CONFIG.EXPORT_DIALOG.BTN_CONFIRM"></span>
+    </button>
+  </mat-dialog-actions>
+</div>

@@ -14,6 +14,8 @@ import { ConfigService } from 'app/services/config.service';
 import { AuthService } from 'app/services/auth.service';
 import { NotificationService } from 'app/services/notification.service';
 import { ConfigApplyDialogComponent } from 'app/shared/components/config-apply-dialog/config-apply-dialog.component';
+import { ConfigExportDialogComponent } from './dialogs/config-export-dialog/config-export-dialog.component';
+import { ConfigImportDialogComponent } from './dialogs/config-import-dialog/config-import-dialog.component';
 
 @Component({
   selector: 'app-config',
@@ -45,8 +47,6 @@ export class ConfigComponent implements OnInit {
 
   readonly isLoading = signal<boolean>(true);
   readonly isSaving = signal<boolean>(false);
-  readonly isExporting = signal<boolean>(false);
-  readonly isImporting = signal<boolean>(false);
   readonly canEdit = computed(() => this.authService.hasAnyAuthority(['superuser']));
 
   readonly form = this.fb.nonNullable.group({
@@ -142,74 +142,24 @@ export class ConfigComponent implements OnInit {
     });
   }
 
-  exportConfig(): void {
-    if (!this.canEdit() || this.isExporting()) return;
-    this.isExporting.set(true);
-    this.configService.exportConfig().subscribe({
-      next: (blob) => {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'config.json';
-        link.click();
-        URL.revokeObjectURL(url);
-        this.isExporting.set(false);
-        this.notificationService.success(
-          this.translate.instant('CONFIG.NOTIFICATIONS.EXPORT_SUCCESS')
-        );
-      },
-      error: () => {
-        this.isExporting.set(false);
-        this.notificationService.error(
-          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
-        );
-      }
+  openExportDialog(): void {
+    if (!this.canEdit()) return;
+    this.dialog.open(ConfigExportDialogComponent, {
+      width: '500px',
+      maxWidth: '94vw'
     });
   }
 
-  async onImportFileSelected(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement | null;
-    const file = input?.files?.[0];
-    if (!file || !this.canEdit() || this.isImporting()) {
-      if (input) input.value = '';
-      return;
-    }
-
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('invalid_json');
+  openImportDialog(): void {
+    if (!this.canEdit()) return;
+    const ref = this.dialog.open(ConfigImportDialogComponent, {
+      width: '540px',
+      maxWidth: '94vw'
+    });
+    ref.afterClosed().subscribe((imported) => {
+      if (imported) {
+        this.loadConfig();
       }
-
-      if (!window.confirm(this.translate.instant('CONFIG.IMPORT_CONFIRM'))) {
-        if (input) input.value = '';
-        return;
-      }
-
-      this.isImporting.set(true);
-      this.configService.importConfig(parsed).subscribe({
-        next: () => {
-          this.isImporting.set(false);
-          if (input) input.value = '';
-          this.notificationService.success(
-            this.translate.instant('CONFIG.NOTIFICATIONS.IMPORT_SUCCESS')
-          );
-          this.loadConfig();
-        },
-        error: () => {
-          this.isImporting.set(false);
-          if (input) input.value = '';
-          this.notificationService.error(
-            this.translate.instant('CONFIG.NOTIFICATIONS.IMPORT_ERROR')
-          );
-        }
-      });
-    } catch {
-      if (input) input.value = '';
-      this.notificationService.error(
-        this.translate.instant('CONFIG.NOTIFICATIONS.IMPORT_INVALID_FILE')
-      );
-    }
+    });
   }
 }
