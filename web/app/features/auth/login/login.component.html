@@ -18,7 +18,7 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="AUTH.LOGIN.EMAIL_LABEL"></mat-label>
           <mat-icon matPrefix>person_outline</mat-icon>
           <input
@@ -32,7 +32,7 @@
           }
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label translate="AUTH.LOGIN.PASSWORD_LABEL"></mat-label>
           <mat-icon matPrefix>lock_outline</mat-icon>
           <input

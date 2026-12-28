@@ -83,9 +83,9 @@ class WireGuardTool:
     @classmethod
     def seed_default(cls) -> None:
         """Seed DuckDB with default config, admin superuser, and default space when no config.json exists."""
-        admin_username = (os.environ.get("ADMIN_USERNAME") or "admin").strip()
-        admin_email = (os.environ.get("ADMIN_EMAIL") or "admin@linkon.local").strip().lower()
-        admin_password = os.environ.get("ADMIN_PASSWORD") or "admin"
+        admin_username = (os.environ.get("ADMIN_USERNAME") or config.ADMIN_USERNAME or "admin").strip() or "admin"
+        admin_email = (os.environ.get("ADMIN_EMAIL") or config.ADMIN_EMAIL or "admin@linkon.local").strip().lower() or "admin@linkon.local"
+        admin_password = os.environ.get("ADMIN_PASSWORD") or config.ADMIN_PASSWORD or "admin"
         wstunnel_url = (os.environ.get("WSTUNNEL_URL") or "").strip() or None
         raw_wstunnel_port = (os.environ.get("WSTUNNEL_PORT") or "8080").strip()
         wstunnel_port = int(raw_wstunnel_port) if raw_wstunnel_port.isdigit() else 8080

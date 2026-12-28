@@ -26,6 +26,11 @@ WG_MODE = os.environ.get("WG_MODE", "native").strip().lower()
 if WG_MODE not in ("native", "virtual"):
     WG_MODE = "native"
 
+# Initial Admin Seed Config (used only on first install when no config.json is present)
+ADMIN_USERNAME = (os.environ.get("ADMIN_USERNAME") or "admin").strip() or "admin"
+ADMIN_EMAIL = (os.environ.get("ADMIN_EMAIL") or "admin@linkon.local").strip().lower() or "admin@linkon.local"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD") or "admin"
+
 # JWT Auth Config
 JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY") or secrets.token_urlsafe(32)
 JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
