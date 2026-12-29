@@ -15,42 +15,54 @@
   },
   "DASHBOARD": {
     "TITLE": "Dashboard",
-    "SUBTITLE": "Real-time overview of agents, resources, and configuration changes",
+    "SUBTITLE": "Real-time overview of connected peers, spaces, services, and pending changes",
     "REFRESH": "Refresh",
-    "LAST_UPDATE": "Last updated: {{ time }}",
+    "AUTO_REFRESH": {
+      "LABEL": "Auto-refresh interval",
+      "5S": "5s",
+      "10S": "10s",
+      "15S": "15s",
+      "30S": "30s",
+      "60S": "1m",
+      "OFF": "Off"
+    },
     "CARDS": {
-      "AGENTS": "Monitored Agents",
-      "AGENTS_DESC": "Connected agentd instances (5 min)",
+      "PEERS": "Monitored Peers",
+      "PEERS_DESC": "Registered WireGuard peers and active tunnels",
       "SPACES": "Total Spaces",
-      "SPACES_DESC": "Registered applications and access tokens",
-      "CONFIG_CHANGES": "Recent Changes",
-      "CONFIG_CHANGES_DESC": "Configurations changed in the last 5 min",
-      "RESOURCES_TOTAL": "Configuration Audit",
-      "RESOURCES_TOTAL_DESC": "Services under continuous supervision"
+      "SPACES_DESC": "Isolated /24 overlay network spaces",
+      "ACTIVE_LABEL": "Active",
+      "INACTIVE_LABEL": "Inactive"
     },
     "SECTIONS": {
-      "AGENTS_TABLE": "Connected Agents Status",
-      "AGENTS_TABLE_DESC": "Heartbeat monitoring from the agentd daemon",
-      "RECENT_CHANGES": "Latest Configuration Changes",
-      "RECENT_CHANGES_DESC": "Changes detected in the recent 5-minute window"
+      "PEERS_TABLE": "Peers Status",
+      "PEERS_TABLE_DESC": "Live WireGuard handshake, endpoint, and transfer metrics"
+    },
+    "SERVICES": {
+      "TITLE": "Services Status",
+      "MODE_LABEL": "WG_MODE: {{ mode }}",
+      "WIREGUARD": "WireGuard",
+      "WSTUNNEL": "wstunnel",
+      "USERSPACE": "Userspace",
+      "LOAD_ERROR": "Unable to load services status.",
+      "STATUS": {
+        "RUNNING": "Running",
+        "STOPPED": "Stopped",
+        "DISABLED": "Disabled",
+        "INACTIVE": "Inactive"
+      }
     },
     "TABLE": {
-      "SPACE_ID": "Agent / Space",
-      "SERVER": "Server / Host",
+      "PEER": "Peer",
+      "SPACE": "Space",
+      "OVERLAY_IP": "Overlay IP",
       "STATUS": "Status",
       "STATUS_ONLINE": "Online",
-      "STATUS_OFFLINE": "Offline (> 5 min)",
-      "SERVICES_COUNT": "Collected Services",
-      "LAST_HEARTBEAT": "Last Heartbeat",
-      "UPTIME": "Uptime",
-      "VERSION": "Version",
-      "NO_AGENTS": "No agents registered yet.",
-      "RESOURCE": "Resource",
-      "VERSION_NUM": "Version",
-      "AUTHOR": "Author / Source",
-      "REASON": "Reason",
-      "TIMESTAMP": "Timestamp",
-      "NO_CHANGES": "No configuration changes recorded in the last 5 minutes."
+      "STATUS_OFFLINE_SHORT": "Offline",
+      "ENDPOINT": "Endpoint",
+      "TRANSFER": "Transfer",
+      "LAST_HANDSHAKE": "Last Handshake",
+      "NO_PEERS": "No peers registered yet."
     }
   },
   "AUTH": {
@@ -182,8 +194,7 @@
       "DELETE": {
         "CONFIRM_TITLE": "Delete Space",
         "CONFIRM_MESSAGE": "Are you sure you want to delete space \"{{ name }}\"? This action cannot be undone.",
-        "SUCCESS": "Space removed successfully",
-        "ERROR": "Failed to remove space"
+        "SUCCESS": "Space removed successfully"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Space created successfully",
@@ -213,8 +224,7 @@
       "STATUS_INACTIVE": "Inactive",
       "ROLES": {
         "SUPERUSER": "Superuser",
-        "ADMIN": "Admin",
-        "VIEWER": "Viewer"
+        "ADMIN": "Admin"
       },
       "FORM": {
         "TITLE_NEW": "New User",
@@ -234,8 +244,7 @@
       "DELETE": {
         "CONFIRM_TITLE": "Delete User",
         "CONFIRM_MESSAGE": "Are you sure you want to delete user \"{{ username }}\"? This action cannot be undone.",
-        "SUCCESS": "User removed successfully",
-        "ERROR": "Failed to remove user"
+        "SUCCESS": "User removed successfully"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "User created successfully",
@@ -289,15 +298,13 @@
       "DELETE": {
         "CONFIRM_TITLE": "Delete Peer",
         "CONFIRM_MESSAGE": "Are you sure you want to delete peer \"{{ name }}\"? Its SSL certificate will be revoked.",
-        "SUCCESS": "Peer removed successfully",
-        "ERROR": "Failed to remove peer"
+        "SUCCESS": "Peer removed successfully"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Peer created successfully",
         "UPDATE_SUCCESS": "Peer updated successfully",
         "KEYS_REGENERATED": "WireGuard keypair regenerated successfully",
-        "PSK_REGENERATED": "PresharedKey regenerated successfully",
-        "DOWNLOAD_ERROR": "Failed to download configuration file"
+        "PSK_REGENERATED": "PresharedKey regenerated successfully"
       },
       "TABLE": {
         "NAME": "Name",
@@ -313,12 +320,62 @@
     },
     "CONFIG_DIALOG": {
       "TITLE": "Peer Configuration",
+      "CLIENT_LABEL": "Client",
+      "CLIENT": {
+        "LINKON": "LinkOn Client",
+        "WIREGUARD": "Native WireGuard"
+      },
+      "OS_LABEL": "Operating System",
+      "OS": {
+        "LINUX": "Linux",
+        "MACOS": "macOS",
+        "WINDOWS": "Windows"
+      },
+      "HOW_TO_CONNECT": "How to connect",
+      "GUIDE": {
+        "LINKON": {
+          "STEP_1": "Download {{ filename }} to your machine.",
+          "STEP_2": "Open LinkOn Client, click \"Import Profile\", select {{ filename }}, and toggle it on to connect."
+        },
+        "DIRECT": {
+          "LINUX": {
+            "STEP_1": "Download {{ filename }} to your machine (requires wireguard-tools).",
+            "STEP_2": "Run the wg-quick command below to bring up the WireGuard tunnel."
+          },
+          "MACOS": {
+            "STEP_1": "Install the WireGuard app from the App Store and download {{ filename }}.",
+            "STEP_2": "Import {{ filename }} in WireGuard and click Activate."
+          },
+          "WINDOWS": {
+            "STEP_1": "Install WireGuard for Windows and download {{ filename }}.",
+            "STEP_2": "Click \"Import tunnel(s) from file\", select {{ filename }}, and click Activate."
+          }
+        },
+        "WSTUNNEL": {
+          "LINUX": {
+            "STEP_1": "Start the wstunnel client command below in a terminal and keep it running.",
+            "STEP_2": "Download {{ filename }} and activate the tunnel with the wg-quick command below."
+          },
+          "MACOS": {
+            "STEP_1": "Start the wstunnel client command below in Terminal (install via brew install wstunnel if needed).",
+            "STEP_2": "Download {{ filename }}, import it into the WireGuard app, and click Activate."
+          },
+          "WINDOWS": {
+            "STEP_1": "Run the wstunnel.exe client command below in PowerShell and keep the window open.",
+            "STEP_2": "Download {{ filename }}, import it into WireGuard for Windows, and click Activate."
+          }
+        }
+      },
       "WSTUNNEL_CMD_LABEL": "wstunnel client command",
+      "WG_QUICK_CMD_LABEL": "WireGuard activation command (Linux)",
       "COPY_CMD": "Copy command",
       "COPY_CONF": "Copy .conf",
+      "COPY_JSON": "Copy JSON",
+      "DOWNLOAD_JSON": "Export JSON (LinkOn)",
       "CMD_COPIED": "wstunnel command copied to clipboard",
+      "WG_CMD_COPIED": "wg-quick command copied to clipboard",
       "CONF_COPIED": "Configuration copied to clipboard",
-      "WSTUNNEL_DISABLED_WARN": "wstunnel is currently disabled in global settings. Enable it and apply the configuration before connecting."
+      "JSON_COPIED": "JSON copied to clipboard"
     },
     "SESSIONS": {
       "TITLE": "Sessions & History",
@@ -354,11 +411,18 @@
         "TYPE_LABEL": "Type",
         "TYPE_ROUTING_HINT": "Internal peer-to-peer access (peer <-> peer:port)",
         "TYPE_SERVICE_HINT": "External exposure via WireGuard (internet -> port:wireguard -> peer:port)",
+        "TYPE_HOST_HINT": "Access host or Docker services via Hub IP (peer -> 10.100.0.1:hub_port -> host:port)",
         "SRC_PEER_LABEL": "Source Peer",
+        "ALL_PEERS_IN_SPACE": "All peers in Space",
         "DST_PEER_LABEL": "Destination Peer",
+        "TARGET_HOST_LABEL": "Target Host (IP or DNS)",
+        "TARGET_HOST_PLACEHOLDER": "e.g. ipxa or host.docker.internal",
+        "TARGET_HOST_HINT": "Docker service name, host.docker.internal, or IPv4 address reachable from the LinkOn container",
         "PROTO_LABEL": "Protocol",
         "LISTEN_PORT_LABEL": "WireGuard Port",
+        "HUB_PORT_LABEL": "Hub Port (10.100.0.1)",
         "TARGET_PORT_LABEL": "Peer Port",
+        "HOST_TARGET_PORT_LABEL": "Target Port",
         "PORT_LABEL": "Port",
         "SUBMIT_CREATE": "Create Rule",
         "SUBMIT_UPDATE": "Save Changes"
@@ -366,21 +430,26 @@
       "DELETE": {
         "CONFIRM_TITLE": "Delete Rule",
         "CONFIRM_MESSAGE": "Are you sure you want to remove access to port {{ port }} ({{ proto }})?",
-        "SUCCESS": "Rule removed successfully",
-        "ERROR": "Failed to remove rule"
+        "SUCCESS": "Rule removed successfully"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Rule created successfully",
-        "UPDATE_SUCCESS": "Rule updated successfully"
+        "UPDATE_SUCCESS": "Rule updated successfully",
+        "ENABLED": "Rule enabled",
+        "DISABLED": "Rule disabled"
       },
+      "STATUS_ACTIVE": "Enabled",
+      "STATUS_INACTIVE": "Disabled",
       "ERRORS": {
         "SAME_PEER": "Source and destination peers must be different."
       },
       "TYPES": {
         "ROUTING": "Routing",
-        "SERVICE": "Service"
+        "SERVICE": "Service",
+        "HOST": "Host / Docker"
       },
       "TABLE": {
+        "STATUS": "Status",
         "TYPE": "Type",
         "INTERNET": "Internet",
         "SRC_PEER": "Source",
@@ -398,13 +467,53 @@
     "BTN_EXPORT": "Export",
     "BTN_IMPORT": "Import",
     "IMPORT_CONFIRM": "Importing will delete all current database records (users, spaces, peers, sessions, rules, and settings) and re-seed from the selected file. Do you want to continue?",
+    "EXPORT_DIALOG": {
+      "TITLE": "Export Configuration",
+      "SUBTITLE": "Choose what to include in the exported JSON file",
+      "BASIC_TITLE": "Basic (Settings only)",
+      "BASIC_DESC": "Exports only global WireGuard and wstunnel parameters (endpoint, ports, MTU, DNS, and WebSocket settings) without users, spaces, peers, or keys.",
+      "FULL_TITLE": "Complete (Full backup)",
+      "FULL_DESC": "Exports global settings, server and peer keys, users, spaces, peers, and access rules for full restoration.",
+      "BTN_CONFIRM": "Export"
+    },
+    "IMPORT_DIALOG": {
+      "TITLE": "Import Configuration",
+      "SUBTITLE": "Restore settings or full database state from a JSON backup",
+      "BASIC_INFO": "Basic configuration detected: only global WireGuard and wstunnel settings will be updated. Existing users, spaces, peers, and rules will be preserved.",
+      "DROPZONE_TITLE": "Click to select or drag a config.json file here",
+      "DROPZONE_HINT": "Accepted format: JSON (.json)",
+      "CHANGE_FILE": "Change file",
+      "PREVIEW_LABEL": "Backup summary",
+      "SCOPE_BASIC": "Basic",
+      "SCOPE_FULL": "Complete",
+      "GLOBAL_CONFIG": "Global Settings",
+      "COUNT_USERS": "{{ count }} user(s)",
+      "COUNT_SPACES": "{{ count }} space(s)",
+      "COUNT_PEERS": "{{ count }} peer(s)",
+      "COUNT_RULES": "{{ count }} rule(s)",
+      "BTN_CONFIRM": "Import and Replace",
+      "BTN_CONFIRM_BASIC": "Import Settings"
+    },
     "APPLY_DIALOG": {
       "TITLE": "Apply Configuration",
-      "READY_DESC": "Click \"Apply Now\" to generate and sync WireGuard and nftables configurations without dropping active connections.",
+      "READY_DESC": "Review pending changes below and click \"Apply Now\" to generate and sync WireGuard, wstunnel, and nftables configurations without dropping active connections.",
+      "LOADING": "Checking pending changes...",
+      "NO_CHANGES": "No pending configuration changes. Everything is synchronized.",
+      "PENDING_CHANGE": "Pending apply",
+      "PENDING_TOOLTIP": "{{ count }} pending change(s) to apply",
       "BTN_APPLY_NOW": "Apply Now",
-      "APPLYING": "Applying WireGuard and nftables configuration...",
+      "BTN_RETRY": "Retry",
+      "APPLYING": "Applying WireGuard, wstunnel, and nftables configuration...",
       "SUCCESS": "Configuration applied successfully",
-      "ERROR": "Failed to apply configuration"
+      "ERROR": "Failed to apply configuration",
+      "COPY_LOGS": "Copy logs",
+      "COPIED": "Copied",
+      "MODULES": {
+        "CONFIG": "Global Settings",
+        "PEER": "Peers",
+        "SPACE": "Spaces",
+        "RULE": "Access Rules"
+      }
     },
     "FORM": {
       "ENDPOINT_LABEL": "Public Endpoint (DNS or IP)",
@@ -434,8 +543,38 @@
       "SAVE_SUCCESS": "Settings saved successfully",
       "EXPORT_SUCCESS": "config.json exported successfully",
       "IMPORT_SUCCESS": "Database cleared and seeded successfully",
-      "IMPORT_ERROR": "Failed to import config.json",
+      "IMPORT_BASIC_SUCCESS": "Global settings imported and applied successfully",
       "IMPORT_INVALID_FILE": "Invalid config.json file"
     }
+  },
+  "ERROR_DIALOG": {
+    "TITLE_BLOCKED": "Request Blocked",
+    "TITLE_VALIDATION": "Validation Error",
+    "TITLE_FORBIDDEN": "Access Denied",
+    "TITLE_NOT_FOUND": "Resource Not Found",
+    "TITLE_SERVER": "Server Error",
+    "TITLE_REQUEST": "Request Error",
+    "SUBTITLE_SECURITY": "Blocked by security enforcement before reaching the application",
+    "SUBTITLE_VALIDATION": "One or more submitted fields failed validation",
+    "SUBTITLE_GENERIC": "The server could not complete this request",
+    "DESC_BLOCKED_WAF": "This request matched an active Web Application Firewall rule and was blocked.",
+    "DESC_BLOCKED_SENSOR": "This request was blocked by a security sensor policy.",
+    "DESC_BLOCKED_UPSTREAM": "The request passed gateway inspection, but the upstream service rejected it with an HTTP 403 response.",
+    "DESC_BLOCKED_GENERIC": "This request was blocked by security controls.",
+    "DESC_FORBIDDEN": "You do not have permission to perform this action.",
+    "DESC_NOT_FOUND": "The requested resource does not exist or may have been removed.",
+    "DESC_SERVER": "An unexpected error occurred on the server while processing the request.",
+    "DESC_GENERIC": "Review the request details below or try again.",
+    "LABEL_BLOCKED_BY": "Blocked By",
+    "LABEL_HTTP_STATUS": "HTTP Status",
+    "LABEL_REQUEST_ID": "Request ID",
+    "LABEL_MESSAGE": "Message",
+    "VALIDATION_FIELDS": "Invalid Fields",
+    "FIELD_COUNT": "{{ count }} field(s)",
+    "RAW_JSON": "Technical Details (JSON)",
+    "BTN_DETAILS": "Details",
+    "BTN_COPY_ID": "Copy Request ID",
+    "BTN_COPY_JSON": "Copy JSON",
+    "BTN_COPIED": "Copied"
   }
 }

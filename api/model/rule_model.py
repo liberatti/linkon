@@ -14,10 +14,15 @@ class RuleSchema(Schema):
     rule_type = fields.String(
         load_default="routing",
         dump_default="routing",
-        validate=validate.OneOf(["routing", "service"]),
+        validate=validate.OneOf(["routing", "service", "host"]),
     )
     src_peer_id = fields.String(required=False, allow_none=True)
-    dst_peer_id = fields.String(required=True)
+    dst_peer_id = fields.String(required=False, allow_none=True)
+    target_host = fields.String(
+        required=False,
+        allow_none=True,
+        validate=validate.Length(min=1, max=255),
+    )
     proto = fields.String(
         load_default="tcp",
         dump_default="tcp",
@@ -29,5 +34,6 @@ class RuleSchema(Schema):
         validate=validate.Range(min=1, max=65535),
     )
     port = fields.Integer(required=True, validate=validate.Range(min=1, max=65535))
+    is_active = fields.Boolean(load_default=True, dump_default=True)
     created_by = fields.String(dump_only=True)
     created_at = fields.String(dump_only=True)

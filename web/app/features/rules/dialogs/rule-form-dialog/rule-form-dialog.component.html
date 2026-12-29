@@ -14,12 +14,13 @@
       <mat-select formControlName="rule_type">
         <mat-option value="routing">{{ 'RULES.MANAGEMENT.TYPES.ROUTING' | translate }}</mat-option>
         <mat-option value="service">{{ 'RULES.MANAGEMENT.TYPES.SERVICE' | translate }}</mat-option>
+        <mat-option value="host">{{ 'RULES.MANAGEMENT.TYPES.HOST' | translate }}</mat-option>
       </mat-select>
     </mat-form-field>
 
     <div class="type-note">
       <mat-icon>info</mat-icon>
-      <span [translate]="isServiceRule ? 'RULES.MANAGEMENT.FORM.TYPE_SERVICE_HINT' : 'RULES.MANAGEMENT.FORM.TYPE_ROUTING_HINT'"></span>
+      <span [translate]="typeHintKey"></span>
     </div>
 
     @if (!isServiceRule) {
@@ -27,28 +28,50 @@
         <mat-label translate="RULES.MANAGEMENT.FORM.SRC_PEER_LABEL"></mat-label>
         <mat-icon matPrefix>devices</mat-icon>
         <mat-select formControlName="src_peer_id">
+          @if (isHostRule) {
+            <mat-option value="">{{ 'RULES.MANAGEMENT.FORM.ALL_PEERS_IN_SPACE' | translate }}</mat-option>
+          }
           @for (peer of data.peers; track peer.id) {
-            <mat-option [value]="peer.id">{{ peer.name }} ({{ peer.local_ip }})</mat-option>
+            <mat-option [value]="peer.id" [disabled]="isRoutingRule && peer.id === form.controls.dst_peer_id.value">
+              {{ peer.name }} ({{ peer.local_ip }})
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    @if (isServiceRule || isHostRule) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label [translate]="isHostRule ? 'RULES.MANAGEMENT.FORM.HUB_PORT_LABEL' : 'RULES.MANAGEMENT.FORM.LISTEN_PORT_LABEL'"></mat-label>
+        <mat-icon matPrefix>{{ isHostRule ? 'hub' : 'public' }}</mat-icon>
+        <input matInput type="number" min="1" max="65535" formControlName="listen_port" />
+      </mat-form-field>
+    }
+
+    @if (!isHostRule) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label translate="RULES.MANAGEMENT.FORM.DST_PEER_LABEL"></mat-label>
+        <mat-icon matPrefix>dns</mat-icon>
+        <mat-select formControlName="dst_peer_id">
+          @for (peer of data.peers; track peer.id) {
+            <mat-option [value]="peer.id" [disabled]="isRoutingRule && peer.id === form.controls.src_peer_id.value">
+              {{ peer.name }} ({{ peer.local_ip }})
+            </mat-option>
           }
         </mat-select>
       </mat-form-field>
     } @else {
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label translate="RULES.MANAGEMENT.FORM.LISTEN_PORT_LABEL"></mat-label>
-        <mat-icon matPrefix>public</mat-icon>
-        <input matInput type="number" min="1" max="65535" formControlName="listen_port" />
+        <mat-label translate="RULES.MANAGEMENT.FORM.TARGET_HOST_LABEL"></mat-label>
+        <mat-icon matPrefix>dns</mat-icon>
+        <input
+          matInput
+          formControlName="target_host"
+          [placeholder]="'RULES.MANAGEMENT.FORM.TARGET_HOST_PLACEHOLDER' | translate"
+        />
+        <mat-hint translate="RULES.MANAGEMENT.FORM.TARGET_HOST_HINT"></mat-hint>
       </mat-form-field>
     }
-
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label translate="RULES.MANAGEMENT.FORM.DST_PEER_LABEL"></mat-label>
-      <mat-icon matPrefix>dns</mat-icon>
-      <mat-select formControlName="dst_peer_id">
-        @for (peer of data.peers; track peer.id) {
-          <mat-option [value]="peer.id">{{ peer.name }} ({{ peer.local_ip }})</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
 
     <div class="proto-port-row">
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -61,7 +84,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label [translate]="isServiceRule ? 'RULES.MANAGEMENT.FORM.TARGET_PORT_LABEL' : 'RULES.MANAGEMENT.FORM.PORT_LABEL'"></mat-label>
+        <mat-label [translate]="isHostRule ? 'RULES.MANAGEMENT.FORM.HOST_TARGET_PORT_LABEL' : (isServiceRule ? 'RULES.MANAGEMENT.FORM.TARGET_PORT_LABEL' : 'RULES.MANAGEMENT.FORM.PORT_LABEL')"></mat-label>
         <mat-icon matPrefix>lan</mat-icon>
         <input matInput type="number" min="1" max="65535" formControlName="port" />
       </mat-form-field>
@@ -73,7 +96,7 @@
   <button mat-button type="button" (click)="onCancel()" [disabled]="isSubmitting()">
     <span translate="ACTIONS.CANCEL"></span>
   </button>
-  <button mat-flat-button color="primary" type="submit" form="ruleForm" [disabled]="isSubmitting()">
+  <button mat-flat-button color="primary" type="submit" form="ruleForm" [disabled]="isSubmitting() || form.invalid || hasSamePeer">
     @if (isSubmitting()) {
       <mat-spinner diameter="18"></mat-spinner>
     }

@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -6,6 +6,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatIconModule } from '@angular/material/icon';
+import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
@@ -17,6 +18,7 @@ import { User } from 'app/models/auth';
 import { Space } from 'app/models/space';
 import { MenuItem } from 'app/models/menu';
 import { AuthService } from 'app/services/auth.service';
+import { ConfigService } from 'app/services/config.service';
 import { SpaceService } from 'app/services/space.service';
 import { SpaceDialogComponent } from 'app/shared/components/space-dialog/space-dialog.component';
 import { ConfigApplyDialogComponent } from 'app/shared/components/config-apply-dialog/config-apply-dialog.component';
@@ -31,6 +33,7 @@ import { ConfigApplyDialogComponent } from 'app/shared/components/config-apply-d
     MatListModule,
     MatToolbarModule,
     MatIconModule,
+    MatBadgeModule,
     MatButtonModule,
     MatTooltipModule,
     MatDividerModule,
@@ -44,6 +47,7 @@ import { ConfigApplyDialogComponent } from 'app/shared/components/config-apply-d
 export class AdminLayoutComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
+  private configService = inject(ConfigService);
   private spaceService = inject(SpaceService);
   private dialog = inject(MatDialog);
   private breakpointObserver = inject(BreakpointObserver);
@@ -54,7 +58,14 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly isCollapsed = signal<boolean>(false);
   readonly currentUser = signal<User | null>(null);
   readonly selectedSpace = this.spaceService.selectedSpace;
+  readonly pendingCount = this.configService.pendingCount;
   readonly menuItems = signal<MenuItem[]>([]);
+  readonly visibleMenuItems = computed(() => {
+    this.currentUser();
+    return this.menuItems().filter(
+      (item) => !item.authorities?.length || this.authService.hasAnyAuthority(item.authorities)
+    );
+  });
 
   private bpSubscription?: Subscription;
 
@@ -93,6 +104,9 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
       // Load selected space directly from localStorage without making HTTP search
       this.spaceService.loadSelectedSpaceFromStorage();
+      if (this.canApplyConfig()) {
+        this.configService.refreshPendingChanges();
+      }
     }
 
     // Responsive breakpoint at 960px (mobile + tablets)
@@ -180,10 +194,13 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     if (!this.canApplyConfig()) {
       return;
     }
-    this.dialog.open(ConfigApplyDialogComponent, {
+    const ref = this.dialog.open(ConfigApplyDialogComponent, {
       width: '560px',
       maxWidth: '94vw',
-      disableClose: true
+      disableClose: false
+    });
+    ref.afterClosed().subscribe(() => {
+      this.configService.refreshPendingChanges();
     });
   }
 

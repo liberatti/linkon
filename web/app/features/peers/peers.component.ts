@@ -108,9 +108,6 @@ export class PeersComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isLoading.set(false);
-        this.notificationService.error(
-          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
-        );
       }
     });
   }
@@ -177,18 +174,14 @@ export class PeersComponent implements OnInit, OnDestroy {
           );
           this.loadPeers();
         },
-        error: () => {
-          this.notificationService.error(
-            this.translate.instant('PEERS.MANAGEMENT.DELETE.ERROR')
-          );
-        }
+        error: () => {}
       });
     });
   }
 
   downloadConfig(peer: Peer): void {
     this.dialog.open(PeerConfigDialogComponent, {
-      width: '680px',
+      width: '780px',
       maxWidth: '95vw',
       data: { peer }
     });

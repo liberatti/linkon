@@ -136,9 +136,9 @@ class AuthService:
             is_first_user = user_repo.count_all() == 0
             role = "superuser" if is_first_user else "admin"
             authorities = (
-                ["superuser", "admin", "viewer"]
+                ["superuser", "admin"]
                 if is_first_user
-                else ["admin", "viewer"]
+                else ["admin"]
             )
 
             user_id = user_repo.persist(

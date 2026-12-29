@@ -33,15 +33,6 @@
       />
     </mat-form-field>
 
-    <mat-form-field appearance="outline">
-      <mat-label translate="PEERS.MANAGEMENT.FORM.TRANSPORT_MODE_LABEL"></mat-label>
-      <mat-icon matPrefix>swap_horiz</mat-icon>
-      <mat-select formControlName="transport_mode">
-        <mat-option value="direct">{{ 'PEERS.TRANSPORT_MODES.DIRECT' | translate }}</mat-option>
-        <mat-option value="wstunnel">{{ 'PEERS.TRANSPORT_MODES.WSTUNNEL' | translate }}</mat-option>
-      </mat-select>
-    </mat-form-field>
-
     @if (isEditMode()) {
       <mat-form-field appearance="outline">
         <mat-label translate="PEERS.MANAGEMENT.FORM.PUBLIC_KEY_LABEL"></mat-label>

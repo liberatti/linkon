@@ -6,6 +6,7 @@ import os
 import shutil
 import socket
 import subprocess
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List
@@ -82,10 +83,28 @@ class VirtualWgTool:
         log_fh = open(LOG_FILE, "a", encoding="utf-8")
         proc = subprocess.Popen(
             [bin_path, "--sock", SOCK_PATH, "--mtu", str(int(mtu or 1280))],
-            stdout=log_fh,
-            stderr=log_fh,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
             start_new_session=True,
         )
+
+        def _forward_logs() -> None:
+            try:
+                assert proc.stdout is not None
+                for line in proc.stdout:
+                    cleaned = line.rstrip()
+                    if cleaned:
+                        logger.info(cleaned)
+                        log_fh.write(cleaned + "\n")
+                        log_fh.flush()
+            except Exception:
+                pass
+            finally:
+                log_fh.close()
+
+        threading.Thread(target=_forward_logs, daemon=True).start()
         with open(PID_FILE, "w", encoding="utf-8") as fh:
             fh.write(str(proc.pid))
 
@@ -130,7 +149,9 @@ class VirtualWgTool:
 
         acl_rules: List[Dict[str, Any]] = []
         for rule in rules_raw:
-            if (rule.get("type") or "routing").lower() != "routing":
+            if rule.get("is_active") is False:
+                continue
+            if (rule.get("rule_type") or rule.get("type") or "routing").lower() != "routing":
                 continue
             src_peer = peers_by_id.get(rule.get("src_peer_id"))
             dst_peer = peers_by_id.get(rule.get("dst_peer_id"))
@@ -164,6 +185,25 @@ class VirtualWgTool:
         logger.info(msg)
         logs.append(msg)
         return {"success": True, "logs": logs}
+
+    @classmethod
+    def get_status(cls) -> Dict[str, Any]:
+        """Return runtime status for the Go userspace WireGuard daemon."""
+        pid = None
+        if os.path.exists(PID_FILE):
+            try:
+                with open(PID_FILE, "r", encoding="utf-8") as fh:
+                    pid_raw = fh.read().strip()
+                if pid_raw.isdigit():
+                    pid = int(pid_raw)
+            except OSError:
+                pid = None
+        running = cls._is_healthy()
+        return {
+            "running": running,
+            "pid": pid if running else None,
+            "installed": bool(shutil.which("linkon-wg-userspace")),
+        }
 
     @classmethod
     def read_dump(cls, handshake_ttl_seconds: int = 180) -> Dict[str, Dict[str, Any]]:

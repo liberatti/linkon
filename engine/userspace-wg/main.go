@@ -63,7 +63,18 @@ func main() {
 
 	acl := NewACLEngine()
 	tunDev := newMemTun(*mtu, acl)
-	wgDev := device.NewDevice(tunDev, conn.NewDefaultBind(), device.NewLogger(device.LogLevelError, "[wg-virtual] "))
+	wgLogger := &device.Logger{
+		Verbosef: func(format string, args ...any) {
+			msg := fmt.Sprintf(format, args...)
+			if strings.Contains(msg, "handshake") || strings.Contains(msg, "Handshake") || strings.Contains(msg, "Keypair") {
+				log.Printf("[wg-virtual] %s", msg)
+			}
+		},
+		Errorf: func(format string, args ...any) {
+			log.Printf("[wg-virtual] ERROR: "+format, args...)
+		},
+	}
+	wgDev := device.NewDevice(tunDev, conn.NewDefaultBind(), wgLogger)
 	defer wgDev.Close()
 
 	if err := wgDev.Up(); err != nil {

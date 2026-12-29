@@ -3,7 +3,8 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, Tuple
 
-from api.repository.config_repository import ConfigRepository
+import config
+from api.repository.config_repository import ChangeRepository, ConfigRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository
 from api.repository.session_repository import SessionRepository
@@ -22,6 +23,8 @@ def _ensure_schemas_and_pki() -> None:
     with SpaceRepository() as dao:
         dao.create_schema()
     with ConfigRepository() as dao:
+        dao.create_schema()
+    with ChangeRepository() as dao:
         dao.create_schema()
     with SpaceMembershipRepository() as dao:
         dao.create_schema()
@@ -47,7 +50,8 @@ def install() -> None:
         logger.info(f"DuckDB database created; seeding from {seed_path}")
         WireGuardTool.seed_from_config(seed_path)
     else:
-        logger.info("No /data/config.json seed file found; skipping initial seed")
+        logger.info("No /data/config.json seed file found; applying default install")
+        WireGuardTool.seed_default()
 
     WireGuardTool.start_server()
 
@@ -81,8 +85,11 @@ def _compute_wg_byte_deltas(
 def sync_peer_status(
     interface: str = "wg0", handshake_ttl_seconds: int = 180
 ) -> int:
-    """Synchronize live `wg show` peer state and per-session bytes in/out into DuckDB."""
-    logger.info(f"Starting sync_peer_status for interface '{interface}'")
+    """Synchronize live peer handshake and per-session bytes in/out into DuckDB."""
+    if config.WG_MODE == "virtual":
+        logger.info("Starting sync_peer_status for userspace hub (WG_MODE=virtual)")
+    else:
+        logger.info(f"Starting sync_peer_status for interface '{interface}' (WG_MODE=native)")
     live_state = WireGuardTool.read_wg_dump(
         interface=interface, handshake_ttl_seconds=handshake_ttl_seconds
     )
@@ -109,18 +116,62 @@ def sync_peer_status(
             delta_rx, delta_tx = _compute_wg_byte_deltas(latest_session, wg_rx, wg_tx)
 
             if is_connected and is_active_session:
+                prev_ip = latest_session.get("remote_ip")
+                prev_port = latest_session.get("remote_port")
+                cur_ip = info.get("remote_ip")
+                cur_port = info.get("remote_port")
+                endpoint_changed = (
+                    bool(prev_ip)
+                    and bool(cur_ip)
+                    and (str(prev_ip) != str(cur_ip) or prev_port != cur_port)
+                )
+                prev_wg_rx = latest_session.get("wg_bytes_received")
+                prev_wg_tx = latest_session.get("wg_bytes_sent")
+                counters_reset = (
+                    (prev_wg_rx is not None and wg_rx < int(prev_wg_rx))
+                    or (prev_wg_tx is not None and wg_tx < int(prev_wg_tx))
+                )
+
+                if endpoint_changed or counters_reset:
+                    logger.info(
+                        f"Reconnect detected for peer '{peer.get('name')}' ({peer.get('local_ip')}): "
+                        f"closing session {latest_session['id']} ({prev_ip}:{prev_port}) and "
+                        f"starting new session ({cur_ip}:{cur_port})"
+                    )
+                    session_repo.update_by_id(
+                        latest_session["id"],
+                        {"state": "disconnected"},
+                    )
+                    session_repo.persist(
+                        {
+                            "peer_id": peer["id"],
+                            "local_ip": peer.get("local_ip"),
+                            "remote_ip": cur_ip,
+                            "remote_port": cur_port,
+                            "bytes_received": delta_rx,
+                            "bytes_sent": delta_tx,
+                            "wg_bytes_received": wg_rx,
+                            "wg_bytes_sent": wg_tx,
+                            "state": "activated",
+                            "created_at": info["last_connected_at"]
+                            or datetime.now(timezone.utc),
+                        }
+                    )
+                    updated_count += 1
+                    continue
+
                 new_rx = int(latest_session.get("bytes_received") or 0) + delta_rx
                 new_tx = int(latest_session.get("bytes_sent") or 0) + delta_tx
                 logger.info(
                     f"Updating active session for peer '{peer.get('name')}' ({peer.get('local_ip')}) "
-                    f"endpoint={info.get('remote_ip')}:{info.get('remote_port')} "
+                    f"endpoint={cur_ip}:{cur_port} "
                     f"session_rx={new_rx} session_tx={new_tx}"
                 )
                 session_repo.update_by_id(
                     latest_session["id"],
                     {
-                        "remote_ip": info["remote_ip"],
-                        "remote_port": info["remote_port"],
+                        "remote_ip": cur_ip,
+                        "remote_port": cur_port,
                         "bytes_received": new_rx,
                         "bytes_sent": new_tx,
                         "wg_bytes_received": wg_rx,

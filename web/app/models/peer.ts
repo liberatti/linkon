@@ -30,6 +30,10 @@ export interface PeerConfigBundle {
   mode: PeerTransportMode;
   filename: string;
   config_content: string;
+  direct_endpoint?: string;
+  wstunnel_url?: string | null;
+  wstunnel_port?: number | null;
+  wstunnel_path_prefix?: string | null;
   wstunnel_command?: string | null;
   wstunnel_enabled: boolean;
 }

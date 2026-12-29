@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import config
 from api.gunicorn_controller import run_ctl_action
 from api.model.config_model import ConfigSchema
-from api.repository.config_repository import ConfigRepository
+from api.repository.config_repository import ChangeRepository, ConfigRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository
 from api.repository.session_repository import SessionRepository
@@ -79,6 +79,53 @@ class WireGuardTool:
         with open(seed_path, "r", encoding="utf-8") as f:
             seed_data: Dict[str, Any] = json.load(f)
         cls.seed_from_data(seed_data, source=seed_path)
+
+    @classmethod
+    def seed_default(cls) -> None:
+        """Seed DuckDB with default config, admin superuser, and default space when no config.json exists."""
+        admin_username = (os.environ.get("ADMIN_USERNAME") or config.ADMIN_USERNAME or "admin").strip() or "admin"
+        admin_email = (os.environ.get("ADMIN_EMAIL") or config.ADMIN_EMAIL or "admin@linkon.local").strip().lower() or "admin@linkon.local"
+        admin_password = os.environ.get("ADMIN_PASSWORD") or config.ADMIN_PASSWORD or "admin"
+        wstunnel_url = (os.environ.get("WSTUNNEL_URL") or "").strip() or None
+        raw_wstunnel_port = (os.environ.get("WSTUNNEL_PORT") or "8080").strip()
+        wstunnel_port = int(raw_wstunnel_port) if raw_wstunnel_port.isdigit() else 8080
+
+        default_data: Dict[str, Any] = {
+            "config": {
+                "endpoint": (os.environ.get("WG_ENDPOINT") or "localhost").strip(),
+                "public_port": 51820,
+                "listen_port": 51820,
+                "server_address": "10.100.0.1/16",
+                "dns": None,
+                "persistent_keepalive": 25,
+                "mtu": 1420,
+                "wstunnel_enabled": config.WG_MODE == "virtual" or bool(wstunnel_url),
+                "wstunnel_port": wstunnel_port,
+                "wstunnel_url": wstunnel_url,
+            },
+            "users": [
+                {
+                    "username": admin_username,
+                    "email": admin_email,
+                    "password": admin_password,
+                    "first_name": "Admin",
+                    "last_name": "Linkon",
+                    "role": "superuser",
+                    "authorities": ["superuser", "admin"],
+                    "is_active": True,
+                }
+            ],
+            "spaces": [
+                {
+                    "name": "default",
+                    "description": "Default Linkon Space",
+                    "subnet": "10.100.1.0/24",
+                    "owner": admin_username,
+                    "members": [],
+                }
+            ],
+        }
+        cls.seed_from_data(default_data, source="default install")
 
     @classmethod
     def seed_from_data(cls, seed_data: Dict[str, Any], source: str = "config.json") -> None:
@@ -217,6 +264,7 @@ class WireGuardTool:
                             "public_key": peer.get("public_key") or keypair["public_key"],
                             "private_key": peer.get("private_key") or keypair["private_key"],
                             "preshared_key": peer.get("preshared_key") or PKITool.generate_preshared_key(),
+                            "transport_mode": peer.get("transport_mode") or "direct",
                             "is_active": peer.get("is_active", True),
                         }
                     )
@@ -248,6 +296,55 @@ class WireGuardTool:
         with RuleRepository() as rule_repo, SpaceRepository() as space_repo:
             for rule in seeded_rules:
                 rule_type = str(rule.get("rule_type") or "routing").strip().lower()
+                space_name = str(rule.get("space", "default")).strip()
+
+                if rule_type == "host":
+                    target_host = str(rule.get("target_host") or "").strip()
+                    if not target_host:
+                        continue
+                    src_peer = (
+                        peer_by_name.get(str(rule.get("src_peer", "")).strip())
+                        if rule.get("src_peer")
+                        else None
+                    )
+                    space_id = space_ids_by_name.get(space_name) or (
+                        src_peer.get("space_id") if src_peer else None
+                    )
+                    if not space_id:
+                        continue
+                    space_obj = space_repo.get_by_id(space_id)
+                    listen_port = int(rule.get("listen_port") or rule["port"])
+                    rule_repo.persist(
+                        {
+                            "space_id": space_id,
+                            "rule_type": "host",
+                            "src_peer_id": src_peer["id"] if src_peer else None,
+                            "dst_peer_id": None,
+                            "target_host": target_host,
+                            "proto": rule.get("proto", "tcp"),
+                            "listen_port": listen_port,
+                            "port": int(rule["port"]),
+                            "is_active": rule.get("is_active", True),
+                            "created_by": space_obj.get("owner_id") if space_obj else None,
+                        }
+                    )
+                    if rule.get("is_active", True) is False:
+                        continue
+                    nft_rules.append(
+                        {
+                            "rule_type": "host",
+                            "space_id": space_id,
+                            "space_name": space_obj.get("name") if space_obj else space_name,
+                            "space_cidr": space_obj.get("subnet") if space_obj else None,
+                            "src_ip": src_peer["local_ip"] if src_peer else None,
+                            "target_host": target_host,
+                            "proto": rule.get("proto", "tcp"),
+                            "listen_port": listen_port,
+                            "port": int(rule["port"]),
+                        }
+                    )
+                    continue
+
                 dst_peer = peer_by_name.get(str(rule.get("dst_peer", "")).strip())
                 if not dst_peer:
                     continue
@@ -258,7 +355,6 @@ class WireGuardTool:
                     if not src_peer:
                         continue
 
-                space_name = str(rule.get("space", "default")).strip()
                 space_id = space_ids_by_name.get(space_name) or dst_peer.get("space_id")
                 if str(dst_peer.get("space_id")) != str(space_id) or (
                     src_peer and str(src_peer.get("space_id")) != str(space_id)
@@ -281,9 +377,12 @@ class WireGuardTool:
                         "proto": rule.get("proto", "tcp"),
                         "listen_port": listen_port,
                         "port": int(rule["port"]),
+                        "is_active": rule.get("is_active", True),
                         "created_by": space_obj.get("owner_id") if space_obj else None,
                     }
                 )
+                if rule.get("is_active", True) is False:
+                    continue
                 nft_rules.append(
                     {
                         "rule_type": rule_type,
@@ -299,6 +398,144 @@ class WireGuardTool:
                 )
 
         cls.apply_nftables_rules(nft_rules)
+
+    @classmethod
+    def get_dashboard_summary(cls, interface: str = "wg0") -> Dict[str, Any]:
+        """Return live dashboard summary: connected peers, spaces, pending changes, and services."""
+        live_state = cls.read_wg_dump(interface=interface)
+        with (
+            SpaceRepository() as space_repo,
+            PeerRepository() as peer_repo,
+            ChangeRepository() as change_repo,
+        ):
+            spaces_raw = space_repo.get_all().get("data", [])
+            peers_raw = peer_repo.get_all().get("data", [])
+            pending_changes = change_repo.list_changes()
+
+        spaces_by_id = {s.get("id"): s.get("name") or "default" for s in spaces_raw}
+        peer_items: List[Dict[str, Any]] = []
+        online_count = 0
+
+        for peer in peers_raw:
+            pub_key = peer.get("public_key") or ""
+            rt = live_state.get(pub_key, {})
+            connected = bool(rt.get("connected", False))
+            if connected:
+                online_count += 1
+            last_conn = rt.get("last_connected_at")
+            peer_items.append(
+                {
+                    "id": peer.get("id"),
+                    "name": peer.get("name"),
+                    "space_id": peer.get("space_id"),
+                    "space_name": spaces_by_id.get(peer.get("space_id"), "default"),
+                    "local_ip": peer.get("local_ip"),
+                    "transport_mode": peer.get("transport_mode") or "direct",
+                    "is_active": peer.get("is_active", True),
+                    "connected": connected,
+                    "remote_ip": rt.get("remote_ip"),
+                    "remote_port": rt.get("remote_port"),
+                    "bytes_received": int(rt.get("bytes_received") or 0),
+                    "bytes_sent": int(rt.get("bytes_sent") or 0),
+                    "last_connected_at": last_conn.isoformat()
+                    if hasattr(last_conn, "isoformat")
+                    else last_conn,
+                }
+            )
+
+        peer_items.sort(
+            key=lambda item: (not item["connected"], str(item.get("name") or "").lower())
+        )
+
+        total_peers = len(peer_items)
+        return {
+            "peers": {
+                "total": total_peers,
+                "online": online_count,
+                "offline": total_peers - online_count,
+                "items": peer_items,
+            },
+            "spaces": {
+                "total": len(spaces_raw),
+                "active": len(spaces_raw),
+                "inactive": 0,
+            },
+            "pending_changes": {
+                "count": len(pending_changes),
+                "items": pending_changes,
+            },
+            "services": cls.get_services_status(interface=interface),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+
+    @classmethod
+    def get_services_status(cls, interface: str = "wg0") -> Dict[str, Any]:
+        """Return live runtime status for wireguard, wstunnel, and userspace services."""
+        with ConfigRepository() as cfg_repo:
+            active_cfg = cfg_repo.get_active() or {}
+
+        listen_port = int(active_cfg.get("listen_port") or 51820)
+        wstunnel_enabled = bool(active_cfg.get("wstunnel_enabled", False))
+        wstunnel_port = int(active_cfg.get("wstunnel_port") or 8080)
+
+        us_enabled = config.WG_MODE == "virtual"
+        us_info = VirtualWgTool.get_status()
+        us_running = bool(us_info.get("running"))
+        us_status = (
+            "running"
+            if us_running
+            else ("stopped" if us_enabled else "inactive")
+        )
+
+        wg_native_enabled = config.WG_MODE == "native"
+        if wg_native_enabled:
+            wg_running = False
+            if shutil.which("wg"):
+                res = run_ctl_action(
+                    "wg_show",
+                    {"interface": interface},
+                    fallback_cmd=["wg", "show", interface],
+                )
+                wg_running = res.returncode == 0
+            wg_status = "running" if wg_running else "stopped"
+        else:
+            wg_running = us_running
+            wg_status = "running" if wg_running else "stopped"
+
+        wst_info = WstunnelTool.get_status()
+        wst_running = bool(wst_info.get("running"))
+        wst_status = (
+            "running"
+            if wst_running
+            else ("stopped" if wstunnel_enabled else "disabled")
+        )
+
+        return {
+            "wg_mode": config.WG_MODE,
+            "services": {
+                "wireguard": {
+                    "status": wg_status,
+                    "running": wg_running,
+                    "enabled": True,
+                    "port": listen_port,
+                    "interface": interface if wg_native_enabled else "userspace",
+                },
+                "wstunnel": {
+                    "status": wst_status,
+                    "running": wst_running,
+                    "enabled": wstunnel_enabled,
+                    "port": wstunnel_port,
+                    "pid": wst_info.get("pid"),
+                },
+                "userspace": {
+                    "status": us_status,
+                    "running": us_running,
+                    "enabled": us_enabled,
+                    "port": listen_port,
+                    "pid": us_info.get("pid"),
+                },
+            },
+        }
 
     @staticmethod
     def read_wg_dump(
@@ -436,8 +673,12 @@ class WireGuardTool:
             if up_res.stderr.strip():
                 logs.append(up_res.stderr.strip())
             if up_res.returncode != 0:
+                detail = (up_res.stderr or up_res.stdout or "").strip()
                 err_msg = f"[wireguard] Failed to start {interface} (exit={up_res.returncode})"
-                logger.error(err_msg)
+                if detail:
+                    logger.error(f"{err_msg}: {detail}")
+                else:
+                    logger.error(err_msg)
                 logs.append(err_msg)
                 return {"success": False, "logs": logs, "rendered": rendered}
             ok_msg = f"[wireguard] Interface {interface} started"
@@ -526,18 +767,48 @@ class WireGuardTool:
         return {"success": True, "logs": logs, "rendered": rendered}
 
     @classmethod
-    def export_to_config(cls) -> Dict[str, Any]:
-        """Export global config, server/peer keys, users, spaces, and rules as config.json."""
+    def export_to_config(cls, scope: str = "full") -> Dict[str, Any]:
+        """Export global config (basic) or full database backup (full) as config.json."""
+        normalized_scope = (scope or "full").strip().lower()
+        if normalized_scope not in ("basic", "full"):
+            raise ValueError("Invalid export scope. Must be 'basic' or 'full'.")
+
+        with ConfigRepository() as cfg_repo:
+            active_cfg = cfg_repo.get_active() or {}
+
+        config_section: Dict[str, Any] = {
+            "endpoint": active_cfg.get("endpoint") or os.environ.get("WG_ENDPOINT") or "localhost",
+            "public_port": int(active_cfg.get("public_port") or 51820),
+            "listen_port": int(active_cfg.get("listen_port") or 51820),
+            "server_address": active_cfg.get("server_address") or "10.100.0.1/16",
+            "dns": active_cfg.get("dns"),
+            "persistent_keepalive": int(active_cfg.get("persistent_keepalive") or 25),
+            "mtu": active_cfg.get("mtu") if active_cfg.get("mtu") is not None else 1420,
+            "wstunnel_enabled": bool(active_cfg.get("wstunnel_enabled", False)),
+            "wstunnel_port": int(active_cfg.get("wstunnel_port") or 8080),
+            "wstunnel_url": active_cfg.get("wstunnel_url"),
+            "wstunnel_path_prefix": active_cfg.get("wstunnel_path_prefix"),
+        }
+
+        if normalized_scope == "basic":
+            return {
+                "scope": "basic",
+                "config": config_section,
+            }
+
         server_keys = PKITool.ensure_server_wireguard_keypair()
+        config_section["server_keys"] = {
+            "private_key": server_keys["private_key"],
+            "public_key": server_keys["public_key"],
+        }
+
         with (
-            ConfigRepository() as cfg_repo,
             UserRepository() as user_repo,
             SpaceRepository() as space_repo,
             SpaceMembershipRepository() as spm_repo,
             PeerRepository() as peer_repo,
             RuleRepository() as rule_repo,
         ):
-            active_cfg = cfg_repo.get_active() or {}
             users_raw = user_repo.get_all()["data"]
             spaces_raw = space_repo.get_all()["data"]
             memberships_raw = spm_repo.get_all()["data"]
@@ -546,20 +817,6 @@ class WireGuardTool:
 
         users_by_id = {str(u["id"]): u for u in users_raw}
         peers_by_id = {str(p["id"]): p for p in peers_raw}
-
-        config_section = {
-            "endpoint": active_cfg.get("endpoint") or os.environ.get("WG_ENDPOINT") or "localhost",
-            "public_port": int(active_cfg.get("public_port") or 51820),
-            "listen_port": int(active_cfg.get("listen_port") or 51820),
-            "server_address": active_cfg.get("server_address") or "10.100.0.1/16",
-            "dns": active_cfg.get("dns"),
-            "persistent_keepalive": int(active_cfg.get("persistent_keepalive") or 25),
-            "mtu": active_cfg.get("mtu") if active_cfg.get("mtu") is not None else 1420,
-            "server_keys": {
-                "private_key": server_keys["private_key"],
-                "public_key": server_keys["public_key"],
-            },
-        }
 
         users_export = [
             {
@@ -597,6 +854,7 @@ class WireGuardTool:
                     "local_ip": p.get("local_ip"),
                     "public_key": p.get("public_key"),
                     "private_key": p.get("private_key"),
+                    "transport_mode": p.get("transport_mode") or "direct",
                     "is_active": p.get("is_active", True),
                 }
                 if p.get("preshared_key"):
@@ -608,6 +866,23 @@ class WireGuardTool:
                 if str(r.get("space_id")) != sid:
                     continue
                 r_type = r.get("rule_type") or "routing"
+                if r_type == "host":
+                    target_host = r.get("target_host")
+                    if not target_host:
+                        continue
+                    src_p = peers_by_id.get(str(r.get("src_peer_id"))) if r.get("src_peer_id") else None
+                    host_rule_entry: Dict[str, Any] = {
+                        "rule_type": "host",
+                        "target_host": target_host,
+                        "proto": r.get("proto", "tcp"),
+                        "listen_port": int(r.get("listen_port") or r["port"]),
+                        "port": int(r["port"]),
+                        "is_active": r.get("is_active", True),
+                    }
+                    if src_p:
+                        host_rule_entry["src_peer"] = src_p.get("name")
+                    space_rules.append(host_rule_entry)
+                    continue
                 dst_p = peers_by_id.get(str(r.get("dst_peer_id")))
                 if not dst_p:
                     continue
@@ -619,6 +894,7 @@ class WireGuardTool:
                             "proto": r.get("proto", "tcp"),
                             "listen_port": int(r.get("listen_port") or r["port"]),
                             "port": int(r["port"]),
+                            "is_active": r.get("is_active", True),
                         }
                     )
                 else:
@@ -632,6 +908,7 @@ class WireGuardTool:
                             "dst_peer": dst_p.get("name"),
                             "proto": r.get("proto", "tcp"),
                             "port": int(r["port"]),
+                            "is_active": r.get("is_active", True),
                         }
                     )
 
@@ -648,16 +925,51 @@ class WireGuardTool:
             )
 
         return {
+            "scope": "full",
             "config": config_section,
             "users": users_export,
             "spaces": spaces_export,
         }
 
     @classmethod
-    def import_from_config(cls, seed_data: Dict[str, Any]) -> None:
-        """Clear all database tables and re-seed from an imported config.json payload."""
+    def import_from_config(cls, seed_data: Dict[str, Any]) -> str:
+        """Import basic global config or clear and re-seed all tables from a full config.json."""
         if not isinstance(seed_data, dict):
             raise ValueError("Invalid config.json payload")
+
+        explicit_scope = str(seed_data.get("scope") or "").strip().lower()
+        has_entities = any(
+            key in seed_data for key in ("users", "spaces", "peers", "rules")
+        )
+        resolved_scope = (
+            "basic"
+            if explicit_scope == "basic" or (not explicit_scope and not has_entities)
+            else "full"
+        )
+
+        if resolved_scope == "basic":
+            seed_cfg = seed_data.get("config")
+            if not isinstance(seed_cfg, dict):
+                raise ValueError("Missing 'config' object in basic config.json payload")
+
+            server_keys = seed_cfg.get("server_keys")
+            if (
+                isinstance(server_keys, dict)
+                and server_keys.get("private_key")
+                and server_keys.get("public_key")
+            ):
+                PKITool.set_server_wireguard_keypair(
+                    server_keys["private_key"], server_keys["public_key"]
+                )
+
+            cfg_payload = ConfigSchema().load(seed_cfg)
+            with ConfigRepository() as cfg_repo:
+                cfg_repo.save_active(cfg_payload)
+
+            PKITool.ensure_server_wireguard_keypair()
+            cls.start_server()
+            logger.info("Imported basic global configuration without altering existing entities")
+            return "basic"
 
         for repo_cls in (
             SessionRepository,
@@ -674,6 +986,7 @@ class WireGuardTool:
         cls.seed_from_data(seed_data, source="import")
         PKITool.ensure_server_wireguard_keypair()
         cls.start_server()
+        return "full"
 
     @classmethod
     def start_server(cls, interface: str = "wg0") -> bool:

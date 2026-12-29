@@ -1,9 +1,10 @@
-import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject, NgZone } from '@angular/core';
-import { catchError, of, switchMap, throwError } from 'rxjs';
+import { catchError, of, switchMap, tap, throwError } from 'rxjs';
 import { APIErrorResponse } from 'app/models/shared';
 import { AuthTokens } from 'app/models/auth';
 import { AuthService } from 'app/services/auth.service';
+import { ConfigService } from 'app/services/config.service';
 import { NotificationService } from 'app/services/notification.service';
 
 function isAuthEndpoint(url: string): boolean {
@@ -43,7 +44,16 @@ function attachTokenAndHeaders(req: HttpRequest<any>, token: string | null): Htt
 export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
   const ngZone = inject(NgZone);
   const authService = inject(AuthService);
+  const configService = inject(ConfigService);
   const notificationService = inject(NotificationService);
+
+  const isTrackedMutation =
+    ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase()) &&
+    (req.url.includes('/api/peer') ||
+      req.url.includes('/api/space') ||
+      (req.url.includes('/api/config') &&
+        !req.url.includes('/api/config/apply') &&
+        !req.url.includes('/api/config/import')));
 
   if (isStaticAsset(req.url)) {
     return next(req);
@@ -59,12 +69,10 @@ export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
     return next(authReq);
   }
 
-  function isAPIErrorResponse(error: any): error is APIErrorResponse {
+  function isAPIErrorResponse(error: any): boolean {
     return (
       typeof error?.error?.code === 'number' &&
-      typeof error?.error?.message === 'string' &&
-      typeof error?.error?.method === 'string' &&
-      typeof error?.error?.url === 'string'
+      typeof error?.error?.message === 'string'
     );
   }
 
@@ -90,6 +98,11 @@ export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authReq = attachTokenAndHeaders(req, authService.getAccessToken());
 
   return next(authReq).pipe(
+    tap((event) => {
+      if (isTrackedMutation && event instanceof HttpResponse && event.status >= 200 && event.status < 300) {
+        configService.refreshPendingChanges();
+      }
+    }),
     catchError((err: any) => {
       if (err instanceof HttpErrorResponse) {
         if (err.status === 401 && !isAuthEndpoint(req.url)) {
@@ -115,9 +128,19 @@ export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
         }
 
         if (isAPIErrorResponse(err)) {
-          notificationService.openSnackBar(`[${err.error.code}] ${err.error.message}`);
+          notificationService.openErrorSnackBar({
+            ...err.error,
+            method: err.error.method || req.method,
+            url: err.error.url || req.url
+          });
         } else {
-          console.error('Unknown error:', { status: err.status, message: err.message });
+          notificationService.openErrorSnackBar({
+            code: err.status || 500,
+            message: err.statusText || 'Error',
+            method: req.method,
+            url: req.url,
+            details: err.error || err.message
+          });
         }
       } else {
         console.error('An error occurred:', err);

@@ -31,7 +31,7 @@ class UserCreateSchema(Schema):
     password = fields.String(required=True, validate=validate.Length(min=6, max=128))
     first_name = fields.String(allow_none=True, load_default=None)
     last_name = fields.String(allow_none=True, load_default=None)
-    role = fields.String(load_default="admin", validate=validate.OneOf(["superuser", "admin", "viewer"]))
+    role = fields.String(load_default="admin", validate=validate.OneOf(["superuser", "admin"]))
     is_active = fields.Boolean(load_default=True)
 
 
@@ -45,7 +45,7 @@ class UserUpdateSchema(Schema):
     password = fields.String(required=False, allow_none=True, validate=validate.Length(min=6, max=128))
     first_name = fields.String(allow_none=True)
     last_name = fields.String(allow_none=True)
-    role = fields.String(validate=validate.OneOf(["superuser", "admin", "viewer"]))
+    role = fields.String(validate=validate.OneOf(["superuser", "admin"]))
     is_active = fields.Boolean()
 
 

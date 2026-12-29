@@ -85,10 +85,8 @@ export class SpaceFormDialogComponent implements OnInit {
           );
           this.dialogRef.close(updated);
         },
-        error: (err) => {
+        error: () => {
           this.isSubmitting.set(false);
-          const msg = err?.error?.message || err?.message || this.translate.instant('NOTIFICATIONS.ERROR_GENERIC');
-          this.notificationService.error(msg);
         }
       });
     } else {
@@ -104,10 +102,8 @@ export class SpaceFormDialogComponent implements OnInit {
           );
           this.dialogRef.close(created);
         },
-        error: (err) => {
+        error: () => {
           this.isSubmitting.set(false);
-          const msg = err?.error?.message || err?.message || this.translate.instant('NOTIFICATIONS.ERROR_GENERIC');
-          this.notificationService.error(msg);
         }
       });
     }

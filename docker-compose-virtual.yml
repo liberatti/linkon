@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    user: "1000:1000"
+    environment:
+      DATA_PATH: /data
+      WG_MODE: virtual
+      WSTUNNEL_PORT: "${WSTUNNEL_PORT:-8080}"
+      WSTUNNEL_URL: "${WSTUNNEL_URL:-}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-}"
+    ports:
+      - "5000:5000"
+      - "8080:8080"
+      - "51820:51820/udp"
+    volumes:
+      - ./api:/app/api
+      - ./data:/data

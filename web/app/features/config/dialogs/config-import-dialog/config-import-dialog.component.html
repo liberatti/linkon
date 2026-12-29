@@ -1,0 +1,154 @@
+<div class="import-dialog-shell">
+  <div class="import-dialog-header">
+    <div class="header-left">
+      <span class="header-badge">
+        <mat-icon>upload_file</mat-icon>
+      </span>
+      <div class="header-titles">
+        <h2 class="dialog-title" translate="CONFIG.IMPORT_DIALOG.TITLE"></h2>
+        <p class="dialog-subtitle" translate="CONFIG.IMPORT_DIALOG.SUBTITLE"></p>
+      </div>
+    </div>
+    <button
+      mat-icon-button
+      type="button"
+      class="close-icon-btn"
+      [disabled]="isImporting()"
+      (click)="close()"
+      [attr.aria-label]="'ACTIONS.CLOSE' | translate"
+      [matTooltip]="'ACTIONS.CLOSE' | translate">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    @if (isBasicScope()) {
+      <div class="info-banner" role="status">
+        <mat-icon class="info-icon">info</mat-icon>
+        <p class="info-text" translate="CONFIG.IMPORT_DIALOG.BASIC_INFO"></p>
+      </div>
+    } @else {
+      <div class="warning-banner" role="alert">
+        <mat-icon class="warning-icon">warning_amber</mat-icon>
+        <p class="warning-text" translate="CONFIG.IMPORT_CONFIRM"></p>
+      </div>
+    }
+
+    <input
+      #fileInput
+      type="file"
+      accept="application/json,.json"
+      hidden
+      (change)="onFileSelected($event)"
+    />
+
+    @if (!selectedFileName()) {
+      <div
+        class="dropzone"
+        [class.dragging]="isDragging()"
+        tabindex="0"
+        role="button"
+        (click)="fileInput.click()"
+        (keydown.enter)="fileInput.click()"
+        (keydown.space)="fileInput.click()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)">
+        <mat-icon class="dropzone-icon">cloud_upload</mat-icon>
+        <span class="dropzone-title" translate="CONFIG.IMPORT_DIALOG.DROPZONE_TITLE"></span>
+        <span class="dropzone-hint" translate="CONFIG.IMPORT_DIALOG.DROPZONE_HINT"></span>
+      </div>
+    } @else {
+      <div class="file-card" [class.file-card-error]="parseErrorKey()">
+        <div class="file-card-main">
+          <mat-icon class="file-icon">{{ parseErrorKey() ? 'error_outline' : 'description' }}</mat-icon>
+          <div class="file-meta">
+            <span class="file-name">{{ selectedFileName() }}</span>
+            <span class="file-size">{{ formattedFileSize() }}</span>
+          </div>
+        </div>
+        <div class="file-card-actions">
+          <button
+            mat-icon-button
+            type="button"
+            [disabled]="isImporting()"
+            (click)="fileInput.click()"
+            [attr.aria-label]="'CONFIG.IMPORT_DIALOG.CHANGE_FILE' | translate"
+            [matTooltip]="'CONFIG.IMPORT_DIALOG.CHANGE_FILE' | translate">
+            <mat-icon>swap_horiz</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            [disabled]="isImporting()"
+            (click)="clearFile()"
+            [attr.aria-label]="'ACTIONS.DELETE' | translate"
+            [matTooltip]="'ACTIONS.DELETE' | translate">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      @if (parseErrorKey(); as errKey) {
+        <div class="parse-error-box" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ errKey | translate }}</span>
+        </div>
+      } @else if (preview(); as summary) {
+        <div class="preview-box">
+          <div class="preview-header">
+            <span class="preview-label" translate="CONFIG.IMPORT_DIALOG.PREVIEW_LABEL"></span>
+            <span class="scope-badge" [class.scope-basic]="summary.scope === 'basic'">
+              {{ (summary.scope === 'basic' ? 'CONFIG.IMPORT_DIALOG.SCOPE_BASIC' : 'CONFIG.IMPORT_DIALOG.SCOPE_FULL') | translate }}
+            </span>
+          </div>
+          <div class="preview-pills">
+            @if (summary.hasConfig) {
+              <span class="preview-pill">
+                <mat-icon>tune</mat-icon>
+                <span translate="CONFIG.IMPORT_DIALOG.GLOBAL_CONFIG"></span>
+              </span>
+            }
+            @if (summary.scope === 'full') {
+              <span class="preview-pill">
+                <mat-icon>group</mat-icon>
+                <span>{{ 'CONFIG.IMPORT_DIALOG.COUNT_USERS' | translate:{ count: summary.users } }}</span>
+              </span>
+              <span class="preview-pill">
+                <mat-icon>workspaces</mat-icon>
+                <span>{{ 'CONFIG.IMPORT_DIALOG.COUNT_SPACES' | translate:{ count: summary.spaces } }}</span>
+              </span>
+              <span class="preview-pill">
+                <mat-icon>devices</mat-icon>
+                <span>{{ 'CONFIG.IMPORT_DIALOG.COUNT_PEERS' | translate:{ count: summary.peers } }}</span>
+              </span>
+              <span class="preview-pill">
+                <mat-icon>security</mat-icon>
+                <span>{{ 'CONFIG.IMPORT_DIALOG.COUNT_RULES' | translate:{ count: summary.rules } }}</span>
+              </span>
+            }
+          </div>
+        </div>
+      }
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-footer">
+    <button mat-button type="button" [disabled]="isImporting()" (click)="close()">
+      <span translate="ACTIONS.CANCEL"></span>
+    </button>
+    <button
+      mat-flat-button
+      [color]="isBasicScope() ? 'primary' : 'warn'"
+      type="button"
+      [disabled]="!parsedPayload() || isImporting()"
+      (click)="confirmImport()">
+      @if (isImporting()) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <mat-icon>upload</mat-icon>
+      }
+      <span>{{ (isBasicScope() ? 'CONFIG.IMPORT_DIALOG.BTN_CONFIRM_BASIC' : 'CONFIG.IMPORT_DIALOG.BTN_CONFIRM') | translate }}</span>
+    </button>
+  </mat-dialog-actions>
+</div>

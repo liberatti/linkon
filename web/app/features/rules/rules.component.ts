@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTableModule } from '@angular/material/table';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -28,6 +29,7 @@ import { RuleFormDialogComponent } from 'app/features/rules/dialogs/rule-form-di
     MatIconModule,
     MatTooltipModule,
     MatTableModule,
+    MatSlideToggleModule,
     MatProgressSpinnerModule,
     MatDialogModule,
     TranslateDirective,
@@ -51,12 +53,16 @@ export class RulesComponent implements OnInit {
   readonly selectedSpace = this.spaceService.selectedSpace;
 
   readonly isSpaceOwner = computed(() => {
+    if (this.authService.hasAnyAuthority(['admin', 'superuser'])) {
+      return true;
+    }
     const space = this.selectedSpace();
     const userId = this.authService.currentUser?.id;
     return Boolean(space?.owner_id && userId && String(space.owner_id) === String(userId));
   });
 
   readonly displayedColumns: string[] = [
+    'status',
     'rule_type',
     'src_peer',
     'dst_peer',
@@ -64,6 +70,8 @@ export class RulesComponent implements OnInit {
     'port',
     'actions'
   ];
+
+  readonly togglingRuleIds = signal<Set<string>>(new Set());
 
   private readonly peersById = computed(() => {
     const map = new Map<string, Peer>();
@@ -104,9 +112,6 @@ export class RulesComponent implements OnInit {
       },
       error: () => {
         this.isLoading.set(false);
-        this.notificationService.error(
-          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
-        );
       }
     });
   }
@@ -117,16 +122,36 @@ export class RulesComponent implements OnInit {
     return peer ? `${peer.name} (${peer.local_ip})` : peerId;
   }
 
+  getTypeKey(rule: AccessRule): string {
+    if (rule.rule_type === 'service') return 'RULES.MANAGEMENT.TYPES.SERVICE';
+    if (rule.rule_type === 'host') return 'RULES.MANAGEMENT.TYPES.HOST';
+    return 'RULES.MANAGEMENT.TYPES.ROUTING';
+  }
+
   getSourceLabel(rule: AccessRule): string {
     if (rule.rule_type === 'service') {
       const internet = this.translate.instant('RULES.MANAGEMENT.TABLE.INTERNET');
       return rule.listen_port ? `${internet}:${rule.listen_port}` : internet;
     }
+    if (rule.rule_type === 'host' && !rule.src_peer_id) {
+      return this.translate.instant('RULES.MANAGEMENT.FORM.ALL_PEERS_IN_SPACE');
+    }
     return this.getPeerLabel(rule.src_peer_id);
   }
 
+  getDestinationLabel(rule: AccessRule): string {
+    if (rule.rule_type === 'host') {
+      return rule.target_host ? `${rule.target_host}:${rule.port}` : '-';
+    }
+    return this.getPeerLabel(rule.dst_peer_id);
+  }
+
   getPortLabel(rule: AccessRule): string {
-    if (rule.rule_type === 'service' && rule.listen_port && rule.listen_port !== rule.port) {
+    if (
+      (rule.rule_type === 'service' || rule.rule_type === 'host') &&
+      rule.listen_port &&
+      rule.listen_port !== rule.port
+    ) {
       return `${rule.listen_port} → ${rule.port}`;
     }
     return String(rule.port);
@@ -162,6 +187,46 @@ export class RulesComponent implements OnInit {
     });
   }
 
+  toggleRule(rule: AccessRule, enabled: boolean): void {
+    const spaceId = this.selectedSpace()?.id;
+    if (spaceId === undefined || !this.isSpaceOwner()) return;
+    if (this.togglingRuleIds().has(rule.id)) return;
+
+    this.togglingRuleIds.update((set) => {
+      const next = new Set(set);
+      next.add(rule.id);
+      return next;
+    });
+
+    this.ruleService.toggleRuleStatus(spaceId, rule.id, enabled).subscribe({
+      next: (updated) => {
+        this.rules.update((list) =>
+          list.map((item) => (item.id === rule.id ? { ...item, is_active: updated.is_active } : item))
+        );
+        this.togglingRuleIds.update((set) => {
+          const next = new Set(set);
+          next.delete(rule.id);
+          return next;
+        });
+        this.notificationService.success(
+          this.translate.instant(
+            enabled
+              ? 'RULES.MANAGEMENT.NOTIFICATIONS.ENABLED'
+              : 'RULES.MANAGEMENT.NOTIFICATIONS.DISABLED'
+          )
+        );
+      },
+      error: () => {
+        this.togglingRuleIds.update((set) => {
+          const next = new Set(set);
+          next.delete(rule.id);
+          return next;
+        });
+        this.loadData();
+      }
+    });
+  }
+
   deleteRule(rule: AccessRule): void {
     const spaceId = this.selectedSpace()?.id;
     if (spaceId === undefined || !this.isSpaceOwner()) return;
@@ -186,11 +251,7 @@ export class RulesComponent implements OnInit {
           );
           this.loadData();
         },
-        error: () => {
-          this.notificationService.error(
-            this.translate.instant('RULES.MANAGEMENT.DELETE.ERROR')
-          );
-        }
+        error: () => {}
       });
     });
   }

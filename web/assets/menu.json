@@ -21,12 +21,14 @@
     "id": "users",
     "routerLink": "/users",
     "icon": "group",
-    "labelKey": "NAVBAR.USERS"
+    "labelKey": "NAVBAR.USERS",
+    "authorities": ["superuser"]
   },
   {
     "id": "config",
     "routerLink": "/config",
     "icon": "settings",
-    "labelKey": "NAVBAR.CONFIG"
+    "labelKey": "NAVBAR.CONFIG",
+    "authorities": ["superuser"]
   }
 ]

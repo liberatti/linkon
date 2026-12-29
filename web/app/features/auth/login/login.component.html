@@ -1,15 +1,33 @@
-<div class="vmware-login-shell">
-  <section class="login-panel">
-    <div class="top-accent-bar"></div>
+<div class="login-shell">
+  <header class="login-topbar">
+    <div class="lang-switcher" role="group" [attr.aria-label]="'AUTH.LOGIN.SELECT_LANG' | translate">
+      <button
+        type="button"
+        class="lang-btn"
+        [class.active]="currentLang() === 'pt_BR'"
+        (click)="switchLang('pt_BR')"
+        translate="AUTH.LOGIN.LANG_PT"
+      ></button>
+      <button
+        type="button"
+        class="lang-btn"
+        [class.active]="currentLang() === 'en_US'"
+        (click)="switchLang('en_US')"
+        translate="AUTH.LOGIN.LANG_EN"
+      ></button>
+    </div>
+  </header>
 
-    <div class="login-panel-inner">
+  <main class="login-main">
+    <section class="login-card">
       <div class="brand-header">
-        <img src="assets/logo.png" alt="Linkon" class="brand-logo" />
-        <div class="brand-titles">
-          <h1 class="brand-title" translate="AUTH.LOGIN.TITLE"></h1>
-          <p class="brand-subtitle" translate="AUTH.LOGIN.SUBTITLE"></p>
+        <div class="brand-mark">
+          <img src="assets/logo.png" alt="Linkon" class="brand-logo" />
         </div>
+        <h1 class="brand-title" translate="AUTH.LOGIN.TITLE"></h1>
+        <p class="brand-subtitle" translate="AUTH.LOGIN.SUBTITLE"></p>
       </div>
+
       @if (errorKey()) {
         <div class="auth-error-banner" role="alert">
           <mat-icon>error_outline</mat-icon>
@@ -17,83 +35,75 @@
         </div>
       }
 
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
-        <mat-form-field appearance="outline">
-          <mat-label translate="AUTH.LOGIN.EMAIL_LABEL"></mat-label>
-          <mat-icon matPrefix>person_outline</mat-icon>
-          <input
-            matInput
-            formControlName="username"
-            autocomplete="username"
-            [placeholder]="'AUTH.LOGIN.EMAIL_PLACEHOLDER' | translate"
-          />
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="login-username" translate="AUTH.LOGIN.EMAIL_LABEL"></label>
+          <div
+            class="input-shell"
+            [class.has-error]="form.controls.username.invalid && form.controls.username.touched"
+          >
+            <mat-icon class="input-icon" aria-hidden="true">person_outline</mat-icon>
+            <input
+              id="login-username"
+              type="text"
+              class="field-input"
+              formControlName="username"
+              autocomplete="username"
+              [placeholder]="'AUTH.LOGIN.EMAIL_PLACEHOLDER' | translate"
+            />
+          </div>
           @if (form.controls.username.hasError('required') && form.controls.username.touched) {
-            <mat-error translate="AUTH.LOGIN.ERROR_REQUIRED_USERNAME"></mat-error>
+            <span class="field-error" translate="AUTH.LOGIN.ERROR_REQUIRED_USERNAME"></span>
           }
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label translate="AUTH.LOGIN.PASSWORD_LABEL"></mat-label>
-          <mat-icon matPrefix>lock_outline</mat-icon>
-          <input
-            matInput
-            [type]="hidePassword() ? 'password' : 'text'"
-            formControlName="password"
-            autocomplete="current-password"
-            [placeholder]="'AUTH.LOGIN.PASSWORD_PLACEHOLDER' | translate"
-          />
-          <button
-            mat-icon-button
-            matSuffix
-            type="button"
-            (click)="togglePasswordVisibility()"
-            [attr.aria-label]="(hidePassword() ? 'AUTH.LOGIN.PASSWORD_SHOW' : 'AUTH.LOGIN.PASSWORD_HIDE') | translate"
-          >
-            <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-          @if (form.controls.password.hasError('required') && form.controls.password.touched) {
-            <mat-error translate="AUTH.LOGIN.ERROR_REQUIRED_PASSWORD"></mat-error>
-          }
-        </mat-form-field>
-
-        <div class="form-actions">
-          <button
-            mat-flat-button
-            color="primary"
-            type="submit"
-            class="submit-btn"
-            [disabled]="isLoading()"
-          >
-            @if (isLoading()) {
-              <mat-spinner diameter="18"></mat-spinner>
-            } @else {
-              <mat-icon>login</mat-icon>
-            }
-            <span>{{ (isLoading() ? 'AUTH.LOGIN.BTN_AUTHENTICATING' : 'AUTH.LOGIN.BTN_LOGIN') | translate }}</span>
-          </button>
         </div>
+
+        <div class="field-group">
+          <label class="field-label" for="login-password" translate="AUTH.LOGIN.PASSWORD_LABEL"></label>
+          <div
+            class="input-shell"
+            [class.has-error]="form.controls.password.invalid && form.controls.password.touched"
+          >
+            <mat-icon class="input-icon" aria-hidden="true">lock_outline</mat-icon>
+            <input
+              id="login-password"
+              [type]="hidePassword() ? 'password' : 'text'"
+              class="field-input"
+              formControlName="password"
+              autocomplete="current-password"
+              [placeholder]="'AUTH.LOGIN.PASSWORD_PLACEHOLDER' | translate"
+            />
+            <button
+              type="button"
+              class="toggle-password-btn"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="(hidePassword() ? 'AUTH.LOGIN.PASSWORD_SHOW' : 'AUTH.LOGIN.PASSWORD_HIDE') | translate"
+            >
+              <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+          @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+            <span class="field-error" translate="AUTH.LOGIN.ERROR_REQUIRED_PASSWORD"></span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+          }
+          <span>{{ (isLoading() ? 'AUTH.LOGIN.BTN_AUTHENTICATING' : 'AUTH.LOGIN.BTN_LOGIN') | translate }}</span>
+          @if (!isLoading()) {
+            <mat-icon class="submit-arrow" aria-hidden="true">arrow_forward</mat-icon>
+          }
+        </button>
       </form>
-    </div>
+    </section>
+  </main>
 
-    <footer class="login-footer">
-      <span>{{ 'AUTH.LOGIN.FOOTER' | translate: { year: currentYear } }}</span>
-      <div class="lang-links">
-        <button type="button" class="lang-btn" (click)="switchLang('pt_BR')" translate="AUTH.LOGIN.LANG_PT"></button>
-        <span>·</span>
-        <button type="button" class="lang-btn" (click)="switchLang('en_US')" translate="AUTH.LOGIN.LANG_EN"></button>
-      </div>
-    </footer>
-  </section>
-
-  <section class="hero-panel" aria-hidden="true">
-    <div class="hero-grid-overlay"></div>
-    <div class="hero-content">
-      <div class="hero-badge">
-        <mat-icon>shield</mat-icon>
-        <span translate="AUTH.LOGIN.SECURITY_BADGE"></span>
-      </div>
-      <h2 class="hero-heading">Linkon</h2>
-      <p class="hero-description" translate="AUTH.LOGIN.SUBTITLE"></p>
-    </div>
-  </section>
+  <footer class="login-footer">
+    <span>{{ 'AUTH.LOGIN.FOOTER' | translate: { year: currentYear } }}</span>
+  </footer>
 </div>

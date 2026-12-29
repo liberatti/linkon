@@ -3,14 +3,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    # Required for WG_MODE=native so docker-entrypoint.sh starts gunicorn_controller.py
+    # as root and drops Gunicorn to wguser (1000:1000). Omit for WG_MODE=virtual.
+    user: "0:0"
     environment:
       DATA_PATH: /data
       # WG_MODE: "native" (kernel wg0 + nftables, requires NET_ADMIN) or "virtual" (userspace, no NET_ADMIN)
       WG_MODE: "${WG_MODE:-native}"
-      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-linkon-dev-secret-change-in-production}"
-      JWT_ALGORITHM: "${JWT_ALGORITHM:-HS256}"
-      JWT_AUD: "${JWT_AUD:-linkon}"
-      JWT_EXPIRE: "${JWT_EXPIRE:-3600}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-}"
+      ADMIN_USERNAME: "admin"
+      ADMIN_PASSWORD: "admin"
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
@@ -23,6 +25,4 @@ services:
       - "51820:51820/udp"
     volumes:
       - ./api:/app/api
-      - ./middleware:/app/middleware
-      - ./engine:/app/engine
       - ./data:/data

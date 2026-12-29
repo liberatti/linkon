@@ -29,3 +29,14 @@ export const authGuard: CanActivateFn = () => {
 
   return router.createUrlTree(['/login']);
 };
+
+export const superuserGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (authService.hasAnyAuthority(['superuser'])) {
+    return true;
+  }
+
+  return router.createUrlTree(['/dashboard']);
+};

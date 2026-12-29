@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 
 export interface ConfirmDialogData {
@@ -25,6 +26,7 @@ export interface ConfirmDialogData {
     MatDialogModule,
     MatButtonModule,
     MatIconModule,
+    MatTooltipModule,
     TranslatePipe,
     TranslateDirective
   ],
@@ -36,6 +38,14 @@ export class ConfirmDialogComponent {
     public dialogRef: MatDialogRef<ConfirmDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ConfirmDialogData = {}
   ) {}
+
+  get confirmColor(): 'primary' | 'warn' | 'accent' {
+    return this.data?.confirmColor || 'warn';
+  }
+
+  get dialogIcon(): string {
+    return this.data?.icon || 'delete_outline';
+  }
 
   onConfirm(): void {
     this.dialogRef.close(true);

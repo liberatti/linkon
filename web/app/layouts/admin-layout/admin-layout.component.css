@@ -583,7 +583,7 @@
 
 .page-container {
   flex: 1 1 auto;
-  padding: 24px 32px;
+  padding: 18px 24px;
   max-width: 100%;
   width: 100%;
   box-sizing: border-box;
@@ -592,8 +592,8 @@
 .admin-footer {
   display: flex;
   align-items: center;
-  padding: 12px 32px;
-  font-size: 0.78rem;
+  padding: 10px 24px;
+  font-size: var(--font-size-xs, 0.75rem);
   color: var(--text-secondary);
   border-top: 1px solid var(--border-color);
   background: var(--background-card);
@@ -607,6 +607,11 @@
   font-family: monospace;
   font-size: 0.75rem;
   color: var(--text-secondary, #64748b);
+}
+
+.has-pending,
+.has-pending mat-icon {
+  color: var(--primary-color, #2563eb) !important;
 }
 
 @media (max-width: 960px) {

@@ -31,9 +31,11 @@ class RuleRepository(DuckDAO):
                 rule_type VARCHAR(16) DEFAULT 'routing',
                 src_peer_id VARCHAR(12),
                 dst_peer_id VARCHAR(12),
+                target_host VARCHAR(255),
                 proto VARCHAR(8),
                 listen_port INTEGER,
                 port INTEGER,
+                is_active BOOLEAN DEFAULT TRUE,
                 created_by VARCHAR,
                 created_at TIMESTAMP
             );
@@ -45,6 +47,8 @@ class RuleRepository(DuckDAO):
         for alter_sql in (
             f"ALTER TABLE {self.table_name} ADD COLUMN rule_type VARCHAR(16) DEFAULT 'routing'",
             f"ALTER TABLE {self.table_name} ADD COLUMN listen_port INTEGER",
+            f"ALTER TABLE {self.table_name} ADD COLUMN target_host VARCHAR(255)",
+            f"ALTER TABLE {self.table_name} ADD COLUMN is_active BOOLEAN DEFAULT TRUE",
         ):
             try:
                 self.ddl(alter_sql)
@@ -63,8 +67,11 @@ class RuleRepository(DuckDAO):
     def to_dict(self, row: Any) -> Any:
         """Transform database row into domain dictionary."""
         res = super().to_dict(row)
-        if isinstance(res, dict) and "_id" in res:
-            res["id"] = res.pop("_id")
+        if isinstance(res, dict):
+            if "_id" in res:
+                res["id"] = res.pop("_id")
+            if res.get("is_active") is None:
+                res["is_active"] = True
         return res
 
     def persist(self, vo: Dict[str, Any]) -> Any:
@@ -72,6 +79,8 @@ class RuleRepository(DuckDAO):
         data = dict(vo)
         if not data.get("id") and not data.get("_id"):
             data["id"] = gen_random_string(12)
+        if data.get("is_active") is None:
+            data["is_active"] = True
         if "created_at" not in data:
             data["created_at"] = datetime.now(timezone.utc)
         return super().persist(data)
@@ -83,3 +92,7 @@ class RuleRepository(DuckDAO):
     def delete_by_space_id(self, space_id: int) -> bool:
         """Delete all access rules belonging to a Space."""
         return self.delete("space_id = ?", (space_id,))
+
+    def delete_by_peer_id(self, peer_id: str) -> bool:
+        """Delete all access rules referencing a peer as source or destination."""
+        return self.delete("src_peer_id = ? OR dst_peer_id = ?", (peer_id, peer_id))

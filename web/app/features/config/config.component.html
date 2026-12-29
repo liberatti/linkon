@@ -6,18 +6,10 @@
     </div>
     @if (canEdit()) {
       <div class="header-actions">
-        <input
-          #importFileInput
-          type="file"
-          accept="application/json,.json"
-          hidden
-          (change)="onImportFileSelected($event)"
-        />
         <button
           mat-stroked-button
           type="button"
-          (click)="exportConfig()"
-          [disabled]="isExporting() || isImporting()">
+          (click)="openExportDialog()">
           <mat-icon>download</mat-icon>
           <span translate="CONFIG.BTN_EXPORT"></span>
         </button>
@@ -25,13 +17,8 @@
           mat-stroked-button
           color="warn"
           type="button"
-          (click)="importFileInput.click()"
-          [disabled]="isImporting() || isExporting()">
-          @if (isImporting()) {
-            <mat-spinner diameter="18"></mat-spinner>
-          } @else {
-            <mat-icon>upload</mat-icon>
-          }
+          (click)="openImportDialog()">
+          <mat-icon>upload</mat-icon>
           <span translate="CONFIG.BTN_IMPORT"></span>
         </button>
       </div>

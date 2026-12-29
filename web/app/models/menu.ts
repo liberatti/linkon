@@ -3,4 +3,5 @@ export interface MenuItem {
   routerLink: string;
   icon: string;
   labelKey: string;
+  authorities?: string[];
 }

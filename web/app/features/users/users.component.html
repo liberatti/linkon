@@ -8,18 +8,14 @@
       <p class="page-subtitle" translate="USERS.MANAGEMENT.SUBTITLE"></p>
     </div>
 
-    <div class="header-actions">
-      <button mat-button class="refresh-button" (click)="loadUsers()" [disabled]="isLoading()"
-        [matTooltip]="'DASHBOARD.REFRESH' | translate">
-        <mat-icon [class.spin]="isLoading()">refresh</mat-icon>
-        <span class="btn-text" translate="DASHBOARD.REFRESH"></span>
-      </button>
-
-      <button mat-flat-button color="primary" class="new-user-btn" (click)="openCreateDialog()">
-        <mat-icon>person_add</mat-icon>
-        <span translate="USERS.MANAGEMENT.BTN_NEW"></span>
-      </button>
-    </div>
+    @if (canManage) {
+      <div class="header-actions">
+        <button mat-flat-button color="primary" class="new-user-btn" (click)="openCreateDialog()">
+          <mat-icon>person_add</mat-icon>
+          <span translate="USERS.MANAGEMENT.BTN_NEW"></span>
+        </button>
+      </div>
+    }
   </header>
 
   <section class="summary-cards-grid">

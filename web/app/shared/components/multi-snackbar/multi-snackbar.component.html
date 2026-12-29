@@ -1,9 +1,22 @@
-@if (data && data.messages) {
-  <div class="multi-snackbar">
-    @for (message of data.messages; track message) {
+<div class="multi-snackbar">
+  <div class="snackbar-content">
+    @if (data?.messages) {
+      @for (message of data.messages; track $index) {
+        <div class="snackbar-item">
+          {{ message }}
+        </div>
+      }
+    }
+    @if (data?.message && !data?.messages) {
       <div class="snackbar-item">
-        {{ message }}
+        {{ data.message }}
       </div>
     }
   </div>
-}
+  @if (data?.errorData) {
+    <button mat-stroked-button color="warn" type="button" class="details-btn" (click)="openDetails()">
+      <mat-icon>info</mat-icon>
+      {{ 'ERROR_DIALOG.BTN_DETAILS' | translate }}
+    </button>
+  }
+</div>

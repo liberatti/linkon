@@ -23,6 +23,13 @@ export class RuleService {
     return this.http.put<AccessRule>(`${this.baseUrl}/api/space/${spaceId}/rules/${ruleId}`, payload);
   }
 
+  toggleRuleStatus(spaceId: number, ruleId: string, isActive: boolean): Observable<AccessRule> {
+    return this.http.patch<AccessRule>(
+      `${this.baseUrl}/api/space/${spaceId}/rules/${ruleId}/status`,
+      { is_active: isActive }
+    );
+  }
+
   deleteRule(spaceId: number, ruleId: string): Observable<any> {
     return this.http.delete(`${this.baseUrl}/api/space/${spaceId}/rules/${ruleId}`);
   }

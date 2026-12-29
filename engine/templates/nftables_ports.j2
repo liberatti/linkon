@@ -49,3 +49,6 @@ flush chain ip linkon_nat prerouting
 {% for rule in service_rules | default([]) %}
 add rule ip linkon_nat prerouting iifname != "{{ wg_interface | default('wg0') }}" {{ rule.proto }} dport {{ rule.listen_port }} dnat to {{ rule.dst_ip }}:{{ rule.port }}
 {% endfor %}
+{% for rule in host_rules | default([]) %}
+add rule ip linkon_nat prerouting iifname "{{ wg_interface | default('wg0') }}" ip saddr {{ rule.src_match }} ip daddr {{ rule.hub_ip }} {{ rule.proto }} dport {{ rule.listen_port }} dnat to {{ rule.target_ip }}:{{ rule.port }}
+{% endfor %}

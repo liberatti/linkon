@@ -7,16 +7,56 @@
     </div>
 
     <div class="header-actions">
-      @if (lastUpdated()) {
-      <span class="last-updated-text">
-        {{ 'DASHBOARD.LAST_UPDATE' | translate:{ time: lastUpdated() } }}
-      </span>
-      }
+      <div class="refresh-control-pill">
+        <button
+          mat-icon-button
+          type="button"
+          class="manual-refresh-btn"
+          (click)="fetchMetrics()"
+          [disabled]="isRefreshing()"
+          [matTooltip]="'DASHBOARD.REFRESH' | translate"
+          [attr.aria-label]="'DASHBOARD.REFRESH' | translate">
+          <mat-icon class="refresh-icon" [class.spinning]="isRefreshing()">autorenew</mat-icon>
+        </button>
+        <div class="refresh-control-divider"></div>
+        <button
+          mat-button
+          type="button"
+          class="refresh-menu-trigger"
+          [matMenuTriggerFor]="refreshMenu"
+          [matTooltip]="'DASHBOARD.AUTO_REFRESH.LABEL' | translate">
+          <span class="refresh-label">{{ currentRefreshLabelKey() | translate }}</span>
+          <mat-icon class="dropdown-caret">expand_more</mat-icon>
+        </button>
+      </div>
 
-      <button mat-flat-button class="refresh-button" (click)="fetchMetrics()" [disabled]="isRefreshing()">
-        <mat-icon [class.spin]="isRefreshing()">refresh</mat-icon>
-        <span translate="DASHBOARD.REFRESH"></span>
-      </button>
+      <mat-menu #refreshMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(5)" [class.selected-interval]="refreshIntervalSeconds() === 5">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 5 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.5S"></span>
+        </button>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(10)" [class.selected-interval]="refreshIntervalSeconds() === 10">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 10 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.10S"></span>
+        </button>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(15)" [class.selected-interval]="refreshIntervalSeconds() === 15">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 15 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.15S"></span>
+        </button>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(30)" [class.selected-interval]="refreshIntervalSeconds() === 30">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 30 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.30S"></span>
+        </button>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(60)" [class.selected-interval]="refreshIntervalSeconds() === 60">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 60 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.60S"></span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(0)" [class.selected-interval]="refreshIntervalSeconds() === 0">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 0 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.OFF"></span>
+        </button>
+      </mat-menu>
     </div>
   </header>
 
@@ -27,53 +67,50 @@
   } @else {
   <!-- KPI Summary Metric Cards -->
   <section class="kpi-grid">
-    <!-- 1. Agentes Monitorados (Consolidado: Online / Offline) -->
+    <!-- 1. Peers Monitorados (Online / Offline) -->
     <mat-card class="kpi-card card-agents">
       <mat-card-content class="kpi-content">
         <div class="kpi-header">
-          <span class="kpi-label" translate="DASHBOARD.CARDS.AGENTS"></span>
+          <span class="kpi-label" translate="DASHBOARD.CARDS.PEERS"></span>
           <div class="kpi-icon-wrapper agents-icon-wrapper">
-            <mat-icon>sensors</mat-icon>
+            <mat-icon>devices</mat-icon>
           </div>
         </div>
         <div class="kpi-value-row">
-          <span class="kpi-value">{{ metrics()?.agents?.total ?? 0 }}</span>
+          <span class="kpi-value">{{ summary()?.peers?.total ?? 0 }}</span>
           <div class="kpi-dual-badges">
             <span class="kpi-badge badge-online">
               <span class="pulse-dot tiny"></span>
-              {{ metrics()?.agents?.online ?? 0 }} Online
+              {{ summary()?.peers?.online ?? 0 }} {{ 'DASHBOARD.TABLE.STATUS_ONLINE' | translate }}
             </span>
-            <span class="kpi-badge" [class.badge-offline]="(metrics()?.agents?.offline ?? 0) > 0"
-              [class.badge-neutral]="(metrics()?.agents?.offline ?? 0) === 0">
-              @if ((metrics()?.agents?.offline ?? 0) > 0) {
-              <mat-icon class="badge-icon">warning</mat-icon>
-              }
-              {{ metrics()?.agents?.offline ?? 0 }} Offline
+            <span class="kpi-badge" [class.badge-offline]="(summary()?.peers?.offline ?? 0) > 0"
+              [class.badge-neutral]="(summary()?.peers?.offline ?? 0) === 0">
+              {{ summary()?.peers?.offline ?? 0 }} {{ 'DASHBOARD.TABLE.STATUS_OFFLINE_SHORT' | translate }}
             </span>
           </div>
         </div>
-        <span class="kpi-hint" translate="DASHBOARD.CARDS.AGENTS_DESC"></span>
+        <span class="kpi-hint" translate="DASHBOARD.CARDS.PEERS_DESC"></span>
       </mat-card-content>
     </mat-card>
 
-    <!-- 2. Espaços da API (Total / Ativos / Inativos) -->
+    <!-- 2. Espaços -->
     <mat-card class="kpi-card card-spaces">
       <mat-card-content class="kpi-content">
         <div class="kpi-header">
           <span class="kpi-label" translate="DASHBOARD.CARDS.SPACES"></span>
           <div class="kpi-icon-wrapper spaces-icon-wrapper">
-            <mat-icon>business</mat-icon>
+            <mat-icon>domain</mat-icon>
           </div>
         </div>
         <div class="kpi-value-row">
-          <span class="kpi-value">{{ metrics()?.spaces?.total ?? 0 }}</span>
+          <span class="kpi-value">{{ summary()?.spaces?.total ?? 0 }}</span>
           <div class="kpi-dual-badges">
             <span class="kpi-badge badge-online">
-              {{ metrics()?.spaces?.active ?? 0 }} Ativos
+              {{ summary()?.spaces?.active ?? 0 }} {{ 'DASHBOARD.CARDS.ACTIVE_LABEL' | translate }}
             </span>
-            <span class="kpi-badge" [class.badge-offline]="(metrics()?.spaces?.inactive ?? 0) > 0"
-              [class.badge-neutral]="(metrics()?.spaces?.inactive ?? 0) === 0">
-              {{ metrics()?.spaces?.inactive ?? 0 }} Inativos
+            <span class="kpi-badge" [class.badge-offline]="(summary()?.spaces?.inactive ?? 0) > 0"
+              [class.badge-neutral]="(summary()?.spaces?.inactive ?? 0) === 0">
+              {{ summary()?.spaces?.inactive ?? 0 }} {{ 'DASHBOARD.CARDS.INACTIVE_LABEL' | translate }}
             </span>
           </div>
         </div>
@@ -81,100 +118,136 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- 3. Configurações com Alteração nos Últimos 5 Minutos -->
-    <mat-card class="kpi-card card-config-changes">
+    <!-- 3. Status de Serviços (WireGuard, wstunnel, Userspace) -->
+    <mat-card class="kpi-card card-services-status">
       <mat-card-content class="kpi-content">
         <div class="kpi-header">
-          <span class="kpi-label" translate="DASHBOARD.CARDS.CONFIG_CHANGES"></span>
-          <div class="kpi-icon-wrapper changes-icon-wrapper">
-            <mat-icon>published_with_changes</mat-icon>
+          <span class="kpi-label" translate="DASHBOARD.SERVICES.TITLE"></span>
+          <div class="kpi-icon-wrapper services-icon-wrapper">
+            <mat-icon>monitor_heart</mat-icon>
           </div>
         </div>
-        <div class="kpi-value-row">
-          <span class="kpi-value">{{ metrics()?.configurations?.recent_changes_count ?? 0 }}</span>
-          <span class="kpi-badge badge-changes">
-            <mat-icon class="badge-icon">history</mat-icon>
-            5 min
-          </span>
+        @if (servicesError() && !servicesStatus()) {
+        <div class="services-error-state" role="status">
+          <mat-icon class="badge-icon">error_outline</mat-icon>
+          <span translate="DASHBOARD.SERVICES.LOAD_ERROR"></span>
         </div>
-        <span class="kpi-hint" translate="DASHBOARD.CARDS.CONFIG_CHANGES_DESC"></span>
-      </mat-card-content>
-    </mat-card>
+        } @else {
+        <div class="services-compact-list">
+          <div class="service-row">
+            <span class="service-row-label">
+              <mat-icon class="service-row-icon">vpn_lock</mat-icon>
+              <span translate="DASHBOARD.SERVICES.WIREGUARD"></span>
+            </span>
+            <span class="kpi-badge"
+              [class.badge-online]="servicesStatus()?.services?.wireguard?.status === 'running'"
+              [class.badge-offline]="servicesStatus()?.services?.wireguard?.status === 'stopped'"
+              [class.badge-neutral]="servicesStatus()?.services?.wireguard?.status === 'inactive' || !servicesStatus()">
+              @if (servicesStatus()?.services?.wireguard?.status === 'running') {
+              <span class="pulse-dot tiny"></span>
+              } @else if (servicesStatus()?.services?.wireguard?.status === 'stopped') {
+              <mat-icon class="badge-icon">power_off</mat-icon>
+              }
+              {{ getServiceStatusKey(servicesStatus()?.services?.wireguard?.status) | translate }}
+            </span>
+          </div>
 
-    <!-- 4. Quantidade de Recursos Monitorados -->
-    <mat-card class="kpi-card card-resources-total" routerLink="/admin/config-audit">
-      <mat-card-content class="kpi-content">
-        <div class="kpi-header">
-          <span class="kpi-label" translate="DASHBOARD.CARDS.RESOURCES_TOTAL"></span>
-          <div class="kpi-icon-wrapper resources-icon-wrapper">
-            <mat-icon>inventory_2</mat-icon>
+          <div class="service-row">
+            <span class="service-row-label">
+              <mat-icon class="service-row-icon">cable</mat-icon>
+              <span translate="DASHBOARD.SERVICES.WSTUNNEL"></span>
+            </span>
+            <span class="kpi-badge"
+              [class.badge-online]="servicesStatus()?.services?.wstunnel?.status === 'running'"
+              [class.badge-offline]="servicesStatus()?.services?.wstunnel?.status === 'stopped'"
+              [class.badge-neutral]="servicesStatus()?.services?.wstunnel?.status === 'disabled' || !servicesStatus()">
+              @if (servicesStatus()?.services?.wstunnel?.status === 'running') {
+              <span class="pulse-dot tiny"></span>
+              } @else if (servicesStatus()?.services?.wstunnel?.status === 'stopped') {
+              <mat-icon class="badge-icon">power_off</mat-icon>
+              }
+              {{ getServiceStatusKey(servicesStatus()?.services?.wstunnel?.status) | translate }}
+            </span>
+          </div>
+
+          <div class="service-row">
+            <span class="service-row-label">
+              <mat-icon class="service-row-icon">memory</mat-icon>
+              <span translate="DASHBOARD.SERVICES.USERSPACE"></span>
+            </span>
+            <span class="kpi-badge"
+              [class.badge-online]="servicesStatus()?.services?.userspace?.status === 'running'"
+              [class.badge-offline]="servicesStatus()?.services?.userspace?.status === 'stopped'"
+              [class.badge-neutral]="servicesStatus()?.services?.userspace?.status === 'inactive' || !servicesStatus()">
+              @if (servicesStatus()?.services?.userspace?.status === 'running') {
+              <span class="pulse-dot tiny"></span>
+              } @else if (servicesStatus()?.services?.userspace?.status === 'stopped') {
+              <mat-icon class="badge-icon">power_off</mat-icon>
+              }
+              {{ getServiceStatusKey(servicesStatus()?.services?.userspace?.status) | translate }}
+            </span>
           </div>
         </div>
-        <div class="kpi-value-row">
-          <span class="kpi-value">{{ metrics()?.configurations?.total_resources ?? 0 }}</span>
-          <span class="kpi-badge badge-resources">
-            <mat-icon class="badge-icon">track_changes</mat-icon>
-            Total
-          </span>
-        </div>
-        <span class="kpi-hint" translate="DASHBOARD.CARDS.RESOURCES_TOTAL_DESC"></span>
+        }
+        <span class="kpi-hint">
+          {{ 'DASHBOARD.SERVICES.MODE_LABEL' | translate:{ mode: servicesStatus()?.wg_mode || '-' } }}
+        </span>
       </mat-card-content>
     </mat-card>
   </section>
 
   <!-- Main Detail Grids -->
   <div class="details-grid">
-    <!-- Section: Status dos Agentes Conectados -->
+    <!-- Section: Status dos Peers Conectados -->
     <mat-card class="detail-card agents-detail-card">
       <mat-card-header class="card-section-header">
         <div class="header-icon-box">
-          <mat-icon>dns</mat-icon>
+          <mat-icon>devices</mat-icon>
         </div>
         <div>
-          <mat-card-title translate="DASHBOARD.SECTIONS.AGENTS_TABLE"></mat-card-title>
-          <mat-card-subtitle translate="DASHBOARD.SECTIONS.AGENTS_TABLE_DESC"></mat-card-subtitle>
+          <mat-card-title translate="DASHBOARD.SECTIONS.PEERS_TABLE"></mat-card-title>
+          <mat-card-subtitle translate="DASHBOARD.SECTIONS.PEERS_TABLE_DESC"></mat-card-subtitle>
         </div>
       </mat-card-header>
 
       <mat-card-content class="table-content-box">
-        @if ((metrics()?.agents?.items?.length ?? 0) === 0) {
+        @if ((summary()?.peers?.items?.length ?? 0) === 0) {
         <div class="empty-state-box">
           <mat-icon class="empty-icon">portable_wifi_off</mat-icon>
-          <p translate="DASHBOARD.TABLE.NO_AGENTS"></p>
+          <p translate="DASHBOARD.TABLE.NO_PEERS"></p>
         </div>
         } @else {
         <div class="table-responsive">
-          <table mat-table [dataSource]="metrics()?.agents?.items || []" class="linkon-table">
-            <!-- Space ID Column -->
-            <ng-container matColumnDef="space_id">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.SPACE_ID"></th>
-              <td mat-cell *matCellDef="let agent">
+          <table mat-table [dataSource]="summary()?.peers?.items || []" class="linkon-table">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.PEER"></th>
+              <td mat-cell *matCellDef="let peer">
                 <div class="cell-space-id">
-                  <mat-icon class="agent-icon">smart_toy</mat-icon>
-                  <span class="agent-name">{{ agent.space_id }}</span>
-                  @if (agent.version) {
-                  <span class="agent-ver">v{{ agent.version }}</span>
-                  }
+                  <mat-icon class="agent-icon">devices</mat-icon>
+                  <span class="agent-name">{{ peer.name }}</span>
+                  <span class="agent-ver">{{ peer.transport_mode }}</span>
                 </div>
               </td>
             </ng-container>
 
-            <!-- Server Column -->
-            <ng-container matColumnDef="server">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.SERVER"></th>
-              <td mat-cell *matCellDef="let agent">
-                <span class="server-badge">{{ agent.server }}</span>
-                @if (agent.ip_address) {
-                <small class="ip-text">{{ agent.ip_address }}</small>
-                }
+            <ng-container matColumnDef="space_name">
+              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.SPACE"></th>
+              <td mat-cell *matCellDef="let peer">
+                <span class="server-badge">{{ peer.space_name }}</span>
               </td>
             </ng-container>
 
-            <!-- Status Column -->
+            <ng-container matColumnDef="local_ip">
+              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.OVERLAY_IP"></th>
+              <td mat-cell *matCellDef="let peer">
+                <span class="server-badge">{{ peer.local_ip }}</span>
+              </td>
+            </ng-container>
+
             <ng-container matColumnDef="status">
               <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.STATUS"></th>
-              <td mat-cell *matCellDef="let agent">
-                @if (agent.is_online) {
+              <td mat-cell *matCellDef="let peer">
+                @if (peer.connected) {
                 <span class="status-pill status-online">
                   <span class="pulse-dot tiny"></span>
                   {{ 'DASHBOARD.TABLE.STATUS_ONLINE' | translate }}
@@ -182,116 +255,46 @@
                 } @else {
                 <span class="status-pill status-offline">
                   <mat-icon class="pill-icon">power_off</mat-icon>
-                  {{ 'DASHBOARD.TABLE.STATUS_OFFLINE' | translate }}
+                  {{ 'DASHBOARD.TABLE.STATUS_OFFLINE_SHORT' | translate }}
                 </span>
                 }
               </td>
             </ng-container>
 
-            <!-- Services Count Column -->
-            <ng-container matColumnDef="services_count">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.SERVICES_COUNT"></th>
-              <td mat-cell *matCellDef="let agent">
-                <span class="chip-count">{{ agent.services_count ?? 0 }}</span>
+            <ng-container matColumnDef="endpoint">
+              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.ENDPOINT"></th>
+              <td mat-cell *matCellDef="let peer">
+                @if (peer.remote_ip) {
+                <small class="ip-text">{{ peer.remote_ip }}:{{ peer.remote_port }}</small>
+                } @else {
+                <small class="ip-text">-</small>
+                }
               </td>
             </ng-container>
 
-            <!-- Uptime Column -->
-            <ng-container matColumnDef="uptime_seconds">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.UPTIME"></th>
-              <td mat-cell *matCellDef="let agent">
-                {{ formatUptime(agent.uptime_seconds) }}
+            <ng-container matColumnDef="transfer">
+              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.TRANSFER"></th>
+              <td mat-cell *matCellDef="let peer">
+                <small class="ip-text">↓ {{ formatBytes(peer.bytes_received) }} / ↑ {{ formatBytes(peer.bytes_sent) }}</small>
               </td>
             </ng-container>
 
-            <!-- Last Seen Column -->
-            <ng-container matColumnDef="last_seen">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.LAST_HEARTBEAT"></th>
-              <td mat-cell *matCellDef="let agent">
+            <ng-container matColumnDef="last_connected_at">
+              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.LAST_HANDSHAKE"></th>
+              <td mat-cell *matCellDef="let peer">
+                @if (peer.last_connected_at) {
                 <div class="time-cell">
-                  <span>{{ agent.last_seen | date:'dd/MM/yyyy HH:mm:ss' }}</span>
-                  <small class="relative-time">({{ formatRelativeTime(agent.last_seen) }})</small>
+                  <span>{{ peer.last_connected_at | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+                  <small class="relative-time">({{ formatRelativeTime(peer.last_connected_at) }})</small>
                 </div>
+                } @else {
+                <small class="ip-text">-</small>
+                }
               </td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="agentColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: agentColumns;" [class.row-offline]="!row.is_online"></tr>
-          </table>
-        </div>
-        }
-      </mat-card-content>
-    </mat-card>
-
-    <!-- Section: Alterações Recentes de Configuração (5 Minutos) -->
-    <mat-card class="detail-card changes-detail-card">
-      <mat-card-header class="card-section-header">
-        <div class="header-icon-box changes-header-icon">
-          <mat-icon>update</mat-icon>
-        </div>
-        <div>
-          <mat-card-title translate="DASHBOARD.SECTIONS.RECENT_CHANGES"></mat-card-title>
-          <mat-card-subtitle translate="DASHBOARD.SECTIONS.RECENT_CHANGES_DESC"></mat-card-subtitle>
-        </div>
-      </mat-card-header>
-
-      <mat-card-content class="table-content-box">
-        @if ((metrics()?.configurations?.recent_changes?.length ?? 0) === 0) {
-        <div class="empty-state-box">
-          <mat-icon class="empty-icon check-icon">verified</mat-icon>
-          <p translate="DASHBOARD.TABLE.NO_CHANGES"></p>
-        </div>
-        } @else {
-        <div class="table-responsive">
-          <table mat-table [dataSource]="metrics()?.configurations?.recent_changes || []" class="linkon-table">
-            <!-- Resource Column -->
-            <ng-container matColumnDef="identifier">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.RESOURCE"></th>
-              <td mat-cell *matCellDef="let item">
-                <a [routerLink]="['/admin/resources', item.identifier]" class="resource-link">
-                  <mat-icon class="link-icon">deployed_code</mat-icon>
-                  <span>{{ item.identifier }}</span>
-                </a>
-              </td>
-            </ng-container>
-
-            <!-- Version Column -->
-            <ng-container matColumnDef="version_num">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.VERSION_NUM"></th>
-              <td mat-cell *matCellDef="let item">
-                <span class="version-chip">v{{ item.version_num }}</span>
-              </td>
-            </ng-container>
-
-            <!-- Author Column -->
-            <ng-container matColumnDef="created_by">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.AUTHOR"></th>
-              <td mat-cell *matCellDef="let item">
-                <span class="author-text">{{ item.created_by }}</span>
-              </td>
-            </ng-container>
-
-            <!-- Created At Column -->
-            <ng-container matColumnDef="created_at">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.TIMESTAMP"></th>
-              <td mat-cell *matCellDef="let item">
-                <div class="time-cell">
-                  <span>{{ item.created_at | date:'HH:mm:ss' }}</span>
-                  <small class="relative-time">({{ formatRelativeTime(item.created_at) }})</small>
-                </div>
-              </td>
-            </ng-container>
-
-            <!-- Reason Column -->
-            <ng-container matColumnDef="reason">
-              <th mat-header-cell *matHeaderCellDef translate="DASHBOARD.TABLE.REASON"></th>
-              <td mat-cell *matCellDef="let item">
-                <span class="reason-text">{{ item.reason || '-' }}</span>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="changesColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: changesColumns;"></tr>
+            <tr mat-header-row *matHeaderRowDef="peerColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: peerColumns;" [class.row-offline]="!row.connected"></tr>
           </table>
         </div>
         }
