@@ -53,6 +53,9 @@ export class RulesComponent implements OnInit {
   readonly selectedSpace = this.spaceService.selectedSpace;
 
   readonly isSpaceOwner = computed(() => {
+    if (this.authService.hasAnyAuthority(['admin', 'superuser'])) {
+      return true;
+    }
     const space = this.selectedSpace();
     const userId = this.authService.currentUser?.id;
     return Boolean(space?.owner_id && userId && String(space.owner_id) === String(userId));

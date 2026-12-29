@@ -18,7 +18,7 @@ export class AppComponent {
   private translate = inject(TranslateService);
 
   constructor() {
-    this.translate.addLangs(['pt_BR']);
+    this.translate.addLangs(['pt_BR', 'en_US']);
     this.translate.setFallbackLang('pt_BR');
     this.translate.use('pt_BR');
   }

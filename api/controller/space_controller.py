@@ -298,7 +298,13 @@ def activate_space():
 
 
 def _is_space_owner(space: dict, user_id: str) -> bool:
-    """Verify whether user_id is the owner of the given space."""
+    """Verify whether the current user is an admin/superuser or the owner of the given space."""
+    payload = getattr(g, "user_payload", None) or {}
+    authorities = set(payload.get("authorities") or [])
+    if payload.get("role"):
+        authorities.add(payload["role"])
+    if bool({"admin", "superuser"} & authorities):
+        return True
     if not space or not user_id:
         return False
     if space.get("owner_id") and str(space["owner_id"]) == str(user_id):

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { APIErrorResponse } from 'app/models/shared';
@@ -11,7 +11,7 @@ export class NotificationService {
 
     constructor(
         private snackBar: MatSnackBar,
-        private translate: TranslateService
+        private injector: Injector
     ) { }
 
     public success(message: string, duration = 4000) {
@@ -46,7 +46,8 @@ export class NotificationService {
                 horizontalPosition: 'center'
             });
         } else {
-            this.snackBar.open(message, this.translate.instant('ACTIONS.CLOSE') || 'OK', {
+            const closeLabel = this.injector.get(TranslateService).instant('ACTIONS.CLOSE') || 'OK';
+            this.snackBar.open(message, closeLabel, {
                 duration,
                 panelClass: 'snackbar-error',
                 verticalPosition: 'bottom',
