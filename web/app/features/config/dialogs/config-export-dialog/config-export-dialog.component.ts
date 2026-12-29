@@ -63,9 +63,6 @@ export class ConfigExportDialogComponent {
       error: () => {
         this.isExporting.set(false);
         this.dialogRef.disableClose = false;
-        this.notificationService.error(
-          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
-        );
       }
     });
   }

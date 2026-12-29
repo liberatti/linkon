@@ -35,7 +35,7 @@ def track_config_changes(response: Response) -> Response:
 
 
 @routes.route("/changes", methods=["GET"])
-@has_any_authority(authorities=["viewer", "admin", "superuser"])
+@has_any_authority(authorities=["admin", "superuser"])
 def get_changes() -> Response:
     """List pending configuration changes awaiting apply."""
     with ChangeRepository() as change_dao:
@@ -92,7 +92,7 @@ def update_config() -> Response:
 
 
 @routes.route("/status", methods=["GET"])
-@has_any_authority(authorities=["viewer", "admin", "superuser"])
+@has_any_authority(authorities=["admin", "superuser"])
 def get_services_status() -> Response:
     """Retrieve runtime status for wireguard, wstunnel, and userspace services."""
     try:
@@ -102,7 +102,7 @@ def get_services_status() -> Response:
 
 
 @routes.route("/dashboard", methods=["GET"])
-@has_any_authority(authorities=["viewer", "admin", "superuser"])
+@has_any_authority(authorities=["admin", "superuser"])
 def get_dashboard_summary() -> Response:
     """Retrieve live dashboard summary including connected peers, spaces, pending changes, and services."""
     try:

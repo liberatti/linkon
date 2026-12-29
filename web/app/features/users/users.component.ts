@@ -48,16 +48,11 @@ export class UsersComponent implements OnInit {
   readonly users = signal<User[]>([]);
   readonly isLoading = signal<boolean>(true);
   readonly searchQuery = signal<string>('');
+  readonly canManage = this.authService.hasAnyAuthority(['superuser']);
 
-  readonly displayedColumns: string[] = [
-    'username',
-    'email',
-    'name',
-    'role',
-    'status',
-    'created_at',
-    'actions'
-  ];
+  readonly displayedColumns: string[] = this.canManage
+    ? ['username', 'email', 'name', 'role', 'status', 'created_at', 'actions']
+    : ['username', 'email', 'name', 'role', 'status', 'created_at'];
 
   readonly filteredUsers = computed(() => {
     const query = this.searchQuery().toLowerCase().trim();
@@ -88,9 +83,6 @@ export class UsersComponent implements OnInit {
       },
       error: () => {
         this.isLoading.set(false);
-        this.notificationService.error(
-          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
-        );
       }
     });
   }
@@ -110,6 +102,7 @@ export class UsersComponent implements OnInit {
   }
 
   openCreateDialog(): void {
+    if (!this.canManage) return;
     const dialogRef = this.dialog.open(UserFormDialogComponent, {
       width: '500px',
       maxWidth: '92vw',
@@ -124,6 +117,7 @@ export class UsersComponent implements OnInit {
   }
 
   openEditDialog(user: User): void {
+    if (!this.canManage) return;
     const dialogRef = this.dialog.open(UserFormDialogComponent, {
       width: '500px',
       maxWidth: '92vw',
@@ -138,7 +132,7 @@ export class UsersComponent implements OnInit {
   }
 
   deleteUser(user: User): void {
-    if (this.isSelf(user)) return;
+    if (!this.canManage || this.isSelf(user)) return;
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
@@ -159,11 +153,7 @@ export class UsersComponent implements OnInit {
           );
           this.loadUsers();
         },
-        error: () => {
-          this.notificationService.error(
-            this.translate.instant('USERS.MANAGEMENT.DELETE.ERROR')
-          );
-        }
+        error: () => {}
       });
     });
   }

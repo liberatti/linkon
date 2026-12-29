@@ -153,9 +153,6 @@ export class PeerConfigDialogComponent implements OnInit {
       },
       error: () => {
         this.isLoading.set(false);
-        this.notificationService.error(
-          this.translate.instant('PEERS.MANAGEMENT.NOTIFICATIONS.DOWNLOAD_ERROR')
-        );
       }
     });
   }

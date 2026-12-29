@@ -48,7 +48,7 @@ export class UserFormDialogComponent implements OnInit {
   readonly isEditMode = signal(false);
   readonly hidePassword = signal(true);
 
-  readonly roles = ['superuser', 'admin', 'viewer'];
+  readonly roles = ['superuser', 'admin'];
 
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(3)]],

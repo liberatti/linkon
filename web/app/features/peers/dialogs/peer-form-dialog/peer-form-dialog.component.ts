@@ -110,9 +110,6 @@ export class PeerFormDialogComponent implements OnInit {
       },
       error: () => {
         this.isRegeneratingKeys.set(false);
-        this.notificationService.error(
-          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
-        );
       }
     });
   }
@@ -138,9 +135,6 @@ export class PeerFormDialogComponent implements OnInit {
       },
       error: () => {
         this.isRegeneratingPsk.set(false);
-        this.notificationService.error(
-          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
-        );
       }
     });
   }

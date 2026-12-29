@@ -194,8 +194,7 @@
       "DELETE": {
         "CONFIRM_TITLE": "Excluir Espaço",
         "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o espaço \"{{ name }}\"? Esta ação não pode ser desfeita.",
-        "SUCCESS": "Espaço removido com sucesso",
-        "ERROR": "Falha ao remover o espaço"
+        "SUCCESS": "Espaço removido com sucesso"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Espaço criado com sucesso",
@@ -225,8 +224,7 @@
       "STATUS_INACTIVE": "Inativo",
       "ROLES": {
         "SUPERUSER": "Superusuário",
-        "ADMIN": "Administrador",
-        "VIEWER": "Visualizador"
+        "ADMIN": "Administrador"
       },
       "FORM": {
         "TITLE_NEW": "Novo Usuário",
@@ -246,8 +244,7 @@
       "DELETE": {
         "CONFIRM_TITLE": "Excluir Usuário",
         "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o usuário \"{{ username }}\"? Esta ação não pode ser desfeita.",
-        "SUCCESS": "Usuário removido com sucesso",
-        "ERROR": "Falha ao remover o usuário"
+        "SUCCESS": "Usuário removido com sucesso"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Usuário criado com sucesso",
@@ -301,15 +298,13 @@
       "DELETE": {
         "CONFIRM_TITLE": "Excluir Peer",
         "CONFIRM_MESSAGE": "Tem certeza que deseja excluir o peer \"{{ name }}\"? O certificado SSL associado será revogado.",
-        "SUCCESS": "Peer removido com sucesso",
-        "ERROR": "Falha ao remover o peer"
+        "SUCCESS": "Peer removido com sucesso"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Peer criado com sucesso",
         "UPDATE_SUCCESS": "Peer atualizado com sucesso",
         "KEYS_REGENERATED": "Par de chaves WireGuard regerado com sucesso",
-        "PSK_REGENERATED": "PresharedKey regerada com sucesso",
-        "DOWNLOAD_ERROR": "Falha ao baixar o arquivo de configuração"
+        "PSK_REGENERATED": "PresharedKey regerada com sucesso"
       },
       "TABLE": {
         "NAME": "Nome",
@@ -435,13 +430,16 @@
       "DELETE": {
         "CONFIRM_TITLE": "Excluir Regra",
         "CONFIRM_MESSAGE": "Deseja remover a liberação da porta {{ port }} ({{ proto }})?",
-        "SUCCESS": "Regra removida com sucesso",
-        "ERROR": "Falha ao remover a regra"
+        "SUCCESS": "Regra removida com sucesso"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Regra criada com sucesso",
-        "UPDATE_SUCCESS": "Regra atualizada com sucesso"
+        "UPDATE_SUCCESS": "Regra atualizada com sucesso",
+        "ENABLED": "Regra habilitada",
+        "DISABLED": "Regra desabilitada"
       },
+      "STATUS_ACTIVE": "Habilitada",
+      "STATUS_INACTIVE": "Desabilitada",
       "ERRORS": {
         "SAME_PEER": "Os peers de origem e destino devem ser diferentes."
       },
@@ -451,6 +449,7 @@
         "HOST": "Host / Docker"
       },
       "TABLE": {
+        "STATUS": "Status",
         "TYPE": "Tipo",
         "INTERNET": "Internet",
         "SRC_PEER": "Origem",
@@ -545,7 +544,6 @@
       "EXPORT_SUCCESS": "config.json exportado com sucesso",
       "IMPORT_SUCCESS": "Base restaurada e seed executado com sucesso",
       "IMPORT_BASIC_SUCCESS": "Configurações globais importadas e aplicadas com sucesso",
-      "IMPORT_ERROR": "Falha ao importar config.json",
       "IMPORT_INVALID_FILE": "Arquivo config.json inválido"
     }
   },

@@ -19,9 +19,8 @@ from middleware.base_controller import (
 routes = Blueprint("user", __name__)
 
 _ROLE_AUTHORITIES = {
-    "superuser": ["superuser", "admin", "viewer"],
-    "admin": ["admin", "viewer"],
-    "viewer": ["viewer"],
+    "superuser": ["superuser", "admin"],
+    "admin": ["admin"],
 }
 
 
@@ -54,7 +53,7 @@ def get(user_id: str) -> Response:
 
 
 @routes.route("", methods=["POST"])
-@has_any_authority(authorities=["admin", "superuser"])
+@has_any_authority(authorities=["superuser"])
 def save() -> Response:
     """Create a new local user."""
     try:
@@ -77,7 +76,7 @@ def save() -> Response:
                     "first_name": dto.get("first_name"),
                     "last_name": dto.get("last_name"),
                     "role": role,
-                    "authorities": _ROLE_AUTHORITIES.get(role, ["viewer"]),
+                    "authorities": _ROLE_AUTHORITIES.get(role, ["admin"]),
                     "is_active": dto.get("is_active", True),
                 }
             )
@@ -92,7 +91,7 @@ def save() -> Response:
 
 
 @routes.route("/<user_id>", methods=["PUT"])
-@has_any_authority(authorities=["admin", "superuser"])
+@has_any_authority(authorities=["superuser"])
 def update(user_id: str) -> Response:
     """Update an existing local user."""
     try:
@@ -118,7 +117,7 @@ def update(user_id: str) -> Response:
             if "role" in dto:
                 role = dto["role"]
                 update_data["role"] = role
-                update_data["authorities"] = _ROLE_AUTHORITIES.get(role, ["viewer"])
+                update_data["authorities"] = _ROLE_AUTHORITIES.get(role, ["admin"])
             if dto.get("password"):
                 update_data["password_hash"] = AuthService.hash_password(dto["password"])
 
@@ -132,7 +131,7 @@ def update(user_id: str) -> Response:
 
 
 @routes.route("/<user_id>", methods=["DELETE"])
-@has_any_authority(authorities=["admin", "superuser"])
+@has_any_authority(authorities=["superuser"])
 def delete(user_id: str) -> Response:
     """Delete a local user by ID (cannot delete self)."""
     if str(user_id) == str(getattr(g, "upk", "")):

@@ -194,7 +194,8 @@ export class RuleFormDialogComponent implements OnInit {
         raw.rule_type === 'service' || raw.rule_type === 'host'
           ? Number(raw.listen_port)
           : null,
-      port: Number(raw.port)
+      port: Number(raw.port),
+      is_active: this.isEditMode() ? (this.data.rule?.is_active ?? true) : true
     };
 
     this.isSubmitting.set(true);

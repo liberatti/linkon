@@ -102,8 +102,9 @@
 }
 
 .col-actions {
-  width: 56px;
+  width: 96px;
   text-align: right;
+  white-space: nowrap;
   padding-right: 8px !important;
 }
 

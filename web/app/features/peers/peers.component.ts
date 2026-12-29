@@ -108,9 +108,6 @@ export class PeersComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isLoading.set(false);
-        this.notificationService.error(
-          this.translate.instant('NOTIFICATIONS.ERROR_GENERIC')
-        );
       }
     });
   }
@@ -177,11 +174,7 @@ export class PeersComponent implements OnInit, OnDestroy {
           );
           this.loadPeers();
         },
-        error: () => {
-          this.notificationService.error(
-            this.translate.instant('PEERS.MANAGEMENT.DELETE.ERROR')
-          );
-        }
+        error: () => {}
       });
     });
   }

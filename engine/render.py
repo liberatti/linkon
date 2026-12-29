@@ -360,6 +360,8 @@ def render_from_db(
     nft_rules: List[Dict[str, Any]] = []
     hub_ip = server_address.split("/")[0]
     for r in rules_raw:
+        if r.get("is_active") is False:
+            continue
         rule_type = r.get("rule_type") or "routing"
         space = spaces_by_id.get(r.get("space_id"))
         if not space:

@@ -10,6 +10,7 @@ export interface AccessRule {
   proto: 'tcp' | 'udp';
   listen_port?: number | null;
   port: number;
+  is_active?: boolean;
   created_by?: string;
   created_at?: string;
 }
@@ -22,4 +23,5 @@ export interface AccessRuleCreateRequest {
   proto: 'tcp' | 'udp';
   listen_port?: number | null;
   port: number;
+  is_active?: boolean;
 }

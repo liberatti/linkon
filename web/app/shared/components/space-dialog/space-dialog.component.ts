@@ -45,7 +45,7 @@ export class SpaceDialogComponent implements OnInit {
   readonly searchTerm = signal<string>('');
   readonly selectedSpace = signal<Space | null>(null);
   readonly displayedColumns: string[] = ['selected', 'name', 'subnet', 'id', 'actions'];
-  readonly canDelete: boolean;
+  readonly canManage: boolean;
 
   readonly filteredSpaces = computed(() => {
     const term = this.searchTerm().toLowerCase().trim();
@@ -70,7 +70,7 @@ export class SpaceDialogComponent implements OnInit {
     private translate: TranslateService,
     private dialog: MatDialog
   ) {
-    this.canDelete = this.authService.hasAnyAuthority(['admin', 'superuser']);
+    this.canManage = this.authService.hasAnyAuthority(['superuser']);
     if (data?.selectedSpace) {
       this.selectedSpace.set(data.selectedSpace);
     }
@@ -98,6 +98,9 @@ export class SpaceDialogComponent implements OnInit {
   }
 
   openCreateDialog(): void {
+    if (!this.canManage) {
+      return;
+    }
     const createRef = this.dialog.open(SpaceFormDialogComponent, {
       width: '480px',
       maxWidth: '92vw',
@@ -113,9 +116,34 @@ export class SpaceDialogComponent implements OnInit {
     });
   }
 
+  openEditDialog(event: Event, space: Space): void {
+    event.stopPropagation();
+    if (!this.canManage || space.id === undefined) {
+      return;
+    }
+
+    const editRef = this.dialog.open(SpaceFormDialogComponent, {
+      width: '480px',
+      maxWidth: '92vw',
+      data: { space }
+    });
+
+    editRef.afterClosed().subscribe((updated: Space | undefined) => {
+      if (updated) {
+        if (this.selectedSpace()?.id === updated.id) {
+          this.selectedSpace.set(updated);
+        }
+        if (this.spaceService.selectedSpace()?.id === updated.id) {
+          this.spaceService.setSelectedSpace(updated);
+        }
+        this.loadSpaces();
+      }
+    });
+  }
+
   deleteSpace(event: Event, space: Space): void {
     event.stopPropagation();
-    if (!this.canDelete || space.id === undefined) {
+    if (!this.canManage || space.id === undefined) {
       return;
     }
 
@@ -144,11 +172,7 @@ export class SpaceDialogComponent implements OnInit {
           }
           this.loadSpaces();
         },
-        error: () => {
-          this.notificationService.error(
-            this.translate.instant('SPACES.MANAGEMENT.DELETE.ERROR')
-          );
-        }
+        error: () => {}
       });
     });
   }

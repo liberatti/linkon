@@ -66,7 +66,7 @@ def search() -> Response:
 
 
 @routes.route("/<space_id>", methods=["GET"])
-@has_any_authority(authorities=["viewer", "admin", "superuser"])
+@has_any_authority(authorities=["admin", "superuser"])
 def get(space_id: str) -> Response:
     """
     Retrieve a specific space by ID.
@@ -134,7 +134,7 @@ def save() -> Response:
 
 
 @routes.route("/<space_id>", methods=["PUT"])
-@has_any_authority(authorities=["admin", "superuser"])
+@has_any_authority(authorities=["superuser"])
 def update(space_id: str) -> Response:
     """
     Update an existing space.
@@ -152,6 +152,12 @@ def update(space_id: str) -> Response:
                 return response_error_404()
 
             dto = dao.json_load(request.json or {})
+            if dto.get("name"):
+                duplicate = dao.get_by_name(dto["name"])
+                if duplicate and str(duplicate.get("id")) != str(existing.get("id")):
+                    return response_error(
+                        f"Space '{dto['name']}' already exists", code=409
+                    )
             dto["updated_at"] = datetime.now(timezone.utc).isoformat()
 
             dao.update_by_id(space_id, dto)
@@ -164,7 +170,7 @@ def update(space_id: str) -> Response:
 
 
 @routes.route("/<space_id>", methods=["PATCH"])
-@has_any_authority(authorities=["admin", "superuser"])
+@has_any_authority(authorities=["superuser"])
 def partial_update(space_id: str) -> Response:
     """
     Partially update a space.
@@ -182,6 +188,12 @@ def partial_update(space_id: str) -> Response:
                 return response_error_404()
 
             dto = SpaceSchema(partial=True).load(request.json or {})
+            if dto.get("name"):
+                duplicate = dao.get_by_name(dto["name"])
+                if duplicate and str(duplicate.get("id")) != str(existing.get("id")):
+                    return response_error(
+                        f"Space '{dto['name']}' already exists", code=409
+                    )
             dto["updated_at"] = datetime.now(timezone.utc).isoformat()
 
             dao.update_by_id(space_id, dto)
@@ -194,7 +206,7 @@ def partial_update(space_id: str) -> Response:
 
 
 @routes.route("/<space_id>", methods=["DELETE"])
-@has_any_authority(authorities=["admin", "superuser"])
+@has_any_authority(authorities=["superuser"])
 def delete(space_id: str) -> Response:
     """Delete a space by ID along with its peers, sessions, rules, and memberships."""
     with (
@@ -440,6 +452,32 @@ def update_rule(space_id: int, rule_id: str) -> Response:
         return response_error(msg=str(err), code=400)
     except Exception as err:
         return response_error(msg=str(err), code=500)
+
+
+@routes.route("/<int:space_id>/rules/<rule_id>/status", methods=["PATCH"])
+@has_any_authority()
+def toggle_rule_status(space_id: int, rule_id: str) -> Response:
+    """Enable or disable a Space-scoped access rule (Space owner only)."""
+    user_id = getattr(g, "upk", None)
+    with SpaceRepository() as space_repo:
+        space = space_repo.get_by_id(space_id)
+        if not space:
+            return response_error_404()
+        if not _is_space_owner(space, user_id):
+            return response_error("Only the Space owner can update access rules", code=403)
+
+    with RuleRepository() as rule_repo:
+        existing = rule_repo.get_by_id(rule_id)
+        if not existing or str(existing.get("space_id")) != str(space_id):
+            return response_error_404()
+
+        body = request.json or {}
+        if "is_active" not in body or not isinstance(body["is_active"], bool):
+            return response_error("Field 'is_active' (boolean) is required", code=400)
+
+        rule_repo.update_by_id(rule_id, {"is_active": body["is_active"]})
+        updated = rule_repo.get_by_id(rule_id)
+        return response_data(updated, schema=rule_repo.schema)
 
 
 @routes.route("/<int:space_id>/rules/<rule_id>", methods=["DELETE"])

@@ -111,7 +111,7 @@ class WireGuardTool:
                     "first_name": "Admin",
                     "last_name": "Linkon",
                     "role": "superuser",
-                    "authorities": ["superuser", "admin", "viewer"],
+                    "authorities": ["superuser", "admin"],
                     "is_active": True,
                 }
             ],
@@ -324,9 +324,12 @@ class WireGuardTool:
                             "proto": rule.get("proto", "tcp"),
                             "listen_port": listen_port,
                             "port": int(rule["port"]),
+                            "is_active": rule.get("is_active", True),
                             "created_by": space_obj.get("owner_id") if space_obj else None,
                         }
                     )
+                    if rule.get("is_active", True) is False:
+                        continue
                     nft_rules.append(
                         {
                             "rule_type": "host",
@@ -374,9 +377,12 @@ class WireGuardTool:
                         "proto": rule.get("proto", "tcp"),
                         "listen_port": listen_port,
                         "port": int(rule["port"]),
+                        "is_active": rule.get("is_active", True),
                         "created_by": space_obj.get("owner_id") if space_obj else None,
                     }
                 )
+                if rule.get("is_active", True) is False:
+                    continue
                 nft_rules.append(
                     {
                         "rule_type": rule_type,
@@ -871,6 +877,7 @@ class WireGuardTool:
                         "proto": r.get("proto", "tcp"),
                         "listen_port": int(r.get("listen_port") or r["port"]),
                         "port": int(r["port"]),
+                        "is_active": r.get("is_active", True),
                     }
                     if src_p:
                         host_rule_entry["src_peer"] = src_p.get("name")
@@ -887,6 +894,7 @@ class WireGuardTool:
                             "proto": r.get("proto", "tcp"),
                             "listen_port": int(r.get("listen_port") or r["port"]),
                             "port": int(r["port"]),
+                            "is_active": r.get("is_active", True),
                         }
                     )
                 else:
@@ -900,6 +908,7 @@ class WireGuardTool:
                             "dst_peer": dst_p.get("name"),
                             "proto": r.get("proto", "tcp"),
                             "port": int(r["port"]),
+                            "is_active": r.get("is_active", True),
                         }
                     )
 

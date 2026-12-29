@@ -172,9 +172,6 @@ export class ConfigImportDialogComponent {
       error: () => {
         this.isImporting.set(false);
         this.dialogRef.disableClose = false;
-        this.notificationService.error(
-          this.translate.instant('CONFIG.NOTIFICATIONS.IMPORT_ERROR')
-        );
       }
     });
   }

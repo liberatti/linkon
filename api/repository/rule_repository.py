@@ -35,6 +35,7 @@ class RuleRepository(DuckDAO):
                 proto VARCHAR(8),
                 listen_port INTEGER,
                 port INTEGER,
+                is_active BOOLEAN DEFAULT TRUE,
                 created_by VARCHAR,
                 created_at TIMESTAMP
             );
@@ -47,6 +48,7 @@ class RuleRepository(DuckDAO):
             f"ALTER TABLE {self.table_name} ADD COLUMN rule_type VARCHAR(16) DEFAULT 'routing'",
             f"ALTER TABLE {self.table_name} ADD COLUMN listen_port INTEGER",
             f"ALTER TABLE {self.table_name} ADD COLUMN target_host VARCHAR(255)",
+            f"ALTER TABLE {self.table_name} ADD COLUMN is_active BOOLEAN DEFAULT TRUE",
         ):
             try:
                 self.ddl(alter_sql)
@@ -65,8 +67,11 @@ class RuleRepository(DuckDAO):
     def to_dict(self, row: Any) -> Any:
         """Transform database row into domain dictionary."""
         res = super().to_dict(row)
-        if isinstance(res, dict) and "_id" in res:
-            res["id"] = res.pop("_id")
+        if isinstance(res, dict):
+            if "_id" in res:
+                res["id"] = res.pop("_id")
+            if res.get("is_active") is None:
+                res["is_active"] = True
         return res
 
     def persist(self, vo: Dict[str, Any]) -> Any:
@@ -74,6 +79,8 @@ class RuleRepository(DuckDAO):
         data = dict(vo)
         if not data.get("id") and not data.get("_id"):
             data["id"] = gen_random_string(12)
+        if data.get("is_active") is None:
+            data["is_active"] = True
         if "created_at" not in data:
             data["created_at"] = datetime.now(timezone.utc)
         return super().persist(data)

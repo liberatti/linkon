@@ -149,7 +149,9 @@ class VirtualWgTool:
 
         acl_rules: List[Dict[str, Any]] = []
         for rule in rules_raw:
-            if (rule.get("type") or "routing").lower() != "routing":
+            if rule.get("is_active") is False:
+                continue
+            if (rule.get("rule_type") or rule.get("type") or "routing").lower() != "routing":
                 continue
             src_peer = peers_by_id.get(rule.get("src_peer_id"))
             dst_peer = peers_by_id.get(rule.get("dst_peer_id"))

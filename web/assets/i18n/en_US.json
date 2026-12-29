@@ -194,8 +194,7 @@
       "DELETE": {
         "CONFIRM_TITLE": "Delete Space",
         "CONFIRM_MESSAGE": "Are you sure you want to delete space \"{{ name }}\"? This action cannot be undone.",
-        "SUCCESS": "Space removed successfully",
-        "ERROR": "Failed to remove space"
+        "SUCCESS": "Space removed successfully"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Space created successfully",
@@ -225,8 +224,7 @@
       "STATUS_INACTIVE": "Inactive",
       "ROLES": {
         "SUPERUSER": "Superuser",
-        "ADMIN": "Admin",
-        "VIEWER": "Viewer"
+        "ADMIN": "Admin"
       },
       "FORM": {
         "TITLE_NEW": "New User",
@@ -246,8 +244,7 @@
       "DELETE": {
         "CONFIRM_TITLE": "Delete User",
         "CONFIRM_MESSAGE": "Are you sure you want to delete user \"{{ username }}\"? This action cannot be undone.",
-        "SUCCESS": "User removed successfully",
-        "ERROR": "Failed to remove user"
+        "SUCCESS": "User removed successfully"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "User created successfully",
@@ -301,15 +298,13 @@
       "DELETE": {
         "CONFIRM_TITLE": "Delete Peer",
         "CONFIRM_MESSAGE": "Are you sure you want to delete peer \"{{ name }}\"? Its SSL certificate will be revoked.",
-        "SUCCESS": "Peer removed successfully",
-        "ERROR": "Failed to remove peer"
+        "SUCCESS": "Peer removed successfully"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Peer created successfully",
         "UPDATE_SUCCESS": "Peer updated successfully",
         "KEYS_REGENERATED": "WireGuard keypair regenerated successfully",
-        "PSK_REGENERATED": "PresharedKey regenerated successfully",
-        "DOWNLOAD_ERROR": "Failed to download configuration file"
+        "PSK_REGENERATED": "PresharedKey regenerated successfully"
       },
       "TABLE": {
         "NAME": "Name",
@@ -435,13 +430,16 @@
       "DELETE": {
         "CONFIRM_TITLE": "Delete Rule",
         "CONFIRM_MESSAGE": "Are you sure you want to remove access to port {{ port }} ({{ proto }})?",
-        "SUCCESS": "Rule removed successfully",
-        "ERROR": "Failed to remove rule"
+        "SUCCESS": "Rule removed successfully"
       },
       "NOTIFICATIONS": {
         "CREATE_SUCCESS": "Rule created successfully",
-        "UPDATE_SUCCESS": "Rule updated successfully"
+        "UPDATE_SUCCESS": "Rule updated successfully",
+        "ENABLED": "Rule enabled",
+        "DISABLED": "Rule disabled"
       },
+      "STATUS_ACTIVE": "Enabled",
+      "STATUS_INACTIVE": "Disabled",
       "ERRORS": {
         "SAME_PEER": "Source and destination peers must be different."
       },
@@ -451,6 +449,7 @@
         "HOST": "Host / Docker"
       },
       "TABLE": {
+        "STATUS": "Status",
         "TYPE": "Type",
         "INTERNET": "Internet",
         "SRC_PEER": "Source",
@@ -545,7 +544,6 @@
       "EXPORT_SUCCESS": "config.json exported successfully",
       "IMPORT_SUCCESS": "Database cleared and seeded successfully",
       "IMPORT_BASIC_SUCCESS": "Global settings imported and applied successfully",
-      "IMPORT_ERROR": "Failed to import config.json",
       "IMPORT_INVALID_FILE": "Invalid config.json file"
     }
   },

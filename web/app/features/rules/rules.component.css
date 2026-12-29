@@ -73,6 +73,26 @@
   white-space: nowrap;
 }
 
+.rule-row-disabled td:not(:first-child):not(.actions-cell) {
+  opacity: 0.52;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--success-bg, rgba(5, 150, 105, 0.1));
+  color: var(--success-color, #059669);
+}
+
+.status-pill.inactive {
+  background: var(--background-panel-alt, #f1f5f9);
+  color: var(--text-muted, #64748b);
+}
+
 .loading-state,
 .empty-state {
   display: flex;

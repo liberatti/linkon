@@ -32,6 +32,26 @@
     } @else {
       <div class="table-scroll">
         <table mat-table [dataSource]="rules()" class="rules-table">
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef translate="RULES.MANAGEMENT.TABLE.STATUS"></th>
+            <td mat-cell *matCellDef="let rule">
+              @if (isSpaceOwner()) {
+                <mat-slide-toggle
+                  color="primary"
+                  [checked]="rule.is_active !== false"
+                  [disabled]="togglingRuleIds().has(rule.id)"
+                  [matTooltip]="(rule.is_active !== false ? 'RULES.MANAGEMENT.STATUS_ACTIVE' : 'RULES.MANAGEMENT.STATUS_INACTIVE') | translate"
+                  [attr.aria-label]="(rule.is_active !== false ? 'RULES.MANAGEMENT.STATUS_ACTIVE' : 'RULES.MANAGEMENT.STATUS_INACTIVE') | translate"
+                  (change)="toggleRule(rule, $event.checked)">
+                </mat-slide-toggle>
+              } @else {
+                <span class="status-pill" [class.inactive]="rule.is_active === false">
+                  {{ (rule.is_active !== false ? 'RULES.MANAGEMENT.STATUS_ACTIVE' : 'RULES.MANAGEMENT.STATUS_INACTIVE') | translate }}
+                </span>
+              }
+            </td>
+          </ng-container>
+
           <ng-container matColumnDef="rule_type">
             <th mat-header-cell *matHeaderCellDef translate="RULES.MANAGEMENT.TABLE.TYPE"></th>
             <td mat-cell *matCellDef="let rule">
@@ -78,7 +98,7 @@
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.rule-row-disabled]="row.is_active === false"></tr>
         </table>
       </div>
     }
