@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -60,6 +60,12 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   readonly selectedSpace = this.spaceService.selectedSpace;
   readonly pendingCount = this.configService.pendingCount;
   readonly menuItems = signal<MenuItem[]>([]);
+  readonly visibleMenuItems = computed(() => {
+    this.currentUser();
+    return this.menuItems().filter(
+      (item) => !item.authorities?.length || this.authService.hasAnyAuthority(item.authorities)
+    );
+  });
 
   private bpSubscription?: Subscription;
 

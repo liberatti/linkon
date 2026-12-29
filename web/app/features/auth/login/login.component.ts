@@ -2,11 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslateDirective, TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { switchMap, catchError, of } from 'rxjs';
 import { AuthService } from 'app/services/auth.service';
@@ -19,11 +15,7 @@ import { SpaceService } from 'app/services/space.service';
     CommonModule,
     ReactiveFormsModule,
     RouterModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule,
     TranslateDirective,
     TranslatePipe
   ],
@@ -40,6 +32,7 @@ export class LoginComponent implements OnInit {
   readonly isLoading = signal(false);
   readonly hidePassword = signal(true);
   readonly errorKey = signal<string | null>(null);
+  readonly currentLang = signal<string>(this.translate.getCurrentLang() || 'pt_BR');
   readonly currentYear = new Date().getFullYear();
 
   readonly form = this.fb.nonNullable.group({
@@ -58,6 +51,7 @@ export class LoginComponent implements OnInit {
   }
 
   switchLang(lang: string): void {
+    this.currentLang.set(lang);
     this.translate.use(lang);
   }
 

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
-import { authGuard } from './guards/auth.guard';
+import { authGuard, superuserGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -35,11 +35,13 @@ export const routes: Routes = [
       },
       {
         path: 'config',
+        canActivate: [superuserGuard],
         loadComponent: () =>
           import('./features/config/config.component').then(m => m.ConfigComponent),
       },
       {
         path: 'users',
+        canActivate: [superuserGuard],
         loadComponent: () =>
           import('./features/users/users.component').then(m => m.UsersComponent),
       },

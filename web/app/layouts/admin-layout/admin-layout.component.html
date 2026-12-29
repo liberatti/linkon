@@ -55,7 +55,7 @@
 
     <!-- Navigation Menu Items (Angular Material mat-nav-list) -->
     <mat-nav-list class="sidebar-nav">
-      @for (item of menuItems(); track item.id) {
+      @for (item of visibleMenuItems(); track item.id) {
       <a mat-list-item [routerLink]="item.routerLink" routerLinkActive="active-nav-item" (click)="onNavClick()"
         class="nav-item" [class.icon-only]="isCollapsed() && !isMobile()"
         [matTooltip]="(isCollapsed() && !isMobile()) ? (item.labelKey | translate) : ''"
