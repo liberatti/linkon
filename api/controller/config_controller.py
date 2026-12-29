@@ -101,6 +101,16 @@ def get_services_status() -> Response:
         return response_error(msg=str(err), code=500)
 
 
+@routes.route("/dashboard", methods=["GET"])
+@has_any_authority(authorities=["viewer", "admin", "superuser"])
+def get_dashboard_summary() -> Response:
+    """Retrieve live dashboard summary including connected peers, spaces, pending changes, and services."""
+    try:
+        return response_data(WireGuardTool.get_dashboard_summary())
+    except Exception as err:
+        return response_error(msg=str(err), code=500)
+
+
 @routes.route("/apply", methods=["POST"])
 @has_any_authority(authorities=["superuser"])
 def apply_config() -> Response:

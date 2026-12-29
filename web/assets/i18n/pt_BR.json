@@ -15,7 +15,7 @@
   },
   "DASHBOARD": {
     "TITLE": "Painel de Controle",
-    "SUBTITLE": "Visão geral em tempo real de agentes, recursos e alterações de configuração",
+    "SUBTITLE": "Visão geral em tempo real de peers conectados, espaços, serviços e alterações pendentes",
     "REFRESH": "Atualizar",
     "AUTO_REFRESH": {
       "LABEL": "Intervalo de atualização automática",
@@ -26,20 +26,17 @@
       "60S": "1m",
       "OFF": "Desligado"
     },
-    "LAST_UPDATE": "Última atualização: {{ time }}",
     "CARDS": {
-      "AGENTS": "Agentes Monitorados",
-      "AGENTS_DESC": "Instâncias agentd conectadas (5 min)",
+      "PEERS": "Peers Monitorados",
+      "PEERS_DESC": "Peers WireGuard cadastrados e túneis ativos",
       "SPACES": "Total de Espaços",
-      "SPACES_DESC": "Aplicações e tokens de acesso cadastrados",
-      "CONFIG_CHANGES": "Alterações Recentes",
-      "CONFIG_CHANGES_DESC": "Configurações alteradas nos últimos 5 min"
+      "SPACES_DESC": "Sub-redes /24 isoladas da rede overlay",
+      "ACTIVE_LABEL": "Ativos",
+      "INACTIVE_LABEL": "Inativos"
     },
     "SECTIONS": {
-      "AGENTS_TABLE": "Status dos Agentes Conectados",
-      "AGENTS_TABLE_DESC": "Monitoramento de batimentos cardíacos (heartbeat) do daemon agentd",
-      "RECENT_CHANGES": "Últimas Alterações de Configuração",
-      "RECENT_CHANGES_DESC": "Alterações detectadas na janela recente de 5 minutos"
+      "PEERS_TABLE": "Status dos Peers",
+      "PEERS_TABLE_DESC": "Monitoramento em tempo real de handshake, endpoint e tráfego WireGuard"
     },
     "SERVICES": {
       "TITLE": "Status de Serviços",
@@ -56,22 +53,16 @@
       }
     },
     "TABLE": {
-      "SPACE_ID": "Agente / Espaço",
-      "SERVER": "Servidor / Host",
+      "PEER": "Peer",
+      "SPACE": "Espaço",
+      "OVERLAY_IP": "IP Overlay",
       "STATUS": "Estado",
       "STATUS_ONLINE": "Online",
-      "STATUS_OFFLINE": "Offline (> 5 min)",
-      "SERVICES_COUNT": "Serviços Coletados",
-      "LAST_HEARTBEAT": "Último Heartbeat",
-      "UPTIME": "Tempo Ativo",
-      "VERSION": "Versão",
-      "NO_AGENTS": "Nenhum agente registrado até o momento.",
-      "RESOURCE": "Recurso",
-      "VERSION_NUM": "Versão",
-      "AUTHOR": "Autor / Origem",
-      "REASON": "Motivo",
-      "TIMESTAMP": "Horário",
-      "NO_CHANGES": "Nenhuma alteração de configuração registrada nos últimos 5 minutos."
+      "STATUS_OFFLINE_SHORT": "Offline",
+      "ENDPOINT": "Endpoint",
+      "TRANSFER": "Tráfego",
+      "LAST_HANDSHAKE": "Último Handshake",
+      "NO_PEERS": "Nenhum peer cadastrado até o momento."
     }
   },
   "AUTH": {
@@ -425,11 +416,18 @@
         "TYPE_LABEL": "Tipo",
         "TYPE_ROUTING_HINT": "Liberação interna entre peers (peer <-> peer:porta)",
         "TYPE_SERVICE_HINT": "Exposição externa via WireGuard (internet -> porta:wireguard -> peer:porta)",
+        "TYPE_HOST_HINT": "Acesso a serviços do host ou Docker via IP do Hub (peer -> 10.100.0.1:porta_hub -> host:porta)",
         "SRC_PEER_LABEL": "Peer de Origem",
+        "ALL_PEERS_IN_SPACE": "Todos os peers do Space",
         "DST_PEER_LABEL": "Peer de Destino",
+        "TARGET_HOST_LABEL": "Host de Destino (IP ou DNS)",
+        "TARGET_HOST_PLACEHOLDER": "ex.: ipxa ou host.docker.internal",
+        "TARGET_HOST_HINT": "Nome do serviço Docker, host.docker.internal ou IPv4 acessível pelo container LinkOn",
         "PROTO_LABEL": "Protocolo",
         "LISTEN_PORT_LABEL": "Porta no WireGuard",
+        "HUB_PORT_LABEL": "Porta no Hub (10.100.0.1)",
         "TARGET_PORT_LABEL": "Porta no Peer",
+        "HOST_TARGET_PORT_LABEL": "Porta de Destino",
         "PORT_LABEL": "Porta",
         "SUBMIT_CREATE": "Criar Regra",
         "SUBMIT_UPDATE": "Salvar Alterações"
@@ -449,7 +447,8 @@
       },
       "TYPES": {
         "ROUTING": "Routing",
-        "SERVICE": "Service"
+        "SERVICE": "Service",
+        "HOST": "Host / Docker"
       },
       "TABLE": {
         "TYPE": "Tipo",

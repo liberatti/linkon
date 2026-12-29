@@ -31,6 +31,7 @@ class RuleRepository(DuckDAO):
                 rule_type VARCHAR(16) DEFAULT 'routing',
                 src_peer_id VARCHAR(12),
                 dst_peer_id VARCHAR(12),
+                target_host VARCHAR(255),
                 proto VARCHAR(8),
                 listen_port INTEGER,
                 port INTEGER,
@@ -45,6 +46,7 @@ class RuleRepository(DuckDAO):
         for alter_sql in (
             f"ALTER TABLE {self.table_name} ADD COLUMN rule_type VARCHAR(16) DEFAULT 'routing'",
             f"ALTER TABLE {self.table_name} ADD COLUMN listen_port INTEGER",
+            f"ALTER TABLE {self.table_name} ADD COLUMN target_host VARCHAR(255)",
         ):
             try:
                 self.ddl(alter_sql)

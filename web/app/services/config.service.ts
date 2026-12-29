@@ -4,6 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { REST_API_URL } from 'app/app.tokens';
 import {
   ConfigApplyResult,
+  DashboardSummaryResponse,
   PendingChange,
   PendingChangesResponse,
   ServicesStatusResponse,
@@ -28,6 +29,16 @@ export class ConfigService {
 
   getServicesStatus(): Observable<ServicesStatusResponse> {
     return this.http.get<ServicesStatusResponse>(`${this.baseUrl}/api/config/status`);
+  }
+
+  getDashboardSummary(): Observable<DashboardSummaryResponse> {
+    return this.http.get<DashboardSummaryResponse>(`${this.baseUrl}/api/config/dashboard`).pipe(
+      tap((res) => {
+        if (Array.isArray(res?.pending_changes?.items)) {
+          this.pendingChanges.set(res.pending_changes.items);
+        }
+      })
+    );
   }
 
   getChanges(): Observable<PendingChangesResponse> {

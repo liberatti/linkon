@@ -49,8 +49,8 @@ export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   const isTrackedMutation =
     ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase()) &&
-    (req.url.includes('/api/peers') ||
-      req.url.includes('/api/spaces') ||
+    (req.url.includes('/api/peer') ||
+      req.url.includes('/api/space') ||
       (req.url.includes('/api/config') &&
         !req.url.includes('/api/config/apply') &&
         !req.url.includes('/api/config/import')));

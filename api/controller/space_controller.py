@@ -1,4 +1,5 @@
 import logging
+import re
 from datetime import datetime, timezone
 from flask import Blueprint, request, Response, g
 from marshmallow import ValidationError
@@ -310,12 +311,40 @@ def list_rules(space_id: int) -> Response:
         return response_data_list(rules, schema=rule_repo.schema)
 
 
+_TARGET_HOST_RE = re.compile(r"^[a-zA-Z0-9._-]{1,255}$")
+
+
 def _validate_and_prepare_rule(space_id: int, dto: dict) -> tuple[dict | None, tuple | None]:
-    """Validate rule peers/ports for a Space and normalize fields."""
+    """Validate rule peers/ports/targets for a Space and normalize fields."""
     rule_type = dto.get("rule_type") or "routing"
     dto["rule_type"] = rule_type
 
     with PeerRepository() as peer_repo:
+        if rule_type == "host":
+            target_host = str(dto.get("target_host") or "").strip()
+            if not target_host or not _TARGET_HOST_RE.match(target_host):
+                return None, response_error(
+                    "A valid target host (IP or DNS name) is required for host rules",
+                    code=400,
+                )
+            src_peer_id = dto.get("src_peer_id") or None
+            if src_peer_id:
+                src_peer = peer_repo.get_by_id(src_peer_id)
+                if not src_peer:
+                    return None, response_error("Source peer not found", code=404)
+                if str(src_peer.get("space_id")) != str(space_id):
+                    return None, response_error(
+                        "Rules can only reference peers belonging to this Space",
+                        code=403,
+                    )
+            dto["src_peer_id"] = src_peer_id
+            dto["dst_peer_id"] = None
+            dto["target_host"] = target_host
+            dto["listen_port"] = dto.get("listen_port") or dto["port"]
+            return dto, None
+
+        if not dto.get("dst_peer_id"):
+            return None, response_error("Destination peer is required", code=400)
         dst_peer = peer_repo.get_by_id(dto["dst_peer_id"])
         if not dst_peer:
             return None, response_error("Destination peer not found", code=404)
@@ -334,8 +363,10 @@ def _validate_and_prepare_rule(space_id: int, dto: dict) -> tuple[dict | None, t
                 return None, response_error("Rules can only reference peers belonging to this Space", code=403)
             validate_same_space(src_peer["local_ip"], dst_peer["local_ip"])
             dto["listen_port"] = None
+            dto["target_host"] = None
         else:
             dto["src_peer_id"] = None
+            dto["target_host"] = None
             dto["listen_port"] = dto.get("listen_port") or dto["port"]
 
     return dto, None

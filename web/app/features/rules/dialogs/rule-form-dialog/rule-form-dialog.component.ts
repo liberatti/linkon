@@ -52,6 +52,7 @@ export class RuleFormDialogComponent implements OnInit {
     rule_type: ['routing' as RuleType, [Validators.required]],
     src_peer_id: ['', [Validators.required]],
     dst_peer_id: ['', [Validators.required]],
+    target_host: [''],
     proto: ['tcp' as 'tcp' | 'udp', [Validators.required]],
     listen_port: [8080, [Validators.min(1), Validators.max(65535)]],
     port: [8080, [Validators.required, Validators.min(1), Validators.max(65535)]]
@@ -62,46 +63,74 @@ export class RuleFormDialogComponent implements OnInit {
     @Inject(MAT_DIALOG_DATA) public data: RuleFormData
   ) {
     this.form.controls.rule_type.valueChanges.subscribe((type) => {
-      if (type === 'service') {
-        this.form.controls.src_peer_id.clearValidators();
-        this.form.controls.src_peer_id.setValue('');
-        this.form.controls.listen_port.setValidators([
-          Validators.required,
-          Validators.min(1),
-          Validators.max(65535)
-        ]);
-      } else {
-        this.form.controls.src_peer_id.setValidators([Validators.required]);
-        this.form.controls.listen_port.setValidators([
-          Validators.min(1),
-          Validators.max(65535)
-        ]);
-      }
-      this.form.controls.src_peer_id.updateValueAndValidity();
-      this.form.controls.listen_port.updateValueAndValidity();
+      this.applyTypeValidators(type);
     });
 
     this.form.controls.src_peer_id.valueChanges.subscribe((srcId) => {
-      if (!this.isServiceRule && srcId && srcId === this.form.controls.dst_peer_id.value) {
+      if (this.isRoutingRule && srcId && srcId === this.form.controls.dst_peer_id.value) {
         this.form.controls.dst_peer_id.setValue('');
       }
     });
 
     this.form.controls.dst_peer_id.valueChanges.subscribe((dstId) => {
-      if (!this.isServiceRule && dstId && dstId === this.form.controls.src_peer_id.value) {
+      if (this.isRoutingRule && dstId && dstId === this.form.controls.src_peer_id.value) {
         this.form.controls.src_peer_id.setValue('');
       }
     });
+  }
+
+  private applyTypeValidators(type: RuleType): void {
+    if (type === 'service') {
+      this.form.controls.src_peer_id.clearValidators();
+      this.form.controls.src_peer_id.setValue('');
+      this.form.controls.dst_peer_id.setValidators([Validators.required]);
+      this.form.controls.target_host.clearValidators();
+      this.form.controls.target_host.setValue('');
+      this.form.controls.listen_port.setValidators([
+        Validators.required,
+        Validators.min(1),
+        Validators.max(65535)
+      ]);
+    } else if (type === 'host') {
+      this.form.controls.src_peer_id.clearValidators();
+      this.form.controls.dst_peer_id.clearValidators();
+      this.form.controls.dst_peer_id.setValue('');
+      this.form.controls.target_host.setValidators([
+        Validators.required,
+        Validators.pattern(/^[a-zA-Z0-9._-]{1,255}$/)
+      ]);
+      this.form.controls.listen_port.setValidators([
+        Validators.required,
+        Validators.min(1),
+        Validators.max(65535)
+      ]);
+    } else {
+      this.form.controls.src_peer_id.setValidators([Validators.required]);
+      this.form.controls.dst_peer_id.setValidators([Validators.required]);
+      this.form.controls.target_host.clearValidators();
+      this.form.controls.target_host.setValue('');
+      this.form.controls.listen_port.setValidators([
+        Validators.min(1),
+        Validators.max(65535)
+      ]);
+    }
+    this.form.controls.src_peer_id.updateValueAndValidity();
+    this.form.controls.dst_peer_id.updateValueAndValidity();
+    this.form.controls.target_host.updateValueAndValidity();
+    this.form.controls.listen_port.updateValueAndValidity();
   }
 
   ngOnInit(): void {
     const rule = this.data?.rule;
     if (rule) {
       this.isEditMode.set(true);
+      const ruleType = rule.rule_type || 'routing';
+      this.applyTypeValidators(ruleType);
       this.form.patchValue({
-        rule_type: rule.rule_type || 'routing',
+        rule_type: ruleType,
         src_peer_id: rule.src_peer_id || '',
-        dst_peer_id: rule.dst_peer_id,
+        dst_peer_id: rule.dst_peer_id || '',
+        target_host: rule.target_host || '',
         proto: rule.proto || 'tcp',
         listen_port: rule.listen_port ?? rule.port,
         port: rule.port
@@ -109,12 +138,26 @@ export class RuleFormDialogComponent implements OnInit {
     }
   }
 
+  get isRoutingRule(): boolean {
+    return this.form.controls.rule_type.value === 'routing';
+  }
+
   get isServiceRule(): boolean {
     return this.form.controls.rule_type.value === 'service';
   }
 
+  get isHostRule(): boolean {
+    return this.form.controls.rule_type.value === 'host';
+  }
+
+  get typeHintKey(): string {
+    if (this.isServiceRule) return 'RULES.MANAGEMENT.FORM.TYPE_SERVICE_HINT';
+    if (this.isHostRule) return 'RULES.MANAGEMENT.FORM.TYPE_HOST_HINT';
+    return 'RULES.MANAGEMENT.FORM.TYPE_ROUTING_HINT';
+  }
+
   get hasSamePeer(): boolean {
-    if (this.isServiceRule) return false;
+    if (!this.isRoutingRule) return false;
     const src = this.form.controls.src_peer_id.value;
     const dst = this.form.controls.dst_peer_id.value;
     return Boolean(src && dst && src === dst);
@@ -140,10 +183,17 @@ export class RuleFormDialogComponent implements OnInit {
 
     const payload: AccessRuleCreateRequest = {
       rule_type: raw.rule_type,
-      src_peer_id: raw.rule_type === 'routing' ? raw.src_peer_id : null,
-      dst_peer_id: raw.dst_peer_id,
+      src_peer_id:
+        raw.rule_type === 'service'
+          ? null
+          : raw.src_peer_id || null,
+      dst_peer_id: raw.rule_type === 'host' ? null : raw.dst_peer_id,
+      target_host: raw.rule_type === 'host' ? raw.target_host.trim() : null,
       proto: raw.proto,
-      listen_port: raw.rule_type === 'service' ? Number(raw.listen_port) : null,
+      listen_port:
+        raw.rule_type === 'service' || raw.rule_type === 'host'
+          ? Number(raw.listen_port)
+          : null,
       port: Number(raw.port)
     };
 

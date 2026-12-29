@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import config
 from api.gunicorn_controller import run_ctl_action
 from api.model.config_model import ConfigSchema
-from api.repository.config_repository import ConfigRepository
+from api.repository.config_repository import ChangeRepository, ConfigRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository
 from api.repository.session_repository import SessionRepository
@@ -296,6 +296,52 @@ class WireGuardTool:
         with RuleRepository() as rule_repo, SpaceRepository() as space_repo:
             for rule in seeded_rules:
                 rule_type = str(rule.get("rule_type") or "routing").strip().lower()
+                space_name = str(rule.get("space", "default")).strip()
+
+                if rule_type == "host":
+                    target_host = str(rule.get("target_host") or "").strip()
+                    if not target_host:
+                        continue
+                    src_peer = (
+                        peer_by_name.get(str(rule.get("src_peer", "")).strip())
+                        if rule.get("src_peer")
+                        else None
+                    )
+                    space_id = space_ids_by_name.get(space_name) or (
+                        src_peer.get("space_id") if src_peer else None
+                    )
+                    if not space_id:
+                        continue
+                    space_obj = space_repo.get_by_id(space_id)
+                    listen_port = int(rule.get("listen_port") or rule["port"])
+                    rule_repo.persist(
+                        {
+                            "space_id": space_id,
+                            "rule_type": "host",
+                            "src_peer_id": src_peer["id"] if src_peer else None,
+                            "dst_peer_id": None,
+                            "target_host": target_host,
+                            "proto": rule.get("proto", "tcp"),
+                            "listen_port": listen_port,
+                            "port": int(rule["port"]),
+                            "created_by": space_obj.get("owner_id") if space_obj else None,
+                        }
+                    )
+                    nft_rules.append(
+                        {
+                            "rule_type": "host",
+                            "space_id": space_id,
+                            "space_name": space_obj.get("name") if space_obj else space_name,
+                            "space_cidr": space_obj.get("subnet") if space_obj else None,
+                            "src_ip": src_peer["local_ip"] if src_peer else None,
+                            "target_host": target_host,
+                            "proto": rule.get("proto", "tcp"),
+                            "listen_port": listen_port,
+                            "port": int(rule["port"]),
+                        }
+                    )
+                    continue
+
                 dst_peer = peer_by_name.get(str(rule.get("dst_peer", "")).strip())
                 if not dst_peer:
                     continue
@@ -306,7 +352,6 @@ class WireGuardTool:
                     if not src_peer:
                         continue
 
-                space_name = str(rule.get("space", "default")).strip()
                 space_id = space_ids_by_name.get(space_name) or dst_peer.get("space_id")
                 if str(dst_peer.get("space_id")) != str(space_id) or (
                     src_peer and str(src_peer.get("space_id")) != str(space_id)
@@ -347,6 +392,75 @@ class WireGuardTool:
                 )
 
         cls.apply_nftables_rules(nft_rules)
+
+    @classmethod
+    def get_dashboard_summary(cls, interface: str = "wg0") -> Dict[str, Any]:
+        """Return live dashboard summary: connected peers, spaces, pending changes, and services."""
+        live_state = cls.read_wg_dump(interface=interface)
+        with (
+            SpaceRepository() as space_repo,
+            PeerRepository() as peer_repo,
+            ChangeRepository() as change_repo,
+        ):
+            spaces_raw = space_repo.get_all().get("data", [])
+            peers_raw = peer_repo.get_all().get("data", [])
+            pending_changes = change_repo.list_changes()
+
+        spaces_by_id = {s.get("id"): s.get("name") or "default" for s in spaces_raw}
+        peer_items: List[Dict[str, Any]] = []
+        online_count = 0
+
+        for peer in peers_raw:
+            pub_key = peer.get("public_key") or ""
+            rt = live_state.get(pub_key, {})
+            connected = bool(rt.get("connected", False))
+            if connected:
+                online_count += 1
+            last_conn = rt.get("last_connected_at")
+            peer_items.append(
+                {
+                    "id": peer.get("id"),
+                    "name": peer.get("name"),
+                    "space_id": peer.get("space_id"),
+                    "space_name": spaces_by_id.get(peer.get("space_id"), "default"),
+                    "local_ip": peer.get("local_ip"),
+                    "transport_mode": peer.get("transport_mode") or "direct",
+                    "is_active": peer.get("is_active", True),
+                    "connected": connected,
+                    "remote_ip": rt.get("remote_ip"),
+                    "remote_port": rt.get("remote_port"),
+                    "bytes_received": int(rt.get("bytes_received") or 0),
+                    "bytes_sent": int(rt.get("bytes_sent") or 0),
+                    "last_connected_at": last_conn.isoformat()
+                    if hasattr(last_conn, "isoformat")
+                    else last_conn,
+                }
+            )
+
+        peer_items.sort(
+            key=lambda item: (not item["connected"], str(item.get("name") or "").lower())
+        )
+
+        total_peers = len(peer_items)
+        return {
+            "peers": {
+                "total": total_peers,
+                "online": online_count,
+                "offline": total_peers - online_count,
+                "items": peer_items,
+            },
+            "spaces": {
+                "total": len(spaces_raw),
+                "active": len(spaces_raw),
+                "inactive": 0,
+            },
+            "pending_changes": {
+                "count": len(pending_changes),
+                "items": pending_changes,
+            },
+            "services": cls.get_services_status(interface=interface),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
 
     @classmethod
     def get_services_status(cls, interface: str = "wg0") -> Dict[str, Any]:
@@ -746,6 +860,22 @@ class WireGuardTool:
                 if str(r.get("space_id")) != sid:
                     continue
                 r_type = r.get("rule_type") or "routing"
+                if r_type == "host":
+                    target_host = r.get("target_host")
+                    if not target_host:
+                        continue
+                    src_p = peers_by_id.get(str(r.get("src_peer_id"))) if r.get("src_peer_id") else None
+                    host_rule_entry: Dict[str, Any] = {
+                        "rule_type": "host",
+                        "target_host": target_host,
+                        "proto": r.get("proto", "tcp"),
+                        "listen_port": int(r.get("listen_port") or r["port"]),
+                        "port": int(r["port"]),
+                    }
+                    if src_p:
+                        host_rule_entry["src_peer"] = src_p.get("name")
+                    space_rules.append(host_rule_entry)
+                    continue
                 dst_p = peers_by_id.get(str(r.get("dst_peer_id")))
                 if not dst_p:
                     continue

@@ -117,16 +117,36 @@ export class RulesComponent implements OnInit {
     return peer ? `${peer.name} (${peer.local_ip})` : peerId;
   }
 
+  getTypeKey(rule: AccessRule): string {
+    if (rule.rule_type === 'service') return 'RULES.MANAGEMENT.TYPES.SERVICE';
+    if (rule.rule_type === 'host') return 'RULES.MANAGEMENT.TYPES.HOST';
+    return 'RULES.MANAGEMENT.TYPES.ROUTING';
+  }
+
   getSourceLabel(rule: AccessRule): string {
     if (rule.rule_type === 'service') {
       const internet = this.translate.instant('RULES.MANAGEMENT.TABLE.INTERNET');
       return rule.listen_port ? `${internet}:${rule.listen_port}` : internet;
     }
+    if (rule.rule_type === 'host' && !rule.src_peer_id) {
+      return this.translate.instant('RULES.MANAGEMENT.FORM.ALL_PEERS_IN_SPACE');
+    }
     return this.getPeerLabel(rule.src_peer_id);
   }
 
+  getDestinationLabel(rule: AccessRule): string {
+    if (rule.rule_type === 'host') {
+      return rule.target_host ? `${rule.target_host}:${rule.port}` : '-';
+    }
+    return this.getPeerLabel(rule.dst_peer_id);
+  }
+
   getPortLabel(rule: AccessRule): string {
-    if (rule.rule_type === 'service' && rule.listen_port && rule.listen_port !== rule.port) {
+    if (
+      (rule.rule_type === 'service' || rule.rule_type === 'host') &&
+      rule.listen_port &&
+      rule.listen_port !== rule.port
+    ) {
       return `${rule.listen_port} → ${rule.port}`;
     }
     return String(rule.port);

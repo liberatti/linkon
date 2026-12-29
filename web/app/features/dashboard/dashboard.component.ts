@@ -13,9 +13,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateDirective } from '@ngx-translate/core';
 import moment from 'moment';
 import { ConfigService } from 'app/services/config.service';
-import { HealthService } from 'app/services/health.service';
-import { ServicesStatusResponse, ServiceStatusState } from 'app/models/config';
-import { DashboardMetrics } from 'app/models/health';
+import {
+  DashboardSummaryResponse,
+  ServicesStatusResponse,
+  ServiceStatusState
+} from 'app/models/config';
 
 @Component({
   selector: 'app-dashboard',
@@ -39,16 +41,14 @@ import { DashboardMetrics } from 'app/models/health';
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit, OnDestroy {
-  private healthService = inject(HealthService);
   private configService = inject(ConfigService);
 
-  readonly metrics = signal<DashboardMetrics | null>(null);
+  readonly summary = signal<DashboardSummaryResponse | null>(null);
   readonly servicesStatus = signal<ServicesStatusResponse | null>(null);
   readonly servicesError = signal<boolean>(false);
   readonly loading = signal<boolean>(true);
   readonly isRefreshing = signal<boolean>(false);
   readonly error = signal<string | null>(null);
-  readonly lastUpdated = signal<string>('');
   readonly refreshIntervalSeconds = signal<number>(15);
 
   readonly currentRefreshLabelKey = computed<string>(() => {
@@ -68,21 +68,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   });
 
-  readonly agentColumns: string[] = [
-    'space_id',
-    'server',
+  readonly peerColumns: string[] = [
+    'name',
+    'space_name',
+    'local_ip',
     'status',
-    'services_count',
-    'uptime_seconds',
-    'last_seen'
-  ];
-
-  readonly changesColumns: string[] = [
-    'identifier',
-    'version_num',
-    'created_by',
-    'created_at',
-    'reason'
+    'endpoint',
+    'transfer',
+    'last_connected_at'
   ];
 
   private pollInterval: ReturnType<typeof setInterval> | null = null;
@@ -125,30 +118,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.isRefreshing.set(true);
     }
     this.error.set(null);
-
     this.servicesError.set(false);
-    this.configService.getServicesStatus().subscribe({
-      next: (status: ServicesStatusResponse) => {
-        this.servicesStatus.set(status);
-        this.lastUpdated.set(moment().format('HH:mm:ss'));
-      },
-      error: (err: any) => {
-        console.error('[Dashboard] Error fetching services status:', err);
-        this.servicesError.set(true);
-      }
-    });
 
-    // 300 seconds (5 min) for agent heartbeat timeout, 5 min for config changes
-    this.healthService.getDashboardMetrics(300, 5).subscribe({
-      next: (data: DashboardMetrics) => {
-        this.metrics.set(data);
-        this.lastUpdated.set(moment().format('HH:mm:ss'));
+    this.configService.getDashboardSummary().subscribe({
+      next: (data: DashboardSummaryResponse) => {
+        this.summary.set(data);
+        if (data?.services) {
+          this.servicesStatus.set(data.services);
+        }
         this.loading.set(false);
         this.isRefreshing.set(false);
       },
       error: (err: any) => {
-        console.error('[Dashboard] Error fetching metrics:', err);
-        this.error.set(err?.message || 'Falha ao carregar dados do dashboard');
+        console.error('[Dashboard] Error fetching dashboard summary:', err);
+        this.servicesError.set(true);
+        this.error.set(err?.message || 'Error loading dashboard data');
         this.loading.set(false);
         this.isRefreshing.set(false);
       }
@@ -169,23 +153,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatRelativeTime(isoDate: string): string {
-    if (!isoDate) return '-';
-    return moment(isoDate).fromNow();
+  formatBytes(bytes?: number): string {
+    const val = Number(bytes || 0);
+    if (val <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const idx = Math.min(Math.floor(Math.log(val) / Math.log(1024)), units.length - 1);
+    const num = val / Math.pow(1024, idx);
+    return `${num >= 10 || idx === 0 ? num.toFixed(0) : num.toFixed(1)} ${units[idx]}`;
   }
 
-  formatUptime(seconds?: number): string {
-    if (seconds === undefined || seconds === null) return '-';
-    const duration = moment.duration(seconds, 'seconds');
-    const hours = Math.floor(duration.asHours());
-    const mins = duration.minutes();
-    const secs = duration.seconds();
-    if (hours > 0) {
-      return `${hours}h ${mins}m`;
-    }
-    if (mins > 0) {
-      return `${mins}m ${secs}s`;
-    }
-    return `${secs}s`;
+  formatRelativeTime(isoDate?: string | null): string {
+    if (!isoDate) return '-';
+    return moment(isoDate).fromNow();
   }
 }

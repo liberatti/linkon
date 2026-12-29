@@ -1,11 +1,12 @@
-export type RuleType = 'routing' | 'service';
+export type RuleType = 'routing' | 'service' | 'host';
 
 export interface AccessRule {
   id: string;
   space_id: number;
   rule_type?: RuleType;
   src_peer_id?: string | null;
-  dst_peer_id: string;
+  dst_peer_id?: string | null;
+  target_host?: string | null;
   proto: 'tcp' | 'udp';
   listen_port?: number | null;
   port: number;
@@ -16,7 +17,8 @@ export interface AccessRule {
 export interface AccessRuleCreateRequest {
   rule_type: RuleType;
   src_peer_id?: string | null;
-  dst_peer_id: string;
+  dst_peer_id?: string | null;
+  target_host?: string | null;
   proto: 'tcp' | 'udp';
   listen_port?: number | null;
   port: number;

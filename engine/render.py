@@ -3,6 +3,7 @@
 import ipaddress
 import os
 import re
+import socket
 from typing import Any, Dict, List, Optional
 
 from jinja2 import Environment, FileSystemLoader
@@ -85,15 +86,34 @@ def render_nftables(
     return _render_template_to_file("nftables.j2", output_path, context or {})
 
 
+def _resolve_target_ipv4(target_host: str) -> Optional[str]:
+    """Resolve an IPv4 address or hostname (e.g. Docker service or host.docker.internal) to IPv4."""
+    host = (target_host or "").strip()
+    if not host:
+        return None
+    try:
+        return str(ipaddress.IPv4Address(host))
+    except ValueError:
+        pass
+    try:
+        resolved = socket.gethostbyname(host)
+        return str(ipaddress.IPv4Address(resolved))
+    except (OSError, ValueError) as exc:
+        logger.warning(f"[nftables] Unable to resolve host rule target '{host}' to IPv4: {exc}")
+        return None
+
+
 def render_nftables_ports(
     rules: List[Dict[str, Any]],
     output_path: str = "/etc/nftables.d/linkon_ports.nft",
     spaces: Optional[List[Dict[str, Any]]] = None,
+    hub_ip: str = "10.100.0.1",
 ) -> str:
     """Validate intra-Space rules and render the modular nftables port allowlist."""
     tcp_rules: List[Dict[str, Any]] = []
     udp_rules: List[Dict[str, Any]] = []
     service_rules: List[Dict[str, Any]] = []
+    host_rules: List[Dict[str, Any]] = []
     grouped: Dict[Any, Dict[str, Any]] = {}
 
     if spaces:
@@ -115,7 +135,6 @@ def render_nftables_ports(
 
     for rule in rules:
         rule_type = str(rule.get("rule_type") or "routing").strip().lower()
-        dst_ip = str(rule["dst_ip"]).strip()
         proto = str(rule.get("proto", "tcp")).strip().lower()
         port = int(rule["port"])
 
@@ -125,6 +144,35 @@ def render_nftables_ports(
             raise ValueError(
                 f"Unsupported protocol '{proto}' (expected 'tcp' or 'udp')"
             )
+
+        if rule_type == "host":
+            listen_port = int(rule.get("listen_port") or port)
+            if not (1 <= listen_port <= 65535):
+                raise ValueError(f"Invalid listen port number: {listen_port}")
+            target_ip = _resolve_target_ipv4(str(rule.get("target_host") or ""))
+            if not target_ip:
+                continue
+            raw_src_ip = str(rule.get("src_ip") or "").strip()
+            if raw_src_ip:
+                src_match = str(ipaddress.IPv4Address(raw_src_ip))
+            else:
+                raw_cidr = str(rule.get("space_cidr") or "").strip()
+                if not raw_cidr:
+                    continue
+                src_match = str(ipaddress.IPv4Network(raw_cidr, strict=False))
+            host_rules.append(
+                {
+                    "src_match": src_match,
+                    "hub_ip": str(ipaddress.IPv4Address(rule.get("hub_ip") or hub_ip)),
+                    "proto": proto,
+                    "listen_port": listen_port,
+                    "target_ip": target_ip,
+                    "port": port,
+                }
+            )
+            continue
+
+        dst_ip = str(rule["dst_ip"]).strip()
 
         if rule_type == "service":
             listen_port = int(rule.get("listen_port") or port)
@@ -183,6 +231,7 @@ def render_nftables_ports(
             "tcp_rules": tcp_rules,
             "udp_rules": udp_rules,
             "service_rules": service_rules,
+            "host_rules": host_rules,
             "ports_conf_path": output_path,
         },
     )
@@ -309,11 +358,37 @@ def render_from_db(
     )
 
     nft_rules: List[Dict[str, Any]] = []
+    hub_ip = server_address.split("/")[0]
     for r in rules_raw:
         rule_type = r.get("rule_type") or "routing"
-        dst_peer = peers_by_id.get(r.get("dst_peer_id"))
         space = spaces_by_id.get(r.get("space_id"))
-        if not dst_peer or not space:
+        if not space:
+            continue
+        if rule_type == "host":
+            target_host = str(r.get("target_host") or "").strip()
+            if not target_host:
+                continue
+            src_peer = peers_by_id.get(r.get("src_peer_id")) if r.get("src_peer_id") else None
+            if r.get("src_peer_id") and not src_peer:
+                continue
+            nft_rules.append(
+                {
+                    "rule_type": "host",
+                    "space_id": space["id"],
+                    "space_name": space["name"],
+                    "space_cidr": space.get("subnet") or f"10.100.{space['id']}.0/24",
+                    "src_ip": src_peer["local_ip"] if src_peer else None,
+                    "hub_ip": hub_ip,
+                    "target_host": target_host,
+                    "proto": r.get("proto", "tcp"),
+                    "listen_port": int(r.get("listen_port") or r["port"]),
+                    "port": int(r["port"]),
+                }
+            )
+            continue
+
+        dst_peer = peers_by_id.get(r.get("dst_peer_id"))
+        if not dst_peer:
             continue
         if rule_type == "service":
             nft_rules.append(
@@ -351,6 +426,7 @@ def render_from_db(
         nft_rules,
         output_path=ports_conf_path,
         spaces=nft_spaces,
+        hub_ip=hub_ip,
     )
 
     return {
