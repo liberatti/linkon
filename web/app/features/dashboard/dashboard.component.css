@@ -62,20 +62,82 @@
   font-family: monospace;
 }
 
-.refresh-button {
-  background: var(--background-card);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  transition: all 0.2s ease;
+.refresh-control-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 6px;
+  height: 36px;
+  background: var(--background-card, #ffffff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.refresh-button:hover:not([disabled]) {
-  background: var(--background-panel-alt);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+.refresh-control-pill:hover {
+  border-color: var(--primary-color, #2563eb);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.refresh-button mat-icon.spin {
+.manual-refresh-btn {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 !important;
+  color: var(--text-secondary, #475569);
+}
+
+.manual-refresh-btn:hover:not([disabled]) {
+  color: var(--primary-color, #2563eb);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.refresh-control-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border-color, #e2e8f0);
+}
+
+.refresh-menu-trigger {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 0 !important;
+  font-size: var(--font-size-sm, 0.8125rem) !important;
+  font-weight: 500 !important;
+  color: var(--text-primary, #0f172a) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.refresh-menu-trigger:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.refresh-label {
+  white-space: nowrap;
+}
+
+.dropdown-caret {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  color: var(--text-secondary, #475569);
+  margin: 0 !important;
+}
+
+.refresh-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--primary-color, #2563eb);
+}
+
+.refresh-icon.spinning {
   animation: spin 1s linear infinite;
 }
 

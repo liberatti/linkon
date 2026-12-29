@@ -7,7 +7,7 @@ from flask import Blueprint, Response, request
 from marshmallow import ValidationError
 
 from api.model.config_model import ConfigSchema
-from api.repository.config_repository import ConfigRepository
+from api.repository.config_repository import ChangeRepository, ConfigRepository
 from api.tools.wireguard_tool import WireGuardTool
 from middleware.base_controller import (
     has_any_authority,
@@ -17,6 +17,36 @@ from middleware.base_controller import (
 )
 
 routes = Blueprint("config", __name__)
+
+_NON_MUTATING_CONFIG_SUFFIXES = ("/apply", "/import")
+
+
+@routes.after_request
+def track_config_changes(response: Response) -> Response:
+    """Record pending configuration changes after successful mutating requests."""
+    if (
+        request.method in ("POST", "PUT", "PATCH", "DELETE")
+        and response.status_code in (200, 201)
+        and not request.path.endswith(_NON_MUTATING_CONFIG_SUFFIXES)
+    ):
+        with ChangeRepository() as change_dao:
+            change_dao.record_change("config")
+    return response
+
+
+@routes.route("/changes", methods=["GET"])
+@has_any_authority(authorities=["viewer", "admin", "superuser"])
+def get_changes() -> Response:
+    """List pending configuration changes awaiting apply."""
+    with ChangeRepository() as change_dao:
+        changes = change_dao.list_changes()
+        return response_data(
+            {
+                "data": changes,
+                "pending": [c["name"] for c in changes],
+                "count": len(changes),
+            }
+        )
 
 
 def _default_config() -> dict:
@@ -77,6 +107,9 @@ def apply_config() -> Response:
     """Render and apply WireGuard and nftables configuration, returning execution logs."""
     try:
         result = WireGuardTool.apply_server_config()
+        if result.get("success"):
+            with ChangeRepository() as change_dao:
+                change_dao.clear_all()
         status_code = 200 if result.get("success") else 500
         return response_data(result, status_code=status_code)
     except Exception as err:
@@ -126,6 +159,8 @@ def import_config() -> Response:
             return response_error(msg="Invalid config.json payload", code=400)
 
         imported_scope = WireGuardTool.import_from_config(seed_data)
+        with ChangeRepository() as change_dao:
+            change_dao.clear_all()
         return response_data({"success": True, "scope": imported_scope})
     except ValidationError as err:
         return response_error_parse(err)

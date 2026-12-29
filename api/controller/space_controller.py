@@ -5,6 +5,7 @@ from marshmallow import ValidationError
 
 from api.model.rule_model import RuleSchema
 from api.model.space_model import SpaceSchema
+from api.repository.config_repository import ChangeRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository
 from api.repository.session_repository import SessionRepository
@@ -25,6 +26,16 @@ from api.repository.user_repository import UserRepository
 logger = logging.getLogger(__name__)
 
 routes = Blueprint("space", __name__)
+
+
+@routes.after_request
+def track_space_and_rule_changes(response: Response) -> Response:
+    """Record pending space or rule changes after successful mutating requests."""
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and response.status_code in (200, 201):
+        module_name = "rule" if "/rules" in request.path else "space"
+        with ChangeRepository() as change_dao:
+            change_dao.record_change(module_name)
+    return response
 
 
 @routes.route("", methods=["GET"])

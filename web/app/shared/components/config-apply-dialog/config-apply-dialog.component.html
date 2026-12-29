@@ -1,31 +1,102 @@
-<h2 mat-dialog-title>
-  <span translate="CONFIG.APPLY_DIALOG.TITLE"></span>
-</h2>
-
-<mat-dialog-content class="apply-dialog-content">
-  @if (isApplying()) {
-    <div class="applying-state">
-      <mat-spinner diameter="32"></mat-spinner>
-      <span translate="CONFIG.APPLY_DIALOG.APPLYING"></span>
+<div class="apply-dialog-container">
+  <div class="apply-dialog-header">
+    <div class="header-title-group">
+      <mat-icon class="title-icon">published_with_changes</mat-icon>
+      <h2 class="dialog-title" translate="CONFIG.APPLY_DIALOG.TITLE"></h2>
     </div>
-  } @else if (success() === null) {
-    <p class="ready-desc" translate="CONFIG.APPLY_DIALOG.READY_DESC"></p>
-  } @else {
-    <div class="apply-status-banner" [class.error]="success() === false">
-      <mat-icon>{{ success() ? 'check_circle' : 'error_outline' }}</mat-icon>
-      <span [translate]="success() ? 'CONFIG.APPLY_DIALOG.SUCCESS' : 'CONFIG.APPLY_DIALOG.ERROR'"></span>
-    </div>
+    <button
+      mat-icon-button
+      type="button"
+      class="close-header-btn"
+      [disabled]="isApplying()"
+      (click)="close()"
+      [attr.aria-label]="'ACTIONS.CLOSE' | translate"
+      [matTooltip]="'ACTIONS.CLOSE' | translate">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
 
-    <pre class="apply-logs">{{ logs().join('\n') }}</pre>
-  }
-</mat-dialog-content>
+  <mat-dialog-content class="dialog-content">
+    @if (loadingChanges()) {
+      <div class="state-container">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <p class="state-text" translate="CONFIG.APPLY_DIALOG.LOADING"></p>
+      </div>
+    } @else if (isApplying()) {
+      <div class="state-container">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p class="state-text" translate="CONFIG.APPLY_DIALOG.APPLYING"></p>
+      </div>
+    } @else if (applied()) {
+      <div class="result-wrapper">
+        <div class="result-message" [class.success-message]="success() === true" [class.error-message]="success() === false">
+          <div class="result-header-row">
+            <div class="result-title-group">
+              <mat-icon class="result-icon">{{ success() ? 'check_circle' : 'error_outline' }}</mat-icon>
+              <strong [translate]="success() ? 'CONFIG.APPLY_DIALOG.SUCCESS' : 'CONFIG.APPLY_DIALOG.ERROR'"></strong>
+            </div>
+            @if (logs().length > 0) {
+              <button
+                mat-icon-button
+                type="button"
+                class="copy-logs-btn"
+                (click)="copyLogs()"
+                [attr.aria-label]="'CONFIG.APPLY_DIALOG.COPY_LOGS' | translate"
+                [matTooltip]="(copiedLogs() ? 'CONFIG.APPLY_DIALOG.COPIED' : 'CONFIG.APPLY_DIALOG.COPY_LOGS') | translate">
+                <mat-icon>{{ copiedLogs() ? 'check' : 'content_copy' }}</mat-icon>
+              </button>
+            }
+          </div>
+          @if (logs().length > 0) {
+            <pre class="apply-logs"><code>{{ logs().join('\n') }}</code></pre>
+          }
+        </div>
+      </div>
+    } @else {
+      <p class="section-description" translate="CONFIG.APPLY_DIALOG.READY_DESC"></p>
 
-<mat-dialog-actions align="end">
-  <button mat-button type="button" (click)="close()" [disabled]="isApplying()">
-    <span translate="ACTIONS.CLOSE"></span>
-  </button>
-  <button mat-flat-button color="primary" type="button" (click)="runApply()" [disabled]="isApplying()">
-    <mat-icon>play_arrow</mat-icon>
-    <span translate="CONFIG.APPLY_DIALOG.BTN_APPLY_NOW"></span>
-  </button>
-</mat-dialog-actions>
+      @if (changes().length > 0) {
+        <div class="changes-list">
+          <mat-list>
+            @for (item of changes(); track item.name) {
+              <mat-list-item class="change-item">
+                <mat-icon matListItemIcon class="change-icon">{{ getModuleIcon(item.name) }}</mat-icon>
+                <span matListItemTitle class="change-title">{{ getModuleTitleKey(item.name) | translate }}</span>
+                <span matListItemLine class="change-subtitle" translate="CONFIG.APPLY_DIALOG.PENDING_CHANGE"></span>
+              </mat-list-item>
+            }
+          </mat-list>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <mat-icon class="empty-icon">check_circle_outline</mat-icon>
+          <p class="empty-text" translate="CONFIG.APPLY_DIALOG.NO_CHANGES"></p>
+        </div>
+      }
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="dialog-actions">
+    @if (!isApplying() && !applied()) {
+      <button mat-button type="button" (click)="close()">
+        <span translate="ACTIONS.CANCEL"></span>
+      </button>
+      <button mat-flat-button color="primary" type="button" (click)="runApply()" [disabled]="loadingChanges()">
+        <mat-icon>play_arrow</mat-icon>
+        <span translate="CONFIG.APPLY_DIALOG.BTN_APPLY_NOW"></span>
+      </button>
+    }
+
+    @if (applied() && !isApplying()) {
+      <button mat-button type="button" (click)="close()">
+        <span translate="ACTIONS.CLOSE"></span>
+      </button>
+      @if (success() === false) {
+        <button mat-flat-button color="primary" type="button" (click)="runApply()">
+          <mat-icon>refresh</mat-icon>
+          <span translate="CONFIG.APPLY_DIALOG.BTN_RETRY"></span>
+        </button>
+      }
+    }
+  </mat-dialog-actions>
+</div>

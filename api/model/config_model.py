@@ -53,3 +53,14 @@ class ConfigSchema(Schema):
         validate=validate.Length(max=128),
     )
     updated_at = fields.String(dump_only=True)
+
+
+class ChangeSchema(Schema):
+    """Schema for pending configuration change markers awaiting apply."""
+
+    class Meta:
+        unknown = EXCLUDE
+
+    id = fields.String(dump_only=True)
+    name = fields.String(required=True, validate=validate.Length(min=1, max=64))
+    updated_at = fields.String(dump_only=True)

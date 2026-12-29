@@ -20,6 +20,18 @@ export interface ConfigApplyResult {
   rendered?: Record<string, any>;
 }
 
+export interface PendingChange {
+  id?: string;
+  name: string;
+  updated_at?: string;
+}
+
+export interface PendingChangesResponse {
+  data: PendingChange[];
+  pending: string[];
+  count: number;
+}
+
 export type ServiceStatusState = 'running' | 'stopped' | 'disabled' | 'inactive';
 
 export interface ServiceRuntimeStatus {

@@ -83,9 +83,17 @@
         </div>
         <div class="footer-meta-actions">
           @if (canApplyConfig()) {
-          <button mat-icon-button class="apply-btn" (click)="openApplyDialog()"
-            [matTooltip]="'CONFIG.BTN_APPLY' | translate" matTooltipPosition="above">
-            <mat-icon>notifications</mat-icon>
+          <button mat-icon-button class="apply-btn" [class.has-pending]="pendingCount() > 0" (click)="openApplyDialog()"
+            [matTooltip]="(pendingCount() > 0 ? 'CONFIG.APPLY_DIALOG.PENDING_TOOLTIP' : 'CONFIG.BTN_APPLY') | translate:{ count: pendingCount() }"
+            matTooltipPosition="above">
+            <mat-icon
+              [matBadge]="pendingCount() || null"
+              matBadgeColor="warn"
+              matBadgeSize="small"
+              [matBadgeHidden]="pendingCount() === 0"
+              aria-hidden="false">
+              notifications
+            </mat-icon>
           </button>
           }
           <button mat-icon-button class="logout-btn" (click)="logout()"
@@ -97,9 +105,19 @@
       } @else {
       <mat-action-list class="footer-actions collapsed">
         @if (canApplyConfig()) {
-        <button mat-list-item class="nav-item icon-only" (click)="openApplyDialog()"
-          [matTooltip]="'CONFIG.BTN_APPLY' | translate" matTooltipPosition="right">
-          <mat-icon matListItemIcon class="nav-icon">notifications</mat-icon>
+        <button mat-list-item class="nav-item icon-only" [class.has-pending]="pendingCount() > 0" (click)="openApplyDialog()"
+          [matTooltip]="(pendingCount() > 0 ? 'CONFIG.APPLY_DIALOG.PENDING_TOOLTIP' : 'CONFIG.BTN_APPLY') | translate:{ count: pendingCount() }"
+          matTooltipPosition="right">
+          <mat-icon
+            matListItemIcon
+            class="nav-icon"
+            [matBadge]="pendingCount() || null"
+            matBadgeColor="warn"
+            matBadgeSize="small"
+            [matBadgeHidden]="pendingCount() === 0"
+            aria-hidden="false">
+            notifications
+          </mat-icon>
         </button>
         }
         <button mat-list-item class="nav-item icon-only" (click)="logout()"
@@ -134,8 +152,16 @@
       <span class="toolbar-spacer"></span>
 
       @if (canApplyConfig()) {
-      <button mat-icon-button (click)="openApplyDialog()" [matTooltip]="'CONFIG.BTN_APPLY' | translate">
-        <mat-icon>notifications</mat-icon>
+      <button mat-icon-button [class.has-pending]="pendingCount() > 0" (click)="openApplyDialog()"
+        [matTooltip]="(pendingCount() > 0 ? 'CONFIG.APPLY_DIALOG.PENDING_TOOLTIP' : 'CONFIG.BTN_APPLY') | translate:{ count: pendingCount() }">
+        <mat-icon
+          [matBadge]="pendingCount() || null"
+          matBadgeColor="warn"
+          matBadgeSize="small"
+          [matBadgeHidden]="pendingCount() === 0"
+          aria-hidden="false">
+          notifications
+        </mat-icon>
       </button>
       }
 

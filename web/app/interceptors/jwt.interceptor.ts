@@ -1,9 +1,10 @@
-import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
 import { inject, NgZone } from '@angular/core';
-import { catchError, of, switchMap, throwError } from 'rxjs';
+import { catchError, of, switchMap, tap, throwError } from 'rxjs';
 import { APIErrorResponse } from 'app/models/shared';
 import { AuthTokens } from 'app/models/auth';
 import { AuthService } from 'app/services/auth.service';
+import { ConfigService } from 'app/services/config.service';
 import { NotificationService } from 'app/services/notification.service';
 
 function isAuthEndpoint(url: string): boolean {
@@ -43,7 +44,16 @@ function attachTokenAndHeaders(req: HttpRequest<any>, token: string | null): Htt
 export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
   const ngZone = inject(NgZone);
   const authService = inject(AuthService);
+  const configService = inject(ConfigService);
   const notificationService = inject(NotificationService);
+
+  const isTrackedMutation =
+    ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method.toUpperCase()) &&
+    (req.url.includes('/api/peers') ||
+      req.url.includes('/api/spaces') ||
+      (req.url.includes('/api/config') &&
+        !req.url.includes('/api/config/apply') &&
+        !req.url.includes('/api/config/import')));
 
   if (isStaticAsset(req.url)) {
     return next(req);
@@ -88,6 +98,11 @@ export const JwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authReq = attachTokenAndHeaders(req, authService.getAccessToken());
 
   return next(authReq).pipe(
+    tap((event) => {
+      if (isTrackedMutation && event instanceof HttpResponse && event.status >= 200 && event.status < 300) {
+        configService.refreshPendingChanges();
+      }
+    }),
     catchError((err: any) => {
       if (err instanceof HttpErrorResponse) {
         if (err.status === 401 && !isAuthEndpoint(req.url)) {

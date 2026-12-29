@@ -9,12 +9,6 @@
     </div>
 
     <div class="header-actions">
-      <button mat-button class="refresh-button" (click)="loadPeers()" [disabled]="isLoading()"
-        [matTooltip]="'DASHBOARD.REFRESH' | translate">
-        <mat-icon [class.spin]="isLoading()">refresh</mat-icon>
-        <span class="btn-text" translate="DASHBOARD.REFRESH"></span>
-      </button>
-
       <button mat-flat-button color="primary" (click)="openCreateDialog()" [disabled]="!selectedSpace()">
         <mat-icon>add</mat-icon>
         <span translate="PEERS.MANAGEMENT.BTN_NEW"></span>

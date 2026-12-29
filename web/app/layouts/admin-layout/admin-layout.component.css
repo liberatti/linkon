@@ -609,6 +609,11 @@
   color: var(--text-secondary, #64748b);
 }
 
+.has-pending,
+.has-pending mat-icon {
+  color: var(--primary-color, #2563eb) !important;
+}
+
 @media (max-width: 960px) {
   .admin-container .admin-main,
   .admin-container.sidebar-collapsed .admin-main {

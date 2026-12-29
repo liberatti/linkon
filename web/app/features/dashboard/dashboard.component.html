@@ -13,10 +13,56 @@
       </span>
       }
 
-      <button mat-flat-button class="refresh-button" (click)="fetchMetrics()" [disabled]="isRefreshing()">
-        <mat-icon [class.spin]="isRefreshing()">refresh</mat-icon>
-        <span translate="DASHBOARD.REFRESH"></span>
-      </button>
+      <div class="refresh-control-pill">
+        <button
+          mat-icon-button
+          type="button"
+          class="manual-refresh-btn"
+          (click)="fetchMetrics()"
+          [disabled]="isRefreshing()"
+          [matTooltip]="'DASHBOARD.REFRESH' | translate"
+          [attr.aria-label]="'DASHBOARD.REFRESH' | translate">
+          <mat-icon class="refresh-icon" [class.spinning]="isRefreshing()">autorenew</mat-icon>
+        </button>
+        <div class="refresh-control-divider"></div>
+        <button
+          mat-button
+          type="button"
+          class="refresh-menu-trigger"
+          [matMenuTriggerFor]="refreshMenu"
+          [matTooltip]="'DASHBOARD.AUTO_REFRESH.LABEL' | translate">
+          <span class="refresh-label">{{ currentRefreshLabelKey() | translate }}</span>
+          <mat-icon class="dropdown-caret">expand_more</mat-icon>
+        </button>
+      </div>
+
+      <mat-menu #refreshMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(5)" [class.selected-interval]="refreshIntervalSeconds() === 5">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 5 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.5S"></span>
+        </button>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(10)" [class.selected-interval]="refreshIntervalSeconds() === 10">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 10 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.10S"></span>
+        </button>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(15)" [class.selected-interval]="refreshIntervalSeconds() === 15">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 15 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.15S"></span>
+        </button>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(30)" [class.selected-interval]="refreshIntervalSeconds() === 30">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 30 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.30S"></span>
+        </button>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(60)" [class.selected-interval]="refreshIntervalSeconds() === 60">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 60 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.60S"></span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item type="button" (click)="onRefreshIntervalChange(0)" [class.selected-interval]="refreshIntervalSeconds() === 0">
+          <mat-icon class="menu-check-icon">{{ refreshIntervalSeconds() === 0 ? 'check' : '' }}</mat-icon>
+          <span translate="DASHBOARD.AUTO_REFRESH.OFF"></span>
+        </button>
+      </mat-menu>
     </div>
   </header>
 

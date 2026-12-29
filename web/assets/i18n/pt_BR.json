@@ -17,6 +17,15 @@
     "TITLE": "Painel de Controle",
     "SUBTITLE": "Visão geral em tempo real de agentes, recursos e alterações de configuração",
     "REFRESH": "Atualizar",
+    "AUTO_REFRESH": {
+      "LABEL": "Intervalo de atualização automática",
+      "5S": "5s",
+      "10S": "10s",
+      "15S": "15s",
+      "30S": "30s",
+      "60S": "1m",
+      "OFF": "Desligado"
+    },
     "LAST_UPDATE": "Última atualização: {{ time }}",
     "CARDS": {
       "AGENTS": "Agentes Monitorados",
@@ -489,11 +498,24 @@
     },
     "APPLY_DIALOG": {
       "TITLE": "Aplicar Configuração",
-      "READY_DESC": "Clique em \"Aplicar Agora\" para gerar e sincronizar as configurações WireGuard e nftables sem derrubar conexões ativas.",
+      "READY_DESC": "Revise as alterações pendentes abaixo e clique em \"Aplicar Agora\" para gerar e sincronizar WireGuard, wstunnel e nftables sem derrubar conexões ativas.",
+      "LOADING": "Verificando alterações pendentes...",
+      "NO_CHANGES": "Nenhuma alteração pendente. Tudo está sincronizado.",
+      "PENDING_CHANGE": "Alteração pendente de aplicação",
+      "PENDING_TOOLTIP": "{{ count }} alteração(ões) pendente(s) para aplicar",
       "BTN_APPLY_NOW": "Aplicar Agora",
-      "APPLYING": "Aplicando configurações WireGuard e nftables...",
+      "BTN_RETRY": "Tentar Novamente",
+      "APPLYING": "Aplicando configurações WireGuard, wstunnel e nftables...",
       "SUCCESS": "Configuração aplicada com sucesso",
-      "ERROR": "Falha ao aplicar configuração"
+      "ERROR": "Falha ao aplicar configuração",
+      "COPY_LOGS": "Copiar logs",
+      "COPIED": "Copiado",
+      "MODULES": {
+        "CONFIG": "Configurações Globais",
+        "PEER": "Peers",
+        "SPACE": "Espaços",
+        "RULE": "Regras de Acesso"
+      }
     },
     "FORM": {
       "ENDPOINT_LABEL": "Endpoint Público (DNS ou IP)",

@@ -17,6 +17,15 @@
     "TITLE": "Dashboard",
     "SUBTITLE": "Real-time overview of agents, resources, and configuration changes",
     "REFRESH": "Refresh",
+    "AUTO_REFRESH": {
+      "LABEL": "Auto-refresh interval",
+      "5S": "5s",
+      "10S": "10s",
+      "15S": "15s",
+      "30S": "30s",
+      "60S": "1m",
+      "OFF": "Off"
+    },
     "LAST_UPDATE": "Last updated: {{ time }}",
     "CARDS": {
       "AGENTS": "Monitored Agents",
@@ -489,11 +498,24 @@
     },
     "APPLY_DIALOG": {
       "TITLE": "Apply Configuration",
-      "READY_DESC": "Click \"Apply Now\" to generate and sync WireGuard and nftables configurations without dropping active connections.",
+      "READY_DESC": "Review pending changes below and click \"Apply Now\" to generate and sync WireGuard, wstunnel, and nftables configurations without dropping active connections.",
+      "LOADING": "Checking pending changes...",
+      "NO_CHANGES": "No pending configuration changes. Everything is synchronized.",
+      "PENDING_CHANGE": "Pending apply",
+      "PENDING_TOOLTIP": "{{ count }} pending change(s) to apply",
       "BTN_APPLY_NOW": "Apply Now",
-      "APPLYING": "Applying WireGuard and nftables configuration...",
+      "BTN_RETRY": "Retry",
+      "APPLYING": "Applying WireGuard, wstunnel, and nftables configuration...",
       "SUCCESS": "Configuration applied successfully",
-      "ERROR": "Failed to apply configuration"
+      "ERROR": "Failed to apply configuration",
+      "COPY_LOGS": "Copy logs",
+      "COPIED": "Copied",
+      "MODULES": {
+        "CONFIG": "Global Settings",
+        "PEER": "Peers",
+        "SPACE": "Spaces",
+        "RULE": "Access Rules"
+      }
     },
     "FORM": {
       "ENDPOINT_LABEL": "Public Endpoint (DNS or IP)",

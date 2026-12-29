@@ -8,7 +8,7 @@ from flask import Blueprint, Response, g, request
 from marshmallow import ValidationError
 
 from api.model.peer_model import PeerCreateSchema, PeerUpdateSchema
-from api.repository.config_repository import ConfigRepository
+from api.repository.config_repository import ChangeRepository, ConfigRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository
 from api.repository.session_repository import SessionRepository
@@ -29,6 +29,15 @@ from middleware.base_controller import (
 from middleware.common_utils import gen_random_string
 
 routes = Blueprint("peer", __name__)
+
+
+@routes.after_request
+def track_peer_changes(response: Response) -> Response:
+    """Record pending peer changes after successful mutating requests."""
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and response.status_code in (200, 201):
+        with ChangeRepository() as change_dao:
+            change_dao.record_change("peer")
+    return response
 
 
 def _is_admin_or_superuser() -> bool:

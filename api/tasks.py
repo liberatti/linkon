@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, Tuple
 
 import config
-from api.repository.config_repository import ConfigRepository
+from api.repository.config_repository import ChangeRepository, ConfigRepository
 from api.repository.peer_repository import PeerRepository
 from api.repository.rule_repository import RuleRepository
 from api.repository.session_repository import SessionRepository
@@ -23,6 +23,8 @@ def _ensure_schemas_and_pki() -> None:
     with SpaceRepository() as dao:
         dao.create_schema()
     with ConfigRepository() as dao:
+        dao.create_schema()
+    with ChangeRepository() as dao:
         dao.create_schema()
     with SpaceMembershipRepository() as dao:
         dao.create_schema()
