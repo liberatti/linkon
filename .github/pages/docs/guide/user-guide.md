@@ -85,9 +85,11 @@ Because intra-Space forwarding defaults to `DROP`, peers can only reach each oth
 
 ### Creating an Access Rule
 
-Click **New Rule** to add either:
-- **Routing rule**: Authorizes `src_peer -> dst_peer` on a specific TCP/UDP port within the same Space (`nftables` in `native` mode, userspace ACL in `virtual` mode).
-- **Service rule**: Exposes a peer's internal TCP/UDP port externally via `nftables` DNAT (`WG_MODE=native`).
+Click **New Rule** and choose one of the supported rule types:
+
+- **Routing (`routing`)**: Authorizes internal peer-to-peer traffic (`src_peer -> dst_peer:port`) on a specific TCP or UDP port within the same Space (`nftables` in `native` mode, userspace ACL in `virtual` mode).
+- **Service (`service`)**: Exposes a peer's internal TCP/UDP port externally through the WireGuard host (`internet -> listen_port -> dst_peer:port`) via `nftables` DNAT (`WG_MODE=native`).
+- **Host / Docker (`host`)**: Grants a specific source peer — or **All peers in Space** — access to a service on the host or Docker network through the Hub overlay IP (`peer -> 10.100.0.1:hub_port -> target_host:port`), accepting Docker service names, `host.docker.internal`, or IPv4 addresses reachable from the LinkOn container (`WG_MODE=native`).
 
 ![New Access Rule Dialog](/assets/screenshots/11-rule-form-dialog.png)
 

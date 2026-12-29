@@ -85,9 +85,11 @@ Como o encaminhamento intra-Space adota `DROP` por padrão, os peers só se comu
 
 ### Criar Regra de Acesso
 
-Clique em **Nova Regra** para cadastrar:
-- **Regra de roteamento (`routing`)**: Autoriza `peer origem -> peer destino` em uma porta TCP/UDP específica dentro do mesmo Space (`nftables` no modo `native`, ACL em userspace no modo `virtual`).
-- **Regra de serviço (`service`)**: Expõe externamente uma porta TCP/UDP de um peer via DNAT no `nftables` (`WG_MODE=native`).
+Clique em **Nova Regra** e escolha um dos tipos de regra disponíveis:
+
+- **Routing (`routing`)**: Autoriza tráfego interno entre peers (`peer origem -> peer destino:porta`) em uma porta TCP ou UDP específica dentro do mesmo Space (`nftables` no modo `native`, ACL em userspace no modo `virtual`).
+- **Service (`service`)**: Expõe externamente uma porta TCP/UDP de um peer pelo host WireGuard (`internet -> porta no WireGuard -> peer destino:porta`) via DNAT no `nftables` (`WG_MODE=native`).
+- **Host / Docker (`host`)**: Permite que um peer específico — ou **Todos os peers do Space** — acesse um serviço no host ou na rede Docker através do IP do Hub (`peer -> 10.100.0.1:porta_hub -> target_host:porta`), aceitando nomes de serviço Docker, `host.docker.internal` ou endereços IPv4 acessíveis pelo container LinkOn (`WG_MODE=native`).
 
 ![Formulário de Nova Regra](/assets/screenshots/11-rule-form-dialog.png)
 
