@@ -25,5 +25,5 @@ if [ "$(id -u)" -eq 0 ]; then
     exec runuser -u wguser -- "$@"
 fi
 
-mkdir -p "${DATA_PATH:-/app/data}" 2>/dev/null || true
+mkdir -p "${DATA_PATH:-/data}" 2>/dev/null || true
 exec "$@"

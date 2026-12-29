@@ -26,7 +26,7 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATA_PATH=/app/data
+    DATA_PATH=/data
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl git gcc ca-certificates \
